@@ -70,7 +70,7 @@ const adminOrdersService = {
     };
   },
 
-  byId(id) {
+  byId(id, restaurantId) {
     const records = ordersRepository.allForAdmin();
     let entry = records.find((row) => adminId(row) === id);
     if (!entry) {
@@ -78,7 +78,9 @@ const adminOrdersService = {
       if (byNumber.length > 1) throw ApiError.conflict('ambiguous_order_number', 'This order number is not unique. Use the ID from the admin order list.');
       [entry] = byNumber;
     }
-    if (!entry) throw ApiError.notFound('order_not_found', 'No order with this ID');
+    if (!entry || (restaurantId && entry.order.restaurantId !== restaurantId)) {
+      throw ApiError.notFound('order_not_found', 'No order with this ID');
+    }
     return { ...summary(entry), items: entry.order.items.map(({ dishId, name, size, quantity, unitPriceEgp }) => ({
       dishId, name, size, quantity, unitPriceEgp, lineTotalEgp: unitPriceEgp * quantity,
     })) };
