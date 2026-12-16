@@ -83,6 +83,41 @@ const openapi = {
     '/api/me/payment-methods': {
       get: { summary: 'Payment methods', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
     },
+    '/api/admin/orders': {
+      get: {
+        summary: 'List orders for the POS, newest first',
+        security: [{ AdminKey: [] }],
+        parameters: [
+          { name: 'status', in: 'query', schema: { type: 'string', enum: ['preparing', 'on_the_way', 'delivered'] } },
+          { name: 'restaurantId', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 1000000, default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+        ],
+        responses: {
+          200: { description: '`data` contains items, page, pageSize, total, and totalPages. Each item includes a unique admin `id` and a display `orderNumber`, status, restaurant, item count, and EGP totals.' },
+          400: { description: 'Invalid query' },
+          401: { description: 'Missing or invalid X-Admin-Key' },
+        },
+      },
+    },
+    '/api/admin/orders/{id}': {
+      get: {
+        summary: 'Read one POS order with its items',
+        description: 'Use the admin ID returned by the order list. A plain order number is accepted only if unique. Customer contact, address, and payment details are not returned.',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Order summary and item lines' }, 401: { description: 'Missing or invalid X-Admin-Key' }, 404: { description: 'Order not found' }, 409: { description: 'Ambiguous order number; use the admin ID from the list' } },
+      },
+    },
+    '/api/admin/stats': {
+      get: {
+        summary: 'POS order counts, delivered food sales, and top dishes',
+        description: 'Counts reflect orders in the current store. Revenue sums delivered items only and excludes delivery fees. This is not a payment settlement total. The top ten dishes are ranked by delivered quantity.',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'restaurantId', in: 'query', schema: { type: 'string' } }],
+        responses: { 200: { description: '`data` contains orderCount, counts by status, revenueEgp and topDishes (dishId, name, quantity, revenueEgp)' }, 400: { description: 'Invalid query' }, 401: { description: 'Missing or invalid X-Admin-Key' } },
+      },
+    },
     '/api/admin/orders/{id}/status': {
       patch: {
         summary: 'Move an order to another status',

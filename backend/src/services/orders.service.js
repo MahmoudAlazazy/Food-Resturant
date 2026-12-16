@@ -6,7 +6,7 @@ const accountRepository = require('../repositories/account.repository');
 const ApiError = require('../errors/ApiError');
 const { applyDiscount } = require('../domain/pricing');
 
-const DELIVERY_FEE_EGP = 200;
+const { DELIVERY_FEE_EGP, orderTotals } = require('../domain/orderTotals');
 
 /** The three states an order moves through, in order. */
 const ORDER_STATUSES = ['preparing', 'on_the_way', 'delivered'];
@@ -44,15 +44,9 @@ const ordersService = {
   },
 
   withTotals(order) {
-    const subtotalEgp = order.items.reduce(
-      (total, item) => total + item.unitPriceEgp * item.quantity,
-      0,
-    );
     return {
       ...order,
-      subtotalEgp,
-      deliveryFeeEgp: DELIVERY_FEE_EGP,
-      totalEgp: subtotalEgp + DELIVERY_FEE_EGP,
+      ...orderTotals(order.items),
       restaurant: catalogRepository.restaurantById(order.restaurantId),
       ...this.accountOf(order),
     };
