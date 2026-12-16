@@ -66,6 +66,11 @@ abstract final class AppStrings {
   static const String activeTab = 'Active (0)';
   static const String pastTab = 'Past';
   static const String delivered = 'Delivered';
+  static const String preparing = 'Preparing';
+  static const String items = 'Items';
+  static const String deliveryAddress = 'Delivery address';
+  static const String paymentMethod = 'Payment method';
+  static const String placedOn = 'Placed';
   static const String orderAgain = 'Order Again';
 
   // Order delivered

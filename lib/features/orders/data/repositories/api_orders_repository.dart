@@ -30,6 +30,8 @@ class ApiOrdersRepository implements OrdersRepository {
     final Map<String, dynamic>? restaurant =
         json['restaurant'] as Map<String, dynamic>?;
     final String restaurantId = json['restaurantId'] as String? ?? '';
+    final Map<String, dynamic>? address =
+        json['address'] as Map<String, dynamic>?;
     final String number = (json['id'] as String? ?? '').replaceFirst(
       'order-',
       '',
@@ -42,7 +44,22 @@ class ApiOrdersRepository implements OrdersRepository {
       totalEgp: (json['totalEgp'] as num?)?.toInt() ?? 0,
       isDelivered: json['status'] == 'delivered',
       items: _items(json['items']),
+      placedAt: DateTime.tryParse(json['placedAt'] as String? ?? ''),
+      addressLabel: address?['label'] as String? ?? '',
+      addressLine: address?['line'] as String? ?? '',
+      addressCity: address?['city'] as String? ?? '',
+      paymentLabel: _paymentLabel(json['paymentMethod']),
     );
+  }
+
+  /// "Visa **** 4242", or just the brand for cash on delivery.
+  String _paymentLabel(Object? raw) {
+    if (raw is! Map<String, dynamic>) {
+      return '';
+    }
+    final String brand = raw['brand'] as String? ?? '';
+    final String last4 = raw['last4'] as String? ?? '';
+    return last4.isEmpty ? brand : '$brand \u2022\u2022\u2022\u2022 $last4';
   }
 
   List<OrderItem> _items(Object? raw) {

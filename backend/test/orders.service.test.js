@@ -148,3 +148,21 @@ test('a dish without a discount keeps its catalog price everywhere', () => {
   assert.equal(dish.discountPercent, 0);
   assert.equal(dish.finalPriceEgp, 640);
 });
+
+test('an order carries the address and the card it was placed with', () => {
+  const order = ordersService.byId(DEMO, 'order-1832');
+  assert.equal(order.address.label, 'Home');
+  assert.equal(order.address.line, '12 Rue Didouche Mourad');
+  assert.equal(order.paymentMethod.brand, 'Visa');
+  assert.equal(order.paymentMethod.last4, '4242');
+});
+
+test('a placed order keeps the address and card the app chose', () => {
+  const placed = ordersService.place(DEMO, {
+    addressId: 'work',
+    paymentMethodId: 'cash',
+    items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }],
+  });
+  assert.equal(placed.address.id, 'work');
+  assert.equal(placed.paymentMethod.id, 'cash');
+});

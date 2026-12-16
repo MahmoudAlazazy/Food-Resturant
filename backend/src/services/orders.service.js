@@ -2,6 +2,7 @@
 
 const ordersRepository = require('../repositories/orders.repository');
 const catalogRepository = require('../repositories/catalog.repository');
+const accountRepository = require('../repositories/account.repository');
 const ApiError = require('../errors/ApiError');
 const { applyDiscount } = require('../domain/pricing');
 
@@ -40,7 +41,33 @@ const ordersService = {
       deliveryFeeEgp: DELIVERY_FEE_EGP,
       totalEgp: subtotalEgp + DELIVERY_FEE_EGP,
       restaurant: catalogRepository.restaurantById(order.restaurantId),
+      ...this.accountOf(order),
     };
+  },
+
+  /** The delivery address and the card an order was placed with, resolved for
+   *  the detail screen. Seeded orders carry no id, so they fall back to the
+   *  account's default, and an order with no account still lists its dishes. */
+  accountOf(order) {
+    let addresses = [];
+    let paymentMethods = [];
+    try {
+      addresses = accountRepository.addresses(order.userId);
+      paymentMethods = accountRepository.paymentMethods(order.userId);
+    } catch (_) {
+      return { address: null, paymentMethod: null };
+    }
+    const address =
+      addresses.find((row) => row.id === order.addressId) ??
+      addresses.find((row) => row.isDefault) ??
+      addresses[0] ??
+      null;
+    const paymentMethod =
+      paymentMethods.find((row) => row.id === order.paymentMethodId) ??
+      paymentMethods.find((row) => row.isDefault) ??
+      paymentMethods[0] ??
+      null;
+    return { address, paymentMethod };
   },
 
   cart(userId) {
