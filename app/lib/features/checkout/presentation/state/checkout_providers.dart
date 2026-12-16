@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../profile/domain/entities/user_profile.dart';
+import '../../../profile/presentation/state/profile_providers.dart';
 import '../../data/repositories/api_checkout_repository.dart';
 import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/payment_method.dart';
@@ -32,11 +35,19 @@ final selectedPaymentProvider = NotifierProvider<SelectedPayment, String>(
 
 /// Busy flag, the placed order number and the last failure.
 class CheckoutState {
-  const CheckoutState({this.busy = false, this.orderNumber, this.error});
+  const CheckoutState({
+    this.busy = false,
+    this.orderNumber,
+    this.error,
+    this.needsPhone = false,
+  });
 
   final bool busy;
   final String? orderNumber;
   final String? error;
+
+  /// The order stopped because the account has no phone to call.
+  final bool needsPhone;
 }
 
 /// Adds the first address or payment method, then refreshes the options.
@@ -91,6 +102,16 @@ class CheckoutController extends Notifier<CheckoutState> {
   CheckoutState build() => const CheckoutState();
 
   Future<String?> place({required List<PlaceOrderLine> lines}) async {
+    // The kitchen cannot call a customer without a number, so the order stops
+    // here and the screen points at the profile instead.
+    final String phone = await _phone();
+    if (phone.isEmpty) {
+      state = const CheckoutState(
+        error: AppStrings.phoneRequiredForOrder,
+        needsPhone: true,
+      );
+      return null;
+    }
     state = const CheckoutState(busy: true);
     try {
       final String number = await ref.read(placeOrderUseCaseProvider)(
@@ -101,6 +122,17 @@ class CheckoutController extends Notifier<CheckoutState> {
     } on AppFailure catch (failure) {
       state = CheckoutState(error: failure.message);
       return null;
+    }
+  }
+
+  /// The saved number, or a marker that it could not be read: the API still
+  /// refuses the order itself, so an unreachable profile must not block it.
+  Future<String> _phone() async {
+    try {
+      final UserProfile profile = await ref.read(profileProvider.future);
+      return profile.phone.trim();
+    } on AppFailure {
+      return 'unverified';
     }
   }
 }

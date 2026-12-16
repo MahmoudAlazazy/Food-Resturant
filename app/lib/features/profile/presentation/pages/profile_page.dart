@@ -15,7 +15,8 @@ import '../../../favorites/presentation/state/favorites_providers.dart';
 import '../../domain/entities/profile_entry.dart';
 import '../../domain/entities/user_profile.dart';
 import '../state/profile_providers.dart';
-import '../widgets/profile_menu_tile.dart';
+import '../widgets/profile_menu_card.dart';
+import '../widgets/profile_phone_card.dart';
 
 /// Profile tab: the user card, the menu card and log out.
 class ProfilePage extends ConsumerWidget {
@@ -106,53 +107,32 @@ class ProfilePage extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.xl),
               Padding(
                 padding: AppSpacing.screen,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                child: ProfilePhoneCard(phone: profile.phone),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Padding(
+                padding: AppSpacing.screen,
+                child: ProfileMenuCard(
+                  entries: profile.entries,
+                  trailingCount: (ProfileEntry entry) => _countFor(
+                    entry,
+                    favoritesCount: favoritesCount,
+                    cartCount: cartCount,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadii.card,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      for (int index = 0;
-                          index < profile.entries.length;
-                          index++)
-                        ProfileMenuTile(
-                          entry: profile.entries[index],
-                          showDivider: index < profile.entries.length - 1,
-                          trailingCount: _countFor(
-                            profile.entries[index],
-                            favoritesCount: favoritesCount,
-                            cartCount: cartCount,
-                          ),
-                          onTap: () =>
-                              _onEntryTap(context, ref, profile.entries[index]),
-                        ),
-                    ],
-                  ),
+                  onTap: (ProfileEntry entry) =>
+                      _onEntryTap(context, ref, entry),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Padding(
                 padding: AppSpacing.screen,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadii.card,
-                  ),
-                  child: ProfileMenuTile(
-                    entry: _logOutEntry,
-                    showDivider: false,
-                    onTap: () => _logOut(context, ref),
-                  ),
+                child: ProfileMenuCard(
+                  entries: const <ProfileEntry>[_logOutEntry],
+                  trailingCount: (ProfileEntry entry) => null,
+                  onTap: (ProfileEntry entry) => _logOut(context, ref),
                 ),
               ),
             ],

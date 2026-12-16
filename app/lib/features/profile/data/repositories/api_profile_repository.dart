@@ -17,8 +17,14 @@ class ApiProfileRepository implements ProfileRepository {
     return UserProfile(
       name: json['name'] as String? ?? fallback.name,
       city: json['city'] as String? ?? fallback.city,
+      phone: json['phone'] as String? ?? '',
       avatar: AppAssets.avatar,
       entries: fallback.entries,
     );
+  }
+
+  @override
+  Future<void> savePhone(String phone) async {
+    await _client.patch('/me', <String, dynamic>{'phone': phone});
   }
 }

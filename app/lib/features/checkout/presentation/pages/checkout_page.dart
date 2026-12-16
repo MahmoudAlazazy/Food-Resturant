@@ -10,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../addresses/domain/entities/address.dart';
 import '../../../addresses/presentation/state/addresses_providers.dart';
 import '../../../addresses/presentation/widgets/address_card.dart';
@@ -220,6 +221,15 @@ class CheckoutPage extends ConsumerWidget {
                   if (state.error != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
                     Text(state.error!, style: AppTypography.authError),
+                  ],
+                  if (state.needsPhone) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    SecondaryButton(
+                      label: AppStrings.openProfile,
+                      icon: Icons.person_outline,
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.mainProfile),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   PrimaryButton(
