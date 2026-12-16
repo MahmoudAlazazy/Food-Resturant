@@ -6,5 +6,6 @@ class GetHomeFeed {
 
   final CatalogRepository _repository;
 
-  Future<HomeFeed> call() => _repository.fetchHomeFeed();
+  Future<HomeFeed> call({String? governorateId, String? unitId}) =>
+      _repository.fetchHomeFeed(governorateId: governorateId, unitId: unitId);
 }

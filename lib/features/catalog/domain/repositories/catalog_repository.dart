@@ -7,9 +7,9 @@ import '../entities/restaurant_filter.dart';
 
 /// Read access to the food catalogue.
 abstract interface class CatalogRepository {
-  Future<HomeFeed> fetchHomeFeed();
+  Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId});
 
-  Future<ExploreFeed> fetchExploreFeed();
+  Future<ExploreFeed> fetchExploreFeed({String? governorateId, String? unitId});
 
   Future<ProductDetail> fetchProductDetail(String dishId);
 

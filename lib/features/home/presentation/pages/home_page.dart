@@ -6,10 +6,12 @@ import '../../../../core/formatting/price_formatter.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/category_chip.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/search_field.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../catalog/domain/entities/category.dart';
 import '../../../catalog/domain/entities/dish.dart';
@@ -17,6 +19,8 @@ import '../../../catalog/domain/entities/home_feed.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../../../catalog/presentation/widgets/dish_photo_card.dart';
 import '../../../favorites/presentation/state/favorites_providers.dart';
+import '../../../locations/presentation/state/place_providers.dart';
+import '../../../locations/presentation/widgets/place_picker_sheet.dart';
 import '../widgets/home_header.dart';
 import '../widgets/offer_carousel.dart';
 
@@ -37,9 +41,12 @@ class HomePage extends ConsumerWidget {
           builder: (HomeFeed feed) => ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             children: <Widget>[
-              const Padding(
+              Padding(
                 padding: AppSpacing.screen,
-                child: HomeHeader(),
+                child: HomeHeader(
+                  place: ref.watch(selectedPlaceProvider).label,
+                  onTap: () => showPlacePicker(context, ref),
+                ),
               ),
               const SizedBox(height: 16),
               Padding(
@@ -68,6 +75,13 @@ class HomePage extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (feed.offers.isEmpty && feed.popularDishes.isEmpty)
+                _EmptyArea(
+                  place: ref.watch(selectedPlaceProvider).label,
+                  onShowEverywhere: () =>
+                      ref.read(selectedPlaceProvider.notifier).clear(),
+                ),
+              if (feed.offers.isNotEmpty || feed.popularDishes.isNotEmpty) ...<Widget>[
               const SizedBox(height: 20),
               Padding(
                 padding: AppSpacing.screen,
@@ -107,9 +121,49 @@ class HomePage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               _PopularDishRow(dishes: feed.popularDishes),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown when the picked area has no restaurants at all.
+class _EmptyArea extends StatelessWidget {
+  const _EmptyArea({required this.place, required this.onShowEverywhere});
+
+  final String place;
+  final VoidCallback onShowEverywhere;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+      child: Column(
+        children: <Widget>[
+          const Icon(
+            Icons.storefront_outlined,
+            size: 56,
+            color: AppColors.textTertiary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No restaurants in $place yet',
+            textAlign: TextAlign.center,
+            style: AppTypography.sectionTitle,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'We are still signing up restaurants here. Try another area or '
+            'browse everything.',
+            textAlign: TextAlign.center,
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 20),
+          SecondaryButton(label: 'Show everywhere', onTap: onShowEverywhere),
+        ],
       ),
     );
   }

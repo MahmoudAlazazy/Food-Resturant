@@ -9,6 +9,7 @@ import 'package:madar_food/features/catalog/domain/entities/restaurant_detail.da
 import 'package:madar_food/features/catalog/domain/entities/restaurant_filter.dart';
 import 'package:madar_food/features/catalog/domain/repositories/catalog_repository.dart';
 import 'package:madar_food/features/catalog/presentation/state/catalog_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Answers the explore feed and can start failing on demand.
 class FakeCatalogRepository implements CatalogRepository {
@@ -16,7 +17,7 @@ class FakeCatalogRepository implements CatalogRepository {
   bool fail = false;
 
   @override
-  Future<ExploreFeed> fetchExploreFeed() async {
+  Future<ExploreFeed> fetchExploreFeed({String? governorateId, String? unitId}) async {
     exploreCalls++;
     if (fail) {
       throw Exception('the server is down');
@@ -37,7 +38,7 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<HomeFeed> fetchHomeFeed() => throw UnimplementedError();
+  Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId}) => throw UnimplementedError();
 
   @override
   Future<ProductDetail> fetchProductDetail(String dishId) =>
@@ -53,6 +54,9 @@ class FakeCatalogRepository implements CatalogRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
   test('the feed is kept, so coming back to Explore needs no new request', () async {
     final FakeCatalogRepository repository = FakeCatalogRepository();
     final ProviderContainer container = ProviderContainer(

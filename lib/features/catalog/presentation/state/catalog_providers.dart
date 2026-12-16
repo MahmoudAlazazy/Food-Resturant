@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/repository_providers.dart';
+import '../../../locations/domain/entities/place.dart';
+import '../../../locations/presentation/state/place_providers.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../domain/entities/product_detail.dart';
@@ -33,9 +35,13 @@ final getRestaurantDetailUseCaseProvider = Provider<GetRestaurantDetail>(
   (ref) => GetRestaurantDetail(ref.watch(catalogRepositoryProvider)),
 );
 
-final homeFeedProvider = FutureProvider<HomeFeed>(
-  (ref) => ref.watch(getHomeFeedUseCaseProvider)(),
-);
+final homeFeedProvider = FutureProvider<HomeFeed>((ref) {
+  final PlaceSelection place = ref.watch(selectedPlaceProvider);
+  return ref.watch(getHomeFeedUseCaseProvider)(
+    governorateId: place.governorateId,
+    unitId: place.unitId,
+  );
+});
 
 final exploreFeedProvider = AsyncNotifierProvider<ExploreFeedNotifier, ExploreFeed>(
   ExploreFeedNotifier.new,
@@ -67,7 +73,11 @@ class ExploreFeedNotifier extends AsyncNotifier<ExploreFeed> {
   @override
   Future<ExploreFeed> build() {
     ref.keepAlive();
-    return ref.watch(getExploreFeedUseCaseProvider)();
+    final PlaceSelection place = ref.watch(selectedPlaceProvider);
+    return ref.watch(getExploreFeedUseCaseProvider)(
+      governorateId: place.governorateId,
+      unitId: place.unitId,
+    );
   }
 
   /// Re-reads the feed without hiding what is already on screen. A failed
@@ -76,8 +86,12 @@ class ExploreFeedNotifier extends AsyncNotifier<ExploreFeed> {
     if (state.isLoading) {
       return;
     }
+    final PlaceSelection place = ref.read(selectedPlaceProvider);
     final AsyncValue<ExploreFeed> next = await AsyncValue.guard<ExploreFeed>(
-      () => ref.read(getExploreFeedUseCaseProvider)(),
+      () => ref.read(getExploreFeedUseCaseProvider)(
+        governorateId: place.governorateId,
+        unitId: place.unitId,
+      ),
     );
     if (next.hasValue) {
       state = next;

@@ -15,10 +15,10 @@ class LocalCatalogRepository implements CatalogRepository {
   const LocalCatalogRepository();
 
   @override
-  Future<HomeFeed> fetchHomeFeed() async => LocalCatalogData.homeFeed;
+  Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId}) async => LocalCatalogData.homeFeed;
 
   @override
-  Future<ExploreFeed> fetchExploreFeed() async => LocalCatalogData.exploreFeed;
+  Future<ExploreFeed> fetchExploreFeed({String? governorateId, String? unitId}) async => LocalCatalogData.exploreFeed;
 
   @override
   Future<ProductDetail> fetchProductDetail(String dishId) async {

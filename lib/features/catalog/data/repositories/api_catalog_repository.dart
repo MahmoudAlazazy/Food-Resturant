@@ -18,9 +18,20 @@ class ApiCatalogRepository implements CatalogRepository {
 
   final ApiClient _client;
 
+  /// Builds `?governorateId=&centerId=` for the area the shopper picked.
+  String _area({String? governorateId, String? unitId}) {
+    if (governorateId == null) {
+      return '';
+    }
+    final String center = unitId == null ? '' : '&centerId=$unitId';
+    return '?governorateId=$governorateId$center';
+  }
+
   @override
-  Future<HomeFeed> fetchHomeFeed() async {
-    final Map<String, dynamic> home = await _client.get('/home');
+  Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId}) async {
+    final Map<String, dynamic> home = await _client.get(
+      '/home${_area(governorateId: governorateId, unitId: unitId)}',
+    );
     return HomeFeed(
       offers: _offers(_list(home['offers'])),
       categories: _list(home['categories']).map(_category).toList(),
@@ -29,12 +40,13 @@ class ApiCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<ExploreFeed> fetchExploreFeed() async {
+  Future<ExploreFeed> fetchExploreFeed({String? governorateId, String? unitId}) async {
+    final String area = _area(governorateId: governorateId, unitId: unitId);
     final List<Map<String, dynamic>> dishes = _list(
-      (await _client.get('/dishes')).putIfAbsent('items', () => <dynamic>[]),
+      (await _client.get('/dishes$area')).putIfAbsent('items', () => <dynamic>[]),
     );
     final List<Map<String, dynamic>> restaurants = _list(
-      (await _client.get('/restaurants')).putIfAbsent(
+      (await _client.get('/restaurants$area')).putIfAbsent(
         'items',
         () => <dynamic>[],
       ),

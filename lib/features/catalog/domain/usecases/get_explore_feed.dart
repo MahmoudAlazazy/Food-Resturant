@@ -6,5 +6,6 @@ class GetExploreFeed {
 
   final CatalogRepository _repository;
 
-  Future<ExploreFeed> call() => _repository.fetchExploreFeed();
+  Future<ExploreFeed> call({String? governorateId, String? unitId}) =>
+      _repository.fetchExploreFeed(governorateId: governorateId, unitId: unitId);
 }

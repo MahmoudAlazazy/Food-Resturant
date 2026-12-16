@@ -7,9 +7,12 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
 
-/// Avatar and the delivery address.
+/// Avatar and the delivery area, which opens the place picker.
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key});
+  const HomeHeader({required this.place, required this.onTap, super.key});
+
+  final String place;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,10 @@ class HomeHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: Column(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
@@ -32,20 +38,24 @@ class HomeHeader extends StatelessWidget {
                 style: AppTypography.caption.copyWith(fontSize: 11),
               ),
               const SizedBox(height: 3),
-              const Row(
+              Row(
                 children: <Widget>[
-                  Icon(
+                  const Icon(
                     Icons.location_on,
                     size: 15,
                     color: AppColors.primary,
                   ),
-                  SizedBox(width: 4),
-                  Text(
-                    AppStrings.placeAudin,
-                    style: AppTypography.listTitle,
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.listTitle,
+                    ),
                   ),
-                  SizedBox(width: 2),
-                  Icon(
+                  const SizedBox(width: 2),
+                  const Icon(
                     Icons.keyboard_arrow_down,
                     size: 18,
                     color: AppColors.primary,
@@ -53,6 +63,7 @@ class HomeHeader extends StatelessWidget {
                 ],
               ),
             ],
+          ),
           ),
         ),
       ],
