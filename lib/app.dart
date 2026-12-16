@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_scroll_behavior.dart';
+import 'features/auth/domain/entities/auth_user.dart';
 import 'features/auth/presentation/state/auth_providers.dart';
 import 'features/cart/presentation/state/cart_providers.dart';
 import 'features/favorites/presentation/state/favorites_providers.dart';
@@ -20,17 +21,20 @@ class MadarFoodApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Signing out, or a token the API refused, leaves nothing of the account
-    // behind in memory.
-    ref.listen<bool>(
-      authControllerProvider.select((AuthState state) => state.isSignedIn),
-      (bool? wasSignedIn, bool isSignedIn) {
-        if (wasSignedIn == true && !isSignedIn) {
-          ref.invalidate(cartProvider);
-          ref.invalidate(favoritesProvider);
-          ref.invalidate(favoriteDishIdsProvider);
-          ref.invalidate(profileProvider);
-          ref.invalidate(ordersProvider);
+    // behind in memory. Signing in as someone else must drop the previous
+    // shopper's cart, orders and profile too, or the new account opens on the
+    // old one's data until it is refetched.
+    ref.listen<String?>(
+      sessionUserProvider.select((AuthUser? user) => user?.id),
+      (String? wasUserId, String? userId) {
+        if (wasUserId == userId) {
+          return;
         }
+        ref.invalidate(cartProvider);
+        ref.invalidate(favoritesProvider);
+        ref.invalidate(favoriteDishIdsProvider);
+        ref.invalidate(profileProvider);
+        ref.invalidate(ordersProvider);
       },
     );
     return MaterialApp(
