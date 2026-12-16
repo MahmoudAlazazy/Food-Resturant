@@ -106,6 +106,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           trailing: AuthInlineLink(
             label: AppStrings.forgotPassword,
             fontSize: 13,
+            underline: false,
             onTap: () =>
                 Navigator.of(context).pushNamed(AppRoutes.forgotPassword),
           ),

@@ -13,6 +13,7 @@ class AuthFormScaffold extends StatelessWidget {
     this.showTopBar = true,
     this.showBell = true,
     this.onSheet = true,
+    this.headerHeight = 236,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class AuthFormScaffold extends StatelessWidget {
   final bool showTopBar;
   final bool showBell;
   final bool onSheet;
+  final double headerHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +47,7 @@ class AuthFormScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SizedBox(
-          height: 236,
+          height: headerHeight,
           child: SafeArea(bottom: false, child: header),
         ),
         Expanded(

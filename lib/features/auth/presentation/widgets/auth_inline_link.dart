@@ -9,12 +9,14 @@ class AuthInlineLink extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.fontSize = 14,
+    this.underline = true,
     super.key,
   });
 
   final String label;
   final VoidCallback onTap;
   final double fontSize;
+  final bool underline;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,7 @@ class AuthInlineLink extends StatelessWidget {
         label,
         style: AppTypography.authLink.copyWith(
           fontSize: fontSize,
-          decoration: TextDecoration.underline,
+          decoration: underline ? TextDecoration.underline : null,
           decorationColor: AppColors.primary,
         ),
       ),

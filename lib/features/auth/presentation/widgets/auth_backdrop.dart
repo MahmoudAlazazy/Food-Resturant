@@ -43,11 +43,11 @@ extension on AuthScrim {
       AuthScrim.soft => const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        stops: <double>[0, 0.42, 0.72, 1],
+        stops: <double>[0, 0.45, 0.72, 1],
         colors: <Color>[
-          Color(0x33000000),
-          Color(0x1A101113),
-          Color(0xCC0B0D0C),
+          Color(0xE6000000),
+          Color(0x00000000),
+          Color(0xC60B0D0C),
           AppColors.authCard,
         ],
       ),

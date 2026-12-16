@@ -103,7 +103,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
         const Text(AppStrings.registerTitle, style: AppTypography.authTitle),
         const SizedBox(height: AppSpacing.xs),
         const Text(AppStrings.registerSubtitle, style: AppTypography.body),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.lg),
         AuthTextField(
           hint: AppStrings.fullNameHint,
           icon: Icons.person_outline,
@@ -111,7 +111,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           textInputAction: TextInputAction.next,
           errorText: _nameError == null ? null : fieldErrorText(_nameError!),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           hint: AppStrings.emailHint,
           icon: Icons.mail_outline,
@@ -120,7 +120,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           textInputAction: TextInputAction.next,
           errorText: _emailError == null ? null : fieldErrorText(_emailError!),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           hint: AppStrings.phoneHint,
           icon: Icons.phone_outlined,
@@ -129,7 +129,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           textInputAction: TextInputAction.next,
           errorText: _phoneError == null ? null : fieldErrorText(_phoneError!),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           hint: AppStrings.passwordHint,
           icon: Icons.lock_outline,
@@ -140,7 +140,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
               ? null
               : fieldErrorText(_passwordError!),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AuthTextField(
           hint: AppStrings.confirmPasswordHint,
           icon: Icons.lock_outline,
@@ -175,11 +175,11 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           busy: auth.busy,
           onTap: _submit,
         ),
-        const SizedBox(height: AppSpacing.xl),
-        const AuthOrDivider(),
         const SizedBox(height: AppSpacing.lg),
+        const AuthOrDivider(),
+        const SizedBox(height: AppSpacing.md),
         AuthGoogleButton(onTap: () {}),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.lg),
         AuthFooterLink(
           question: AppStrings.haveAccount,
           action: AppStrings.loginLink,
