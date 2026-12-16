@@ -6,7 +6,6 @@ import 'pos_style.dart';
 const managePath = '/products';
 const addPath = '/products/add';
 const pages = <String, (String, IconData)>{
-  '/dashboard': ('Dashboard', Icons.dashboard_outlined),
   '/categories': ('Categories', Icons.sell_outlined),
   '/orders': ('Orders', Icons.shopping_bag_outlined),
   '/history': ('History', Icons.schedule),
@@ -367,7 +366,6 @@ class _Sidebar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 19),
-              _link('/dashboard', 'Dashboard', Icons.dashboard_outlined),
               const SizedBox(height: 3),
               _link(
                 managePath,

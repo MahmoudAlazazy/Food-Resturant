@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/local_image_picker.dart';
 import '../domain/catalog.dart';
 import '../domain/catalog_actions.dart';
 import '../domain/product_validation.dart';
@@ -32,7 +33,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
       _description = TextEditingController();
   MenuCategory? _selected;
   String? _error;
-  bool _active = true, _busy = false, _list = false;
+  bool _active = true, _busy = false, _list = false, _uploading = false;
   ProductStatus _filter = ProductStatus.all;
   int _page = 0;
   CatalogModel get model => widget.model;
@@ -266,38 +267,25 @@ class _CategoriesPageState extends State<CategoriesPage> {
     ),
   );
 
+  /// Neutral stat card: plain surface, plain label, plain number.
   Widget _metric((String, int?, IconData, Color) stat) => Container(
-    decoration: surface(color: Color.lerp(Colors.white, stat.$4, .045)!),
-    padding: const EdgeInsets.symmetric(horizontal: 11),
-    child: Row(
+    decoration: surface(color: Colors.white),
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(
-          radius: 23,
-          backgroundColor: Color.lerp(Colors.white, stat.$4, .14),
-          child: Icon(stat.$3, color: stat.$4),
+        Text(
+          stat.$1,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                stat.$1,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                stat.$2?.toString() ?? '–',
-                style: const TextStyle(
-                  fontSize: 25,
-                  height: 1.2,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
+        const SizedBox(height: 2),
+        Text(
+          stat.$2?.toString() ?? '–',
+          style: const TextStyle(
+            fontSize: 25,
+            height: 1.2,
+            fontWeight: FontWeight.w900,
           ),
         ),
       ],
@@ -496,40 +484,35 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   Widget _card(MenuCategory row, {required bool asList}) {
     final cover = ProductImage(model.categoryImage(row));
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _smallButton(
-          Icons.edit_outlined,
-          'Edit ${row.name}',
-          mint,
-          green,
-          () => _select(row, reveal: true),
-        ),
-        const SizedBox(width: 4),
-        _smallButton(
-          Icons.delete_outline,
-          'Delete ${row.name}',
-          const Color(0xFFFFE8EA),
-          const Color(0xFFB6323D),
-          () => _remove(row),
-        ),
-        const SizedBox(width: 4),
-        PopupMenuButton<String>(
-          tooltip: 'More for ${row.name}',
-          onSelected: (_) => widget.showProducts(row.id),
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'products', child: Text('Show products')),
-          ],
-          icon: const Icon(Icons.more_horiz, size: 18),
-          style: IconButton.styleFrom(
-            backgroundColor: pale,
-            minimumSize: const Size(32, 30),
-            padding: EdgeInsets.zero,
-            visualDensity: VisualDensity.compact,
+    // Same shape as the product card row: three equal targets, even gaps,
+    // a fixed height so nothing shrinks or drifts at 390 / 768 / 1312.
+    final actions = SizedBox(
+      height: 35,
+      child: Row(
+        children: [
+          Expanded(
+            child: _cardAction(
+              Icons.edit_outlined,
+              'Edit',
+              mint,
+              green,
+              () => _select(row, reveal: true),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 6),
+          Expanded(
+            child: _cardAction(
+              Icons.delete_outline,
+              'Delete',
+              pale,
+              ink,
+              () => _remove(row),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(child: _moreAction(row)),
+        ],
+      ),
     );
     if (asList) {
       return Container(
@@ -595,26 +578,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
     );
   }
 
-  Widget _smallButton(
-    IconData icon,
-    String label,
-    Color bg,
-    Color fg,
-    VoidCallback tap,
-  ) => IconButton(
-    tooltip: label,
-    onPressed: tap,
-    style: IconButton.styleFrom(
-      backgroundColor: bg,
-      foregroundColor: fg,
-      minimumSize: const Size(32, 30),
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    ),
-    icon: Icon(icon, size: 16),
-  );
-
   Widget _categoryForm(Catalog? data) {
     final metadata = data?.categoryMetadata ?? false;
     InputDecoration decor(String hint) => InputDecoration(
@@ -669,38 +632,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 5),
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: surface(radius: 13, color: const Color(0xFFF7F8FA)),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.cloud_upload_outlined,
-                    color: muted,
-                    size: 38,
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Use an HTTPS image link',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _image,
-                    enabled: metadata && !_busy,
-                    validator: ProductValidation.image,
-                    decoration: decor('https://…'),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Direct file upload is not available.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: muted, fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
+            _imageField(metadata),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -774,4 +706,210 @@ class _CategoriesPageState extends State<CategoriesPage> {
       ),
     );
   }
+
+  /// The same upload the product form uses: pick a file, send it to
+  /// /api/uploads and keep the returned URL on the category.
+  Widget _imageField(bool metadata) {
+    final url = _image.text.trim();
+    final enabled = metadata && !_busy && !_uploading;
+    if (url.isNotEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(9),
+        decoration: surface(radius: 13, color: const Color(0xFFF7F8FA)),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                height: 120,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ProductImage(url),
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: IconButton(
+                        tooltip: 'Remove image',
+                        onPressed: enabled
+                            ? () => setState(() => _image.text = '')
+                            : null,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          minimumSize: const Size(28, 28),
+                          padding: EdgeInsets.zero,
+                        ),
+                        icon: const Icon(Icons.close, size: 15),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: enabled ? _chooseImage : null,
+              icon: const Icon(Icons.image_outlined, size: 17),
+              label: const Text('Choose Image'),
+              style: TextButton.styleFrom(foregroundColor: green),
+            ),
+          ],
+        ),
+      );
+    }
+    return InkWell(
+      onTap: enabled ? _chooseImage : null,
+      borderRadius: BorderRadius.circular(13),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        decoration: surface(radius: 13, color: const Color(0xFFF7F8FA)),
+        child: Column(
+          children: [
+            Icon(
+              _uploading ? Icons.hourglass_top : Icons.cloud_upload_outlined,
+              color: muted,
+              size: 34,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _uploading ? 'Uploading…' : 'Drag & drop image here',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const Text(
+              'or click to upload',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted, fontSize: 11.5),
+            ),
+            const SizedBox(height: 10),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: mint,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: TextButton.icon(
+                onPressed: enabled ? _chooseImage : null,
+                icon: const Icon(Icons.image_outlined, size: 17, color: green),
+                label: const Text('Choose Image'),
+                style: TextButton.styleFrom(
+                  foregroundColor: green,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  textStyle: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _chooseImage() async {
+    try {
+      final picked = await pickLocalImage();
+      if (picked == null || !mounted) return;
+      if (picked.bytes.length > 5 * 1024 * 1024) {
+        _say('That image is larger than 5MB.');
+        return;
+      }
+      setState(() => _uploading = true);
+      try {
+        final url = await widget.model.uploadImage(
+          picked.bytes,
+          picked.name,
+          picked.mimeType,
+        );
+        if (!mounted) return;
+        setState(() {
+          _image.text = url;
+          _uploading = false;
+        });
+      } on CatalogFailure catch (e) {
+        if (!mounted) return;
+        setState(() => _uploading = false);
+        _say(e.message);
+      } on Object {
+        if (!mounted) return;
+        setState(() => _uploading = false);
+        _say('The image could not be uploaded. Try again.');
+      }
+    } on Object {
+      if (mounted) _say('The file chooser could not be opened.');
+    }
+  }
+
+  void _say(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
+
+  Widget _cardAction(
+    IconData icon,
+    String label,
+    Color background,
+    Color foreground,
+    VoidCallback tap,
+  ) => Tooltip(
+    message: label,
+    child: TextButton(
+      onPressed: tap,
+      style: TextButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        minimumSize: const Size(0, 35),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _moreAction(MenuCategory row) => PopupMenuButton<String>(
+    tooltip: 'More for ${row.name}',
+    onSelected: (_) => widget.showProducts(row.id),
+    itemBuilder: (_) => const [
+      PopupMenuItem(value: 'products', child: Text('Show products')),
+    ],
+    style: TextButton.styleFrom(
+      backgroundColor: pale,
+      foregroundColor: ink,
+      minimumSize: const Size(0, 38),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    child: const FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.more_horiz, size: 16),
+          SizedBox(width: 4),
+          Text('More', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    ),
+  );
 }

@@ -39,8 +39,8 @@ class PosApp extends StatelessWidget {
   );
 
   Route<void> _route(RouteSettings route) {
-    final raw = route.name ?? '/';
-    final path = raw == '/' ? managePath : raw;
+    final raw = route.name ?? managePath;
+    final path = raw == '/' || raw == '/dashboard' ? managePath : raw;
     return PageRouteBuilder<void>(
       settings: route,
       transitionDuration: const Duration(milliseconds: 140),

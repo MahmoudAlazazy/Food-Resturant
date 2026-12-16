@@ -785,53 +785,73 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
                   block('Items', [
                     for (var i = 0; i < order.lines.length; i++)
                       Padding(
-                        padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    order.lines[i].name,
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) =>
+                              constraints.maxWidth >= 380
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: lineName(order.lines[i])),
+                                    SizedBox(
+                                      width: 40,
+                                      child: Text(
+                                        '${order.lines[i].quantity}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
                                     ),
-                                  ),
-                                  if (order.lines[i].size.isNotEmpty)
-                                    Text(
-                                      order.lines[i].size,
-                                      style: const TextStyle(fontSize: 11.5, color: muted),
+                                    SizedBox(
+                                      width: 96,
+                                      child: Text(
+                                        '${order.lines[i].unitPriceEgp} EGP',
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: muted,
+                                        ),
+                                      ),
                                     ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              width: 40,
-                              child: Text(
-                                '${order.lines[i].quantity}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 96,
-                              child: Text(
-                                '${order.lines[i].unitPriceEgp} EGP',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(fontSize: 13, color: muted),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 100,
-                              child: Text(
-                                '${order.lines[i].lineTotalEgp} EGP',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-                              ),
-                            ),
-                          ],
+                                    SizedBox(
+                                      width: 100,
+                                      child: Text(
+                                        '${order.lines[i].lineTotalEgp} EGP',
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    lineName(order.lines[i]),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${order.lines[i].quantity} × '
+                                          '${order.lines[i].unitPriceEgp} EGP',
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            color: muted,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          '${order.lines[i].lineTotalEgp} EGP',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                         ),
                       ),
                     const Padding(
@@ -971,6 +991,20 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
         ...children,
       ],
     ),
+  );
+
+  Widget lineName(OrderLine line) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        line.name,
+        softWrap: true,
+        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+      ),
+      if (line.size.isNotEmpty)
+        Text(line.size, style: const TextStyle(fontSize: 11.5, color: muted)),
+    ],
   );
 
   Widget detailLine(String label, String value) => Padding(
