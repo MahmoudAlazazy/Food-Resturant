@@ -20,14 +20,14 @@ services:
   - type: web
     name: madar-food-app
     runtime: static
-    rootDir: .
+    rootDir: app
     buildCommand: >-
       git clone https://github.com/flutter/flutter.git -b stable --depth 1 /opt/flutter &&
       export PATH="$PATH:/opt/flutter/bin" &&
       flutter config --enable-web &&
       flutter pub get &&
       flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL
-    staticPublishPath: build/web
+    staticPublishPath: app/build/web
     envVars:
       - key: API_BASE_URL
         value: https://madar-food-api.onrender.com/api

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../domain/catalog.dart';
+import '../domain/orders.dart';
 import 'pos_http.dart';
 
 class RemoteCatalog implements CatalogRepository {
@@ -230,6 +231,79 @@ class RemoteCatalog implements CatalogRepository {
         'tags': draft.tags,
       },
     );
+  }
+
+  @override
+  Future<PosOrderPage> loadOrders({
+    String? status,
+    int page = 1,
+    int pageSize = 8,
+  }) async {
+    final query = <String>[
+      'page=$page',
+      'pageSize=$pageSize',
+      if (status != null) 'status=${Uri.encodeQueryComponent(status)}',
+    ].join('&');
+    final value = await _transport.request(
+      'admin/orders?$query',
+      token: _requireToken(),
+    );
+    if (value is! Map) return PosOrderPage.empty;
+    final rows = value['items'];
+    return PosOrderPage(
+      items: rows is List
+          ? rows.map(PosOrder.fromJson).whereType<PosOrder>().toList()
+          : const [],
+      page: value['page'] is num ? (value['page'] as num).toInt() : 1,
+      pageSize: value['pageSize'] is num ? (value['pageSize'] as num).toInt() : 8,
+      total: value['total'] is num ? (value['total'] as num).toInt() : 0,
+      totalPages: value['totalPages'] is num
+          ? (value['totalPages'] as num).toInt()
+          : 1,
+    );
+  }
+
+  @override
+  Future<PosOrderCounts> loadOrderCounts() async {
+    final value = await _transport.request(
+      'admin/stats',
+      token: _requireToken(),
+    );
+    if (value is! Map) return PosOrderCounts.empty;
+    final counts = value['counts'];
+    int read(String key) =>
+        counts is Map && counts[key] is num ? (counts[key] as num).toInt() : 0;
+    return PosOrderCounts(
+      all: value['orderCount'] is num ? (value['orderCount'] as num).toInt() : 0,
+      preparing: read('preparing'),
+      onTheWay: read('on_the_way'),
+      delivered: read('delivered'),
+    );
+  }
+
+  @override
+  Future<PosOrder> loadOrder(String id) async {
+    final value = await _transport.request(
+      'admin/orders/${Uri.encodeComponent(id)}',
+      token: _requireToken(),
+    );
+    final order = PosOrder.fromJson(value);
+    if (order == null) {
+      throw const CatalogFailure('That order could not be read.');
+    }
+    return order;
+  }
+
+  @override
+  Future<PosOrder> setOrderStatus(String id, String status) async {
+    final value = await _transport.request(
+      'admin/orders/${Uri.encodeComponent(id)}/status',
+      method: 'PATCH',
+      token: _requireToken(),
+      body: {'status': status},
+    );
+    return PosOrder.fromJson(value) ??
+        (throw const CatalogFailure('That order could not be updated.'));
   }
 
   @override

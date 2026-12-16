@@ -1,3 +1,5 @@
+import 'orders.dart';
+
 class RestaurantAccount {
   const RestaurantAccount({
     required this.id,
@@ -153,6 +155,10 @@ class CatalogFailure implements Exception {
 
 abstract interface class CatalogRepository {
   bool get isAdmin;
+  Future<PosOrderPage> loadOrders({String? status, int page, int pageSize});
+  Future<PosOrderCounts> loadOrderCounts();
+  Future<PosOrder> loadOrder(String id);
+  Future<PosOrder> setOrderStatus(String id, String status);
   RestaurantAccount? get account;
   Future<Catalog> load();
   Future<RestaurantAccount> signIn(String email, String password);
