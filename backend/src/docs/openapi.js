@@ -88,6 +88,20 @@ const openapi = {
         summary: 'Move an order to another status',
         security: [{ AdminKey: [] }],
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['status'],
+                properties: {
+                  status: { type: 'string', enum: ['preparing', 'on_the_way', 'delivered'] },
+                },
+              },
+            },
+          },
+        },
         responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 404: { description: 'not found' } },
       },
     },
