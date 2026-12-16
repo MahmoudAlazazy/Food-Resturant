@@ -1,0 +1,57 @@
+import '../../../../core/network/api_client.dart';
+import '../../../catalog/data/datasources/catalog_image_map.dart';
+import '../../domain/cart_state.dart';
+import '../../domain/repositories/cart_repository.dart';
+
+/// Keeps the cart on the API: prices come back from the catalog, so the app
+/// never sends an amount the server has to trust.
+class ApiCartRepository implements CartRepository {
+  const ApiCartRepository(this._client);
+
+  final ApiClient _client;
+
+  @override
+  Future<CartState?> fetch() async {
+    final Map<String, dynamic> json = await _client.get('/me/cart');
+    return CartState(
+      lines: _lines(json['lines']),
+      deliveryFeeDzd: (json['deliveryFeeDzd'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  Future<void> save(CartState cart) async {
+    await _client.put('/me/cart', <String, dynamic>{
+      'lines': <Map<String, dynamic>>[
+        for (final CartLine line in cart.lines)
+          <String, dynamic>{
+            'dishId': line.dishId,
+            'size': line.sizeLabel,
+            'variant': line.variantLabel,
+            'quantity': line.quantity,
+          },
+      ],
+    });
+  }
+
+  List<CartLine> _lines(Object? value) {
+    if (value is! List) {
+      return <CartLine>[];
+    }
+    return value
+        .whereType<Map<String, dynamic>>()
+        .map((Map<String, dynamic> json) {
+          final String dishId = json['dishId'] as String? ?? '';
+          return CartLine(
+            dishId: dishId,
+            name: json['name'] as String? ?? '',
+            image: CatalogImageMap.dish(dishId),
+            sizeLabel: json['size'] as String? ?? '',
+            variantLabel: json['variant'] as String? ?? '',
+            unitPriceDzd: (json['unitPriceDzd'] as num?)?.toInt() ?? 0,
+            quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+          );
+        })
+        .toList();
+  }
+}

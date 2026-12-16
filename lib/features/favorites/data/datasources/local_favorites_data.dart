@@ -1,7 +1,8 @@
 import '../../../../core/constants/app_assets.dart';
 import '../../domain/entities/favorite_item.dart';
 
-/// The five saved items the reference design shows.
+/// The five saved items the reference design shows. A restaurant carries its
+/// place, a dish its price, so the second line always says what the item is.
 abstract final class LocalFavoritesData {
   static const List<FavoriteItem> items = <FavoriteItem>[
     FavoriteItem(
@@ -15,24 +16,26 @@ abstract final class LocalFavoritesData {
       kind: FavoriteKind.restaurant,
     ),
     FavoriteItem(
-      id: 'order-1817',
+      id: 'grilled-chicken',
       title: 'Grilled Chicken',
-      subtitle: 'Order #1817',
+      subtitle: '1,350 DZD',
       image: AppAssets.orderChicken,
       rating: 4.7,
       reviewCount: 1600,
       category: FavoriteCategory.grill,
-      kind: FavoriteKind.order,
+      kind: FavoriteKind.dish,
+      dishId: 'grilled-chicken',
     ),
     FavoriteItem(
-      id: 'order-1802',
+      id: 'chicken-shawarma',
       title: 'Chicken Shawarma',
-      subtitle: 'Order #1802',
+      subtitle: '820 DZD',
       image: AppAssets.orderShawarma,
       rating: 4.8,
       reviewCount: 820,
       category: FavoriteCategory.other,
-      kind: FavoriteKind.order,
+      kind: FavoriteKind.dish,
+      dishId: 'chicken-shawarma',
     ),
     FavoriteItem(
       id: 'margherita',
@@ -55,6 +58,7 @@ abstract final class LocalFavoritesData {
       reviewCount: 640,
       category: FavoriteCategory.pizza,
       kind: FavoriteKind.dish,
+      dishId: 'mushroom-pizza',
     ),
   ];
 }

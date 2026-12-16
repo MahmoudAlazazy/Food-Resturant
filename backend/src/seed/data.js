@@ -119,4 +119,22 @@ const orders = [
   },
 ];
 
-module.exports = { categories, restaurants, dishes, offers, profile, addresses, paymentMethods, orders };
+// The cart the reference design shows. Only what the shopper picked is stored:
+// names and prices always come from the catalog when the cart is read.
+const cart = [
+  { dishId: 'margherita', size: 'Small', variant: 'Classic', quantity: 1 },
+  { dishId: 'grilled-chicken', size: 'Regular', variant: 'Spicy', quantity: 1 },
+  { dishId: 'chicken-shawarma', size: '', variant: 'Classic', quantity: 1 },
+];
+
+module.exports = {
+  categories,
+  restaurants,
+  dishes,
+  offers,
+  profile,
+  addresses,
+  paymentMethods,
+  orders,
+  cart,
+};

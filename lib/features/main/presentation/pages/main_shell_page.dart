@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../cart/presentation/pages/cart_page.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
+import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../../favorites/presentation/pages/favorites_page.dart';
 import '../../../home/presentation/pages/home_page.dart';
@@ -40,9 +41,18 @@ class _MainShellPageState extends ConsumerState<MainShellPage> {
       body: IndexedStack(index: _index, children: tabs),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _index,
-        cartBadge: ref.watch(cartProvider).itemCount,
-        onTap: (int index) => setState(() => _index = index),
+        cartBadge: ref.watch(cartValueProvider).itemCount,
+        onTap: _selectTab,
       ),
     );
+  }
+
+  /// Coming back to Explore shows what was already loaded and refreshes it in
+  /// the background, so the tab never restarts with a spinner.
+  void _selectTab(int index) {
+    setState(() => _index = index);
+    if (MainTab.values[index] == MainTab.explore) {
+      ref.read(exploreFeedProvider.notifier).refresh();
+    }
   }
 }

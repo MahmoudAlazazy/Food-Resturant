@@ -71,3 +71,35 @@ test('ordersQuery only accepts the two buckets', () => {
     { field: 'status', message: 'must be active or past' },
   ]);
 });
+
+test('cart accepts size and variant labels and trims them', () => {
+  const { value, errors } = ordersDto.cart({
+    lines: [{ dishId: 'margherita', size: ' Small ', variant: ' Classic ', quantity: 2 }],
+  });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(value.lines, [
+    { dishId: 'margherita', size: 'Small', variant: 'Classic', quantity: 2 },
+  ]);
+});
+
+test('cart keeps missing labels empty instead of inventing a size', () => {
+  const { value } = ordersDto.cart({ lines: [{ dishId: 'chicken-shawarma', quantity: 1 }] });
+  assert.equal(value.lines[0].size, '');
+  assert.equal(value.lines[0].variant, '');
+});
+
+test('cart reports a bad line, a bad quantity and a bad label together', () => {
+  const { errors } = ordersDto.cart({
+    lines: [{ dishId: '', quantity: 0, size: 'x'.repeat(41) }],
+  });
+  assert.deepEqual(
+    errors.map((error) => error.field),
+    ['lines[0].dishId', 'lines[0].quantity', 'lines[0].size'],
+  );
+});
+
+test('cart refuses a body that is not a list of lines', () => {
+  assert.deepEqual(ordersDto.cart({ lines: 'nope' }).errors, [
+    { field: 'lines', message: 'must be an array' },
+  ]);
+});

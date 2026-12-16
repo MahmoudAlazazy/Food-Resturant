@@ -30,7 +30,7 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int favoritesCount = ref.watch(favoritesProvider).length;
-    final int cartCount = ref.watch(cartProvider).itemCount;
+    final int cartCount = ref.watch(cartValueProvider).itemCount;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(

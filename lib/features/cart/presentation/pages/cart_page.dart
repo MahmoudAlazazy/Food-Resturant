@@ -6,6 +6,7 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/empty_tab_view.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -23,7 +24,6 @@ class CartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final CartState cart = ref.watch(cartProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -68,79 +68,93 @@ class CartPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
-              child: cart.isEmpty
-                  ? const EmptyTabView(
-                      icon: Icons.shopping_cart_outlined,
-                      title: 'Your cart is empty',
-                      message:
-                          'Add a dish from the menu and it will show up here.',
-                    )
-                  : Column(
-                      children: <Widget>[
-                        Expanded(
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.screenHorizontal,
-                              0,
-                              AppSpacing.screenHorizontal,
-                              AppSpacing.lg,
-                            ),
-                            children: <Widget>[
-                              for (final CartLine line in cart.lines)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.md,
-                                  ),
-                                  child: CartLineTile(
-                                    line: line,
-                                    onRemove: () => ref
-                                        .read(cartProvider.notifier)
-                                        .remove(line.dishId, line.sizeLabel),
-                                    onIncrement: () => ref
-                                        .read(cartProvider.notifier)
-                                        .increment(line.dishId, line.sizeLabel),
-                                    onDecrement: () => ref
-                                        .read(cartProvider.notifier)
-                                        .decrement(line.dishId, line.sizeLabel),
-                                  ),
-                                ),
-                              const PromoField(),
-                            ],
-                          ),
-                        ),
-                        // Pinned under the list so the totals and the checkout
-                        // button stay reachable however many lines the cart has.
-                        ColoredBox(
-                          color: AppColors.background,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.screenHorizontal,
-                              AppSpacing.md,
-                              AppSpacing.screenHorizontal,
-                              AppSpacing.lg,
-                            ),
-                            child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              CartSummary(cart: cart),
-                              const SizedBox(height: AppSpacing.lg),
-                              PrimaryButton(
-                                label: AppStrings.checkout,
-                                icon: Icons.shopping_cart_outlined,
-                                height: 56,
-                                onTap: () => Navigator.of(context)
-                                    .pushNamed(AppRoutes.checkout),
-                              ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+              child: AsyncView<CartState>(
+                value: ref.watch(cartProvider),
+                onRetry: () => ref.invalidate(cartProvider),
+                builder: (CartState cart) => _CartBody(cart: cart),
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The saved lines and the totals that stay reachable under them.
+class _CartBody extends ConsumerWidget {
+  const _CartBody({required this.cart});
+
+  final CartState cart;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (cart.isEmpty) {
+      return const EmptyTabView(
+        icon: Icons.shopping_cart_outlined,
+        title: 'Your cart is empty',
+        message: 'Add a dish from the menu and it will show up here.',
+      );
+    }
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontal,
+              0,
+              AppSpacing.screenHorizontal,
+              AppSpacing.lg,
+            ),
+            children: <Widget>[
+              for (final CartLine line in cart.lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: CartLineTile(
+                    line: line,
+                    onRemove: () => ref
+                        .read(cartProvider.notifier)
+                        .remove(line.dishId, line.sizeLabel),
+                    onIncrement: () => ref
+                        .read(cartProvider.notifier)
+                        .increment(line.dishId, line.sizeLabel),
+                    onDecrement: () => ref
+                        .read(cartProvider.notifier)
+                        .decrement(line.dishId, line.sizeLabel),
+                  ),
+                ),
+              const PromoField(),
+            ],
+          ),
+        ),
+        // Pinned under the list so the totals and the checkout button stay
+        // reachable however many lines the cart has.
+        ColoredBox(
+          color: AppColors.background,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontal,
+              AppSpacing.md,
+              AppSpacing.screenHorizontal,
+              AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                CartSummary(cart: cart),
+                const SizedBox(height: AppSpacing.lg),
+                PrimaryButton(
+                  label: AppStrings.checkout,
+                  icon: Icons.shopping_cart_outlined,
+                  height: 56,
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.checkout),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

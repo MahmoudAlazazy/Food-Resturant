@@ -44,7 +44,22 @@ function placeOrder(body) {
   return { value, errors };
 }
 
-/** Body of PUT /me/cart. */
+/** A label the app shows next to the dish, such as Small or Spicy. */
+function label(value, { field, max = 40 }) {
+  if (value === undefined || value === null) {
+    return { value: '' };
+  }
+  if (typeof value !== 'string') {
+    return { error: { field, message: 'must be a string' } };
+  }
+  const trimmed = value.trim();
+  if (trimmed.length > max) {
+    return { error: { field, message: `must be at most ${max} characters` } };
+  }
+  return { value: trimmed };
+}
+
+/** Body of PUT /me/cart. Prices are never sent: the catalog owns them. */
 function cart(body) {
   const errors = [];
   const value = {};
@@ -58,7 +73,16 @@ function cart(body) {
       if (!isPositiveInt(line.quantity)) {
         errors.push({ field: `lines[${index}].quantity`, message: 'must be a positive integer' });
       }
-      return { dishId: line.dishId, size: line.size ?? 'Regular', quantity: line.quantity };
+      const size = label(line.size, { field: `lines[${index}].size` });
+      if (size.error) errors.push(size.error);
+      const variant = label(line.variant, { field: `lines[${index}].variant` });
+      if (variant.error) errors.push(variant.error);
+      return {
+        dishId: line.dishId,
+        size: size.value,
+        variant: variant.value,
+        quantity: line.quantity,
+      };
     });
   }
   return { value, errors };

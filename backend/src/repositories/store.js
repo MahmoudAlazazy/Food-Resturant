@@ -2,6 +2,9 @@
 
 const seed = require('../seed/data');
 
+/** A fresh copy of the cart the seed ships with. */
+const seedCart = () => seed.cart.map((line) => ({ ...line }));
+
 /**
  * In memory store: the seed is loaded once at boot and every repository reads
  * from here. Swapping this file for a database client is the only change the
@@ -16,11 +19,11 @@ const store = {
   addresses: [...seed.addresses],
   paymentMethods: [...seed.paymentMethods],
   orders: [...seed.orders],
-  cart: [],
+  cart: seedCart(),
 };
 
 function reset() {
-  store.cart = [];
+  store.cart = seedCart();
   store.orders = [...seed.orders];
 }
 

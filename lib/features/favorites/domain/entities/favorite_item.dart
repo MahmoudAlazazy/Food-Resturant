@@ -2,7 +2,7 @@
 enum FavoriteCategory { pizza, grill, other }
 
 /// What a saved item is, which decides where tapping it leads.
-enum FavoriteKind { restaurant, order, dish }
+enum FavoriteKind { restaurant, dish }
 
 /// One saved restaurant, order or dish.
 class FavoriteItem {

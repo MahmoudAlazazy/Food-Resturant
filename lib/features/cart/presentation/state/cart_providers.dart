@@ -1,29 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/local_cart_repository.dart';
+import '../../../../core/di/repository_providers.dart';
+import '../../../../core/errors/app_failure.dart';
 import '../../domain/cart_state.dart';
 import '../../domain/repositories/cart_repository.dart';
 
-final cartRepositoryProvider = Provider<CartRepository>(
-  (ref) => const LocalCartRepository(),
-);
-
-final cartProvider = NotifierProvider<CartNotifier, CartState>(
+/// The cart lives on the API, so it survives a reload.
+final cartProvider = AsyncNotifierProvider<CartNotifier, CartState>(
   CartNotifier.new,
 );
 
-class CartNotifier extends Notifier<CartState> {
+/// The cart for widgets that only need a count: empty until the first load
+/// lands, which is what the badge shows while the request runs.
+final cartValueProvider = Provider<CartState>(
+  (ref) => ref.watch(cartProvider).value ?? const CartState(),
+);
+
+class CartNotifier extends AsyncNotifier<CartState> {
   @override
-  CartState build() {
+  Future<CartState> build() async {
     final CartRepository repository = ref.watch(cartRepositoryProvider);
-    return CartState(
-      lines: repository.initialLines(),
-      deliveryFeeDzd: repository.deliveryFeeDzd(),
-    );
+    return await repository.fetch() ?? const CartState();
   }
 
   void add(CartLine line) {
-    final List<CartLine> lines = <CartLine>[...state.lines];
+    final List<CartLine> lines = <CartLine>[..._current.lines];
     final int index = lines.indexWhere(
       (CartLine item) =>
           item.dishId == line.dishId && item.sizeLabel == line.sizeLabel,
@@ -35,7 +36,7 @@ class CartNotifier extends Notifier<CartState> {
         quantity: lines[index].quantity + line.quantity,
       );
     }
-    state = CartState(lines: lines, deliveryFeeDzd: state.deliveryFeeDzd);
+    _commit(CartState(lines: lines, deliveryFeeDzd: _current.deliveryFeeDzd));
   }
 
   void increment(String dishId, String sizeLabel) {
@@ -47,33 +48,53 @@ class CartNotifier extends Notifier<CartState> {
   }
 
   void remove(String dishId, String sizeLabel) {
-    state = CartState(
-      lines: state.lines
-          .where(
-            (CartLine line) =>
-                line.dishId != dishId || line.sizeLabel != sizeLabel,
-          )
-          .toList(),
-      deliveryFeeDzd: state.deliveryFeeDzd,
+    _commit(
+      CartState(
+        lines: _current.lines
+            .where(
+              (CartLine line) =>
+                  line.dishId != dishId || line.sizeLabel != sizeLabel,
+            )
+            .toList(),
+        deliveryFeeDzd: _current.deliveryFeeDzd,
+      ),
     );
   }
 
-  void clear() => state = CartState(deliveryFeeDzd: state.deliveryFeeDzd);
+  void clear() => _commit(CartState(deliveryFeeDzd: _current.deliveryFeeDzd));
+
+  CartState get _current => state.value ?? const CartState();
 
   void _update(String dishId, String sizeLabel, int delta) {
-    final int index = state.lines.indexWhere(
+    final int index = _current.lines.indexWhere(
       (CartLine line) => line.dishId == dishId && line.sizeLabel == sizeLabel,
     );
     if (index == -1) {
       return;
     }
-    final List<CartLine> lines = <CartLine>[...state.lines];
+    final List<CartLine> lines = <CartLine>[..._current.lines];
     final int quantity = lines[index].quantity + delta;
     if (quantity <= 0) {
       lines.removeAt(index);
     } else {
       lines[index] = lines[index].copyWith(quantity: quantity);
     }
-    state = CartState(lines: lines, deliveryFeeDzd: state.deliveryFeeDzd);
+    _commit(CartState(lines: lines, deliveryFeeDzd: _current.deliveryFeeDzd));
+  }
+
+  /// Shows the change at once and writes it back without blocking the tap.
+  void _commit(CartState next) {
+    state = AsyncData<CartState>(next);
+    _persist(next);
+  }
+
+  /// A failed write leaves the cart on screen; the next change writes the
+  /// whole cart again, and the server stays the source of truth on reload.
+  Future<void> _persist(CartState cart) async {
+    try {
+      await ref.read(cartRepositoryProvider).save(cart);
+    } on DataFailure {
+      return;
+    }
   }
 }

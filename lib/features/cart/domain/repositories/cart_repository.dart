@@ -1,8 +1,10 @@
 import '../cart_state.dart';
 
-/// Source of the cart's starting content and its delivery fee.
+/// Reads and writes the shopper's cart.
 abstract interface class CartRepository {
-  List<CartLine> initialLines();
+  /// The cart the server holds, so a reload brings the same lines back.
+  Future<CartState?> fetch();
 
-  int deliveryFeeDzd();
+  /// Stores the cart after every change.
+  Future<void> save(CartState cart);
 }

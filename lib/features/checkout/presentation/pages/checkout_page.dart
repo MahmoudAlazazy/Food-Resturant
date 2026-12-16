@@ -27,7 +27,7 @@ class CheckoutPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final CartState cart = ref.watch(cartProvider);
+    final CartState cart = ref.watch(cartValueProvider);
     final AsyncValue<CheckoutOptions> optionsValue = ref.watch(
       checkoutOptionsProvider,
     );

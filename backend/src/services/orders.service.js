@@ -43,7 +43,10 @@ const ordersService = {
   },
 
   cart() {
-    const lines = ordersRepository.cart();
+    const lines = ordersRepository
+      .cart()
+      .map((line) => this.pricedLine(line))
+      .filter(Boolean);
     const subtotalDzd = lines.reduce(
       (total, line) => total + line.unitPriceDzd * line.quantity,
       0,
@@ -51,21 +54,36 @@ const ordersService = {
     return { lines, subtotalDzd, deliveryFeeDzd: DELIVERY_FEE_DZD, totalDzd: subtotalDzd + DELIVERY_FEE_DZD };
   },
 
+  /** A stored cart line with the catalog's name and price; null when the dish is gone. */
+  pricedLine(line) {
+    const dish = catalogRepository.dishById(line.dishId);
+    if (!dish) {
+      return null;
+    }
+    return {
+      dishId: dish.id,
+      name: dish.name,
+      size: line.size ?? '',
+      variant: line.variant ?? '',
+      quantity: line.quantity,
+      unitPriceDzd: dish.priceDzd,
+    };
+  },
+
   setCart(lines) {
-    const priced = lines.map((line) => {
+    const picked = lines.map((line) => {
       const dish = catalogRepository.dishById(line.dishId);
       if (!dish) {
         throw ApiError.badRequest('dish_not_found', `No dish with id ${line.dishId}`);
       }
       return {
         dishId: dish.id,
-        name: dish.name,
-        size: line.size,
+        size: line.size ?? '',
+        variant: line.variant ?? '',
         quantity: line.quantity,
-        unitPriceDzd: dish.priceDzd,
       };
     });
-    ordersRepository.setCart(priced);
+    ordersRepository.setCart(picked);
     return this.cart();
   },
 

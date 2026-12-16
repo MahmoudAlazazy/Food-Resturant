@@ -124,8 +124,6 @@ class FavoritesPage extends ConsumerWidget {
     switch (item.kind) {
       case FavoriteKind.restaurant:
         Navigator.of(context).pushNamed(AppRoutes.restaurant);
-      case FavoriteKind.order:
-        Navigator.of(context).pushNamed(AppRoutes.orders);
       case FavoriteKind.dish:
         final String? dishId = item.dishId;
         if (dishId != null) {

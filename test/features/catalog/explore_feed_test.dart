@@ -1,0 +1,107 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madar_food/core/di/repository_providers.dart';
+import 'package:madar_food/features/catalog/domain/entities/explore_feed.dart';
+import 'package:madar_food/features/catalog/domain/entities/home_feed.dart';
+import 'package:madar_food/features/catalog/domain/entities/product_detail.dart';
+import 'package:madar_food/features/catalog/domain/entities/restaurant.dart';
+import 'package:madar_food/features/catalog/domain/entities/restaurant_detail.dart';
+import 'package:madar_food/features/catalog/domain/entities/restaurant_filter.dart';
+import 'package:madar_food/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:madar_food/features/catalog/presentation/state/catalog_providers.dart';
+
+/// Answers the explore feed and can start failing on demand.
+class FakeCatalogRepository implements CatalogRepository {
+  int exploreCalls = 0;
+  bool fail = false;
+
+  @override
+  Future<ExploreFeed> fetchExploreFeed() async {
+    exploreCalls++;
+    if (fail) {
+      throw Exception('the server is down');
+    }
+    return ExploreFeed(
+      combos: <ExploreItem>[
+        ExploreDish(
+          id: 'margherita',
+          name: 'Margherita $exploreCalls',
+          image: 'margherita',
+          priceDzd: 640,
+        ),
+      ],
+      specials: const <ExploreItem>[],
+      nearbyRestaurants: const <ExploreItem>[],
+      popularRestaurants: const <ExploreItem>[],
+    );
+  }
+
+  @override
+  Future<HomeFeed> fetchHomeFeed() => throw UnimplementedError();
+
+  @override
+  Future<ProductDetail> fetchProductDetail(String dishId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) =>
+      throw UnimplementedError();
+
+  @override
+  Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId) =>
+      throw UnimplementedError();
+}
+
+void main() {
+  test('the feed is kept, so coming back to Explore needs no new request', () async {
+    final FakeCatalogRepository repository = FakeCatalogRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        catalogRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(exploreFeedProvider.future);
+    // Nothing is watching the provider any more: the tab was left behind.
+    container.read(exploreFeedProvider.notifier);
+    await pumpEventQueue();
+
+    expect(repository.exploreCalls, 1);
+    expect(container.read(exploreFeedProvider).value?.combos.length, 1);
+  });
+
+  test('a background refresh replaces the rows that are on screen', () async {
+    final FakeCatalogRepository repository = FakeCatalogRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        catalogRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(exploreFeedProvider.future);
+
+    await container.read(exploreFeedProvider.notifier).refresh();
+
+    expect(repository.exploreCalls, 2);
+    expect(container.read(exploreFeedProvider).value?.combos.single.name, 'Margherita 2');
+  });
+
+  test('a refresh that fails keeps the rows the shopper is looking at', () async {
+    final FakeCatalogRepository repository = FakeCatalogRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        catalogRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(exploreFeedProvider.future);
+
+    repository.fail = true;
+    await container.read(exploreFeedProvider.notifier).refresh();
+
+    final AsyncValue<ExploreFeed> value = container.read(exploreFeedProvider);
+    expect(value.hasValue, isTrue);
+    expect(value.value?.combos.single.name, 'Margherita 1');
+  });
+}

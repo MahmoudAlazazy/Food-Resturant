@@ -37,8 +37,8 @@ final homeFeedProvider = FutureProvider<HomeFeed>(
   (ref) => ref.watch(getHomeFeedUseCaseProvider)(),
 );
 
-final exploreFeedProvider = FutureProvider<ExploreFeed>(
-  (ref) => ref.watch(getExploreFeedUseCaseProvider)(),
+final exploreFeedProvider = AsyncNotifierProvider<ExploreFeedNotifier, ExploreFeed>(
+  ExploreFeedNotifier.new,
 );
 
 final productDetailProvider = FutureProvider.family<ProductDetail, String>(
@@ -60,6 +60,30 @@ final restaurantFilterProvider =
     NotifierProvider<RestaurantFilterNotifier, RestaurantFilter>(
   RestaurantFilterNotifier.new,
 );
+
+/// Holds the Explore feed for the whole session, so coming back to the tab
+/// shows the dishes already loaded instead of a spinner.
+class ExploreFeedNotifier extends AsyncNotifier<ExploreFeed> {
+  @override
+  Future<ExploreFeed> build() {
+    ref.keepAlive();
+    return ref.watch(getExploreFeedUseCaseProvider)();
+  }
+
+  /// Re-reads the feed without hiding what is already on screen. A failed
+  /// refresh keeps the feed the shopper is looking at.
+  Future<void> refresh() async {
+    if (state.isLoading) {
+      return;
+    }
+    final AsyncValue<ExploreFeed> next = await AsyncValue.guard<ExploreFeed>(
+      () => ref.read(getExploreFeedUseCaseProvider)(),
+    );
+    if (next.hasValue) {
+      state = next;
+    }
+  }
+}
 
 class RestaurantFilterNotifier extends Notifier<RestaurantFilter> {
   @override
