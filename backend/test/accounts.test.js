@@ -164,3 +164,143 @@ test('an address without a city is refused', async () => {
   assert.equal(refused.status, 400);
   assert.equal(refused.body.error.code, 'validation_failed');
 });
+
+test('an address keeps its map point, its details and its notes', async () => {
+  const token = await second();
+
+  const created = await call('POST', '/api/me/addresses', {
+    token,
+    body: {
+      label: 'Home',
+      line: '12 El Bahr Street',
+      city: 'Mansoura',
+      details: 'Building 4, 3rd floor, apt 7',
+      notes: 'Ring twice',
+      lat: 31.0409,
+      lng: 31.3785,
+    },
+  });
+
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.label, 'Home');
+  assert.equal(created.body.data.city, 'Mansoura');
+  assert.equal(created.body.data.details, 'Building 4, 3rd floor, apt 7');
+  assert.equal(created.body.data.notes, 'Ring twice');
+  assert.equal(created.body.data.lat, 31.0409);
+  assert.equal(created.body.data.lng, 31.3785);
+  // The first address an account saves is the one checkout preselects.
+  assert.equal(created.body.data.isDefault, true);
+});
+
+test('an address missing its street is refused and names the field', async () => {
+  const token = await second();
+
+  const refused = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', city: 'Mansoura' },
+  });
+
+  assert.equal(refused.status, 400);
+  assert.equal(refused.body.error.code, 'validation_failed');
+  assert.ok(refused.body.error.details.some((row) => row.field === 'line'));
+});
+
+test('a map point needs both numbers, and they have to be real', async () => {
+  const token = await second();
+
+  const half = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura', lat: 31.04 },
+  });
+  assert.equal(half.status, 400);
+  assert.ok(half.body.error.details.some((row) => row.field === 'lng'));
+
+  const off = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura', lat: 91, lng: 31 },
+  });
+  assert.equal(off.status, 400);
+  assert.ok(off.body.error.details.some((row) => row.field === 'lat'));
+});
+
+test('an address can be edited without sending the whole thing', async () => {
+  const token = await second();
+  const created = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura' },
+  });
+
+  const patched = await call('PATCH', `/api/me/addresses/${created.body.data.id}`, {
+    token,
+    body: { label: 'Work', notes: 'Leave at the door' },
+  });
+
+  assert.equal(patched.status, 200);
+  assert.equal(patched.body.data.label, 'Work');
+  assert.equal(patched.body.data.notes, 'Leave at the door');
+  assert.equal(patched.body.data.line, '12 El Bahr Street');
+});
+
+test('only one address is the default at a time', async () => {
+  const token = await second();
+  const home = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura' },
+  });
+  const work = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Work', line: '8 Makram Ebeid Street', city: 'Cairo' },
+  });
+  assert.equal(work.body.data.isDefault, false);
+
+  const made = await call('PATCH', `/api/me/addresses/${work.body.data.id}`, {
+    token,
+    body: { isDefault: true },
+  });
+  assert.equal(made.body.data.isDefault, true);
+
+  const all = await call('GET', '/api/me/addresses', { token });
+  const defaults = all.body.data.filter((row) => row.isDefault);
+  assert.equal(defaults.length, 1);
+  assert.equal(defaults[0].id, work.body.data.id);
+  assert.equal(all.body.data.find((row) => row.id === home.body.data.id).isDefault, false);
+});
+
+test('deleting the default address hands the flag to the next one', async () => {
+  const token = await second();
+  const first = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura' },
+  });
+  const secondAddress = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Work', line: '8 Makram Ebeid Street', city: 'Cairo' },
+  });
+
+  const deleted = await call('DELETE', `/api/me/addresses/${first.body.data.id}`, { token });
+  assert.equal(deleted.status, 204);
+
+  const all = await call('GET', '/api/me/addresses', { token });
+  assert.equal(all.body.data.length, 1);
+  assert.equal(all.body.data[0].id, secondAddress.body.data.id);
+  assert.equal(all.body.data[0].isDefault, true);
+});
+
+test('one account cannot read or change the address of another', async () => {
+  const mine = await demo();
+  const theirs = await second();
+
+  const myAddresses = await call('GET', '/api/me/addresses', { token: mine });
+  const target = myAddresses.body.data[0].id;
+
+  const patch = await call('PATCH', `/api/me/addresses/${target}`, {
+    token: theirs,
+    body: { label: 'Mine now' },
+  });
+  const remove = await call('DELETE', `/api/me/addresses/${target}`, { token: theirs });
+
+  assert.equal(patch.status, 404);
+  assert.equal(remove.status, 404);
+  const after = await call('GET', '/api/me/addresses', { token: mine });
+  assert.equal(after.body.data[0].label, 'Home');
+});

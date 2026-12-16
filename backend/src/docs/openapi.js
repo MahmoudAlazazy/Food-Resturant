@@ -60,9 +60,36 @@ const openapi = {
     },
     '/api/me/addresses': {
       get: { summary: 'Addresses', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+      post: {
+        summary: 'Save an address',
+        security: [{ BearerAuth: [] }],
+        responses: { 201: { description: 'created' }, 400: { description: 'bad request' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/me/addresses/{id}': {
+      patch: {
+        summary: 'Update an address, or make it the default',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 401: UNAUTHORIZED, 404: { description: 'not found' } },
+      },
+      delete: {
+        summary: 'Delete an address',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: UNAUTHORIZED, 404: { description: 'not found' } },
+      },
     },
     '/api/me/payment-methods': {
       get: { summary: 'Payment methods', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+    },
+    '/api/admin/orders/{id}/status': {
+      patch: {
+        summary: 'Move an order to another status',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 404: { description: 'not found' } },
+      },
     },
     '/api/me/orders': {
       get: {

@@ -18,6 +18,13 @@ const accountController = {
   addAddress(req, res) {
     res.status(201).json({ data: accountService.addAddress(req.userId, req.body) });
   },
+  updateAddress(req, res) {
+    res.json({ data: accountService.updateAddress(req.userId, req.params.id, req.body) });
+  },
+  deleteAddress(req, res) {
+    accountService.deleteAddress(req.userId, req.params.id);
+    res.status(204).end();
+  },
   addPaymentMethod(req, res) {
     res.status(201).json({ data: accountService.addPaymentMethod(req.userId, req.body) });
   },

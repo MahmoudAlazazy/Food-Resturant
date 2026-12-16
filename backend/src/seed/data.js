@@ -95,8 +95,30 @@ const profile = {
 };
 
 const addresses = [
-  { id: 'home', userId: 'user-1', label: 'Home', line: '12 Rue Didouche Mourad', city: 'Algiers', isDefault: true },
-  { id: 'work', userId: 'user-1', label: 'Work', line: '4 Boulevard Mohamed V', city: 'Algiers', isDefault: false },
+  {
+    id: 'home',
+    userId: 'user-1',
+    label: 'Home',
+    line: '12 Rue Didouche Mourad',
+    city: 'Algiers',
+    details: 'Building 4, 3rd floor, apt 7',
+    notes: '',
+    lat: 36.7538,
+    lng: 3.0588,
+    isDefault: true,
+  },
+  {
+    id: 'work',
+    userId: 'user-1',
+    label: 'Work',
+    line: '4 Boulevard Mohamed V',
+    city: 'Algiers',
+    details: '2nd floor, reception',
+    notes: 'Call when you arrive',
+    lat: 36.7754,
+    lng: 3.0589,
+    isDefault: false,
+  },
 ];
 
 const paymentMethods = [
