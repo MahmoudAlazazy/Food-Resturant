@@ -45,9 +45,14 @@ class ApiClient {
           .send(request)
           .timeout(AppConfig.requestTimeout);
       final String payload = await streamed.stream.bytesToString();
-      final Object? decoded = payload.isEmpty ? null : jsonDecode(payload);
+      final Object? decoded = _decode(payload);
       if (streamed.statusCode >= 400) {
         throw DataFailure(_errorMessage(decoded));
+      }
+      if (decoded == null && payload.isNotEmpty) {
+        throw const DataFailure(
+          'The server sent an answer the app could not read. Try again.',
+        );
       }
       if (decoded is Map<String, dynamic> && decoded['data'] is Map) {
         return Map<String, dynamic>.from(decoded['data'] as Map);
@@ -67,6 +72,17 @@ class ApiClient {
       throw const DataFailure(
         'We could not reach the server. Check your connection and try again.',
       );
+    }
+  }
+
+  Object? _decode(String payload) {
+    if (payload.isEmpty) {
+      return null;
+    }
+    try {
+      return jsonDecode(payload);
+    } on FormatException {
+      return null;
     }
   }
 

@@ -30,3 +30,12 @@ repositories-> every read and write of the data (the only place that touches the
 `config/index.js` reads and checks the environment once; nothing else reads `process.env`.
 Every error leaves through `middleware/errorHandler.js` in one shape:
 `{ "error": { "code", "message", "details" } }`.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the DTO rules, the order totals and the error envelope with `node:test`.
+No server and no network needed; the store resets between tests.
