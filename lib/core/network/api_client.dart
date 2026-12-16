@@ -51,7 +51,10 @@ class ApiClient {
           onTimeout: () {},
         );
       }
-      final String? token = _session?.token;
+      // The sign in and sign up calls never carry a session: a 401 from them
+      // means the credentials were refused, not that a session ended.
+      final bool carriesSession = !path.startsWith('/auth/');
+      final String? token = carriesSession ? _session?.token : null;
       if (token != null && token.isNotEmpty) {
         request.headers['authorization'] = 'Bearer $token';
       }
@@ -66,13 +69,15 @@ class ApiClient {
       final Object? decoded = _decode(payload);
       if (streamed.statusCode == 401) {
         // Only a request that actually carried a token can tell us the session
-        // is over; a call made before the session was read must not drop it.
+        // is over; a call made before the session was read, or a sign in with
+        // the wrong password, must not read as an ended session.
         if (token != null && token.isNotEmpty) {
           _session?.onUnauthorized?.call();
+          throw const SessionExpiredFailure(
+            'Your session has ended. Sign in again to continue.',
+          );
         }
-        throw const SessionExpiredFailure(
-          'Your session has ended. Sign in again to continue.',
-        );
+        throw DataFailure(_errorMessage(decoded));
       }
       if (streamed.statusCode >= 400) {
         throw DataFailure(_errorMessage(decoded));

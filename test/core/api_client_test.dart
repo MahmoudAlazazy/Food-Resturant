@@ -172,4 +172,60 @@ void main() {
     expect((await call)['id'], 'order-1832');
     expect(sentAuthorization, 'Bearer token-1');
   });
+
+  test('a refused sign in is a plain failure, not an ended session', () async {
+    final AuthTokenHolder holder = AuthTokenHolder()..markReady();
+    final ApiClient client = ApiClient(
+      baseUrl: 'https://api.test/api',
+      tokenHolder: holder,
+      client: MockClient(
+        (http.Request request) async => http.Response(
+          jsonEncode(<String, Object>{
+            'error': <String, Object>{
+              'code': 'invalid_credentials',
+              'message': 'Email or password is not correct',
+              'details': <Object>[],
+            },
+          }),
+          401,
+        ),
+      ),
+    );
+
+    await expectLater(
+      client.post('/auth/login', <String, dynamic>{'email': 'a', 'password': 'b'}),
+      throwsA(
+        isA<DataFailure>().having(
+          (DataFailure failure) => failure.message,
+          'message',
+          'Email or password is not correct',
+        ),
+      ),
+    );
+  });
+
+  test('a 401 on a request without a session is not an ended session', () async {
+    final AuthTokenHolder holder = AuthTokenHolder()..markReady();
+    final ApiClient client = ApiClient(
+      baseUrl: 'https://api.test/api',
+      tokenHolder: holder,
+      client: MockClient(
+        (http.Request request) async => http.Response(
+          jsonEncode(<String, Object>{
+            'error': <String, Object>{
+              'code': 'unauthorized',
+              'message': 'Sign in to continue',
+              'details': <Object>[],
+            },
+          }),
+          401,
+        ),
+      ),
+    );
+
+    await expectLater(
+      client.get('/me/orders'),
+      throwsA(isA<DataFailure>()),
+    );
+  });
 }
