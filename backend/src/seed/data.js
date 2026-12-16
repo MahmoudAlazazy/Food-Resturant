@@ -5,10 +5,10 @@ const locations = require('./locations');
 
 /** Resolves a governorate and center by name so the seed can never drift. */
 function place(governorateName, centerName) {
-  const governorate = locations.governorates.find((row) => row.name === governorateName);
+  const governorate = locations.governorates.find((row) => row.nameAr === governorateName);
   if (!governorate) throw new Error(`Unknown governorate ${governorateName}`);
   const center = locations.centers.find(
-    (row) => row.governorateId === governorate.id && row.name === centerName,
+    (row) => row.governorateId === governorate.id && row.nameAr === centerName,
   );
   if (!center) throw new Error(`Unknown center ${centerName} in ${governorateName}`);
   return { governorateId: governorate.id, centerId: center.id };

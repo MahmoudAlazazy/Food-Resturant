@@ -53,7 +53,7 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
             _Handle(
               title: governorate == null
                   ? 'Choose a governorate'
-                  : governorate.name,
+                  : governorate.nameFor(Localizations.localeOf(context)),
               onBack: governorate == null
                   ? null
                   : () => setState(() => _governorate = null),
@@ -86,7 +86,7 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
           ),
           for (final Governorate governorate in governorates)
             _Row(
-              title: governorate.name,
+              title: governorate.nameFor(Localizations.localeOf(context)),
               subtitle: '${governorate.units.length} areas',
               selected:
                   ref.watch(selectedPlaceProvider).governorateId ==
@@ -105,11 +105,16 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: <Widget>[
         _Row(
-          title: 'All of ${governorate.name}',
+          title: 'All of ${governorate.nameFor(Localizations.localeOf(context))}',
           subtitle: 'Every restaurant in the governorate',
           selected:
               current.governorateId == governorate.id && current.unitId == null,
-          onTap: () => _pick(current.withGovernorate(governorate)),
+          onTap: () => _pick(
+            current.withGovernorate(
+              governorate,
+              label: governorate.nameFor(Localizations.localeOf(context)),
+            ),
+          ),
         ),
         for (final PlaceUnitType type in governorate.presentTypes) ...<Widget>[
           Padding(
@@ -123,9 +128,16 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
           ),
           for (final PlaceUnit unit in governorate.unitsOf(type))
             _Row(
-              title: unit.name,
+              title: unit.nameFor(Localizations.localeOf(context)),
               selected: current.unitId == unit.id,
-              onTap: () => _pick(current.withGovernorate(governorate).withUnit(unit)),
+              onTap: () => _pick(
+                current
+                    .withGovernorate(
+                      governorate,
+                      label: governorate.nameFor(Localizations.localeOf(context)),
+                    )
+                    .withUnit(unit, label: unit.nameFor(Localizations.localeOf(context))),
+              ),
             ),
         ],
       ],

@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart';
+
 /// What an administrative unit under a governorate is: a markaz, one of a
 /// city's police districts (qism), or a city in governorates not divided into
 /// markaz.
@@ -25,28 +27,39 @@ class PlaceUnit {
   const PlaceUnit({
     required this.id,
     required this.governorateId,
-    required this.name,
+    required this.nameAr,
+    required this.nameEn,
     required this.type,
   });
 
   final String id;
   final String governorateId;
-  final String name;
+  final String nameAr;
+  final String nameEn;
   final PlaceUnitType type;
+
+  /// The name in the language the interface is showing.
+  String nameFor(Locale locale) =>
+      locale.languageCode == 'ar' ? nameAr : nameEn;
 }
 
 class Governorate {
   const Governorate({
     required this.id,
-    required this.name,
+    required this.nameAr,
+    required this.nameEn,
     required this.units,
     this.needsReview = false,
   });
 
   final String id;
-  final String name;
+  final String nameAr;
+  final String nameEn;
   final List<PlaceUnit> units;
   final bool needsReview;
+
+  String nameFor(Locale locale) =>
+      locale.languageCode == 'ar' ? nameAr : nameEn;
 
   List<PlaceUnit> unitsOf(PlaceUnitType type) =>
       units.where((PlaceUnit unit) => unit.type == type).toList();
@@ -84,15 +97,16 @@ class PlaceSelection {
     return unitName ?? governorateName ?? '';
   }
 
-  PlaceSelection withGovernorate(Governorate governorate) => PlaceSelection(
-    governorateId: governorate.id,
-    governorateName: governorate.name,
-  );
+  PlaceSelection withGovernorate(Governorate governorate, {String? label}) =>
+      PlaceSelection(
+        governorateId: governorate.id,
+        governorateName: label ?? governorate.nameEn,
+      );
 
-  PlaceSelection withUnit(PlaceUnit unit) => PlaceSelection(
+  PlaceSelection withUnit(PlaceUnit unit, {String? label}) => PlaceSelection(
     governorateId: governorateId,
     governorateName: governorateName,
     unitId: unit.id,
-    unitName: unit.name,
+    unitName: label ?? unit.nameEn,
   );
 }

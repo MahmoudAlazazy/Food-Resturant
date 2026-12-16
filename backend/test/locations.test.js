@@ -41,17 +41,18 @@ test('the tree carries all 27 governorates with their centers', async () => {
   assert.equal(body.data.length, 27);
   const total = body.data.reduce((sum, gov) => sum + gov.centers.length, 0);
   assert.equal(total, 382);
-  const dakahlia = body.data.find((gov) => gov.name === 'الدقهلية');
+  const dakahlia = body.data.find((gov) => gov.nameEn === 'Dakahlia');
+  assert.equal(dakahlia.nameAr, 'الدقهلية');
   assert.equal(dakahlia.centers.filter((unit) => unit.unitType === 'markaz').length, 17);
   assert.equal(dakahlia.centers.length, 22);
-  assert.ok(dakahlia.centers.some((center) => center.name === 'المنصورة'));
-  const giza = body.data.find((gov) => gov.name === 'الجيزة');
+  assert.ok(dakahlia.centers.some((center) => center.nameEn === 'Mansoura'));
+  const giza = body.data.find((gov) => gov.nameEn === 'Giza');
   assert.equal(giza.needsReview, true);
-  const sohag = body.data.find((gov) => gov.name === 'سوهاج');
+  const sohag = body.data.find((gov) => gov.nameEn === 'Sohag');
   assert.equal(sohag.centers.length, 19);
-  assert.ok(sohag.centers.some((unit) => unit.name === 'قسم أول سوهاج' && unit.unitType === 'qism'));
-  assert.ok(sohag.centers.some((unit) => unit.name === 'سوهاج' && unit.unitType === 'markaz'));
-  const cairo = body.data.find((gov) => gov.name === 'القاهرة');
+  assert.ok(sohag.centers.some((unit) => unit.nameEn === 'Qism Awwal Sohag' && unit.unitType === 'qism'));
+  assert.ok(sohag.centers.some((unit) => unit.nameEn === 'Sohag' && unit.unitType === 'markaz'));
+  const cairo = body.data.find((gov) => gov.nameEn === 'Cairo');
   assert.ok(cairo.centers.every((unit) => unit.unitType === 'qism'));
 });
 
@@ -173,13 +174,13 @@ test('no filter still returns the whole catalog', async () => {
 test('admin can add a governorate and a center inside it', async () => {
   const created = await call('POST', '/api/admin/governorates', {
     headers: KEY,
-    body: { id: 'gov-test', name: 'محافظة تجريبية' },
+    body: { id: 'gov-test', nameAr: 'محافظة تجريبية', nameEn: 'Test Governorate' },
   });
   assert.equal(created.status, 201);
 
   const center = await call('POST', '/api/admin/centers', {
     headers: KEY,
-    body: { id: 'gov-test-c-1', governorateId: 'gov-test', name: 'مركز تجريبي' },
+    body: { id: 'gov-test-c-1', governorateId: 'gov-test', nameAr: 'مركز تجريبي', nameEn: 'Test Markaz' },
   });
   assert.equal(center.status, 201);
   assert.equal(center.body.data.governorateId, 'gov-test');
@@ -190,9 +191,9 @@ test('admin can add a governorate and a center inside it', async () => {
 
   const renamed = await call('PATCH', '/api/admin/centers/gov-test-c-1', {
     headers: KEY,
-    body: { name: 'مركز جديد' },
+    body: { nameAr: 'مركز جديد', nameEn: 'New Markaz' },
   });
-  assert.equal(renamed.body.data.name, 'مركز جديد');
+  assert.equal(renamed.body.data.nameEn, 'New Markaz');
 
   assert.equal((await call('DELETE', '/api/admin/centers/gov-test-c-1', { headers: KEY })).status, 204);
   assert.equal((await call('DELETE', '/api/admin/governorates/gov-test', { headers: KEY })).status, 204);
@@ -201,7 +202,7 @@ test('admin can add a governorate and a center inside it', async () => {
 test('a center cannot be added to a governorate that does not exist', async () => {
   const { status, body } = await call('POST', '/api/admin/centers', {
     headers: KEY,
-    body: { governorateId: 'gov-999', name: 'مركز' },
+    body: { governorateId: 'gov-999', nameAr: 'مركز', nameEn: 'Markaz' },
   });
   assert.equal(status, 404);
   assert.equal(body.error.code, 'governorate_not_found');

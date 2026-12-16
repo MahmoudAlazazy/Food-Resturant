@@ -22,7 +22,8 @@ class ApiLocationsRepository implements LocationsRepository {
     final List<dynamic> units = json['centers'] as List<dynamic>? ?? <dynamic>[];
     return Governorate(
       id: json['id'] as String? ?? '',
-      name: json['name'] as String? ?? '',
+      nameAr: json['nameAr'] as String? ?? '',
+      nameEn: json['nameEn'] as String? ?? '',
       needsReview: json['needsReview'] as bool? ?? false,
       units: units
           .whereType<Map<String, dynamic>>()
@@ -30,7 +31,8 @@ class ApiLocationsRepository implements LocationsRepository {
             (Map<String, dynamic> unit) => PlaceUnit(
               id: unit['id'] as String? ?? '',
               governorateId: unit['governorateId'] as String? ?? '',
-              name: unit['name'] as String? ?? '',
+              nameAr: unit['nameAr'] as String? ?? '',
+              nameEn: unit['nameEn'] as String? ?? '',
               type: PlaceUnitType.fromApi(unit['unitType']),
             ),
           )

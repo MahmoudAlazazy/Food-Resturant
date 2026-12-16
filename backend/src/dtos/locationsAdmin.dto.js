@@ -4,7 +4,7 @@ const { text } = require('./validators');
 
 const UNIT_TYPES = ['markaz', 'qism', 'city'];
 
-function optionalName(body, errors, field = 'name', max = 80) {
+function optionalName(body, errors, field = 'nameAr', max = 80) {
   if (body[field] === undefined) return undefined;
   const result = text(body[field], { field, max });
   if (result.error) {
@@ -18,9 +18,12 @@ function optionalName(body, errors, field = 'name', max = 80) {
 function createGovernorate(body) {
   const errors = [];
   const value = {};
-  const name = optionalName(body, errors);
-  if (name === undefined) errors.push({ field: 'name', message: 'is required' });
-  else value.name = name;
+  const nameAr = optionalName(body, errors);
+  if (nameAr === undefined) errors.push({ field: 'nameAr', message: 'is required' });
+  else value.nameAr = nameAr;
+  const nameEn = optionalName(body, errors, 'nameEn');
+  if (nameEn === undefined) errors.push({ field: 'nameEn', message: 'is required' });
+  else value.nameEn = nameEn;
   if (body.id !== undefined) {
     const id = text(body.id, { field: 'id', max: 40 });
     if (id.error) errors.push(id.error);
@@ -32,8 +35,10 @@ function createGovernorate(body) {
 function updateGovernorate(body) {
   const errors = [];
   const value = {};
-  const name = optionalName(body, errors);
-  if (name !== undefined) value.name = name;
+  const nameAr = optionalName(body, errors);
+  if (nameAr !== undefined) value.nameAr = nameAr;
+  const nameEn = optionalName(body, errors, 'nameEn');
+  if (nameEn !== undefined) value.nameEn = nameEn;
   if (body.needsReview !== undefined) {
     if (typeof body.needsReview !== 'boolean') {
       errors.push({ field: 'needsReview', message: 'must be true or false' });
@@ -48,9 +53,12 @@ function updateGovernorate(body) {
 function createCenter(body) {
   const errors = [];
   const value = {};
-  const name = optionalName(body, errors);
-  if (name === undefined) errors.push({ field: 'name', message: 'is required' });
-  else value.name = name;
+  const nameAr = optionalName(body, errors);
+  if (nameAr === undefined) errors.push({ field: 'nameAr', message: 'is required' });
+  else value.nameAr = nameAr;
+  const nameEn = optionalName(body, errors, 'nameEn');
+  if (nameEn === undefined) errors.push({ field: 'nameEn', message: 'is required' });
+  else value.nameEn = nameEn;
   const governorateId = text(body.governorateId, { field: 'governorateId', max: 40 });
   if (governorateId.error) errors.push(governorateId.error);
   else value.governorateId = governorateId.value;
@@ -72,8 +80,10 @@ function createCenter(body) {
 function updateCenter(body) {
   const errors = [];
   const value = {};
-  const name = optionalName(body, errors);
-  if (name !== undefined) value.name = name;
+  const nameAr = optionalName(body, errors);
+  if (nameAr !== undefined) value.nameAr = nameAr;
+  const nameEn = optionalName(body, errors, 'nameEn');
+  if (nameEn !== undefined) value.nameEn = nameEn;
   if (body.governorateId !== undefined) {
     const governorateId = text(body.governorateId, { field: 'governorateId', max: 40 });
     if (governorateId.error) errors.push(governorateId.error);

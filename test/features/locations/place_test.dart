@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_food/features/locations/data/datasources/place_storage.dart';
@@ -9,10 +10,23 @@ Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20))
 
 const Governorate _sohag = Governorate(
   id: 'gov-24',
-  name: 'سوهاج',
+  nameAr: 'سوهاج',
+  nameEn: 'Sohag',
   units: <PlaceUnit>[
-    PlaceUnit(id: 'gov-24-c-1', governorateId: 'gov-24', name: 'سوهاج', type: PlaceUnitType.markaz),
-    PlaceUnit(id: 'gov-24-c-14', governorateId: 'gov-24', name: 'قسم أول سوهاج', type: PlaceUnitType.qism),
+    PlaceUnit(
+      id: 'gov-24-c-1',
+      governorateId: 'gov-24',
+      nameAr: 'سوهاج',
+      nameEn: 'Sohag',
+      type: PlaceUnitType.markaz,
+    ),
+    PlaceUnit(
+      id: 'gov-24-c-14',
+      governorateId: 'gov-24',
+      nameAr: 'قسم أول سوهاج',
+      nameEn: 'Qism Awwal Sohag',
+      type: PlaceUnitType.qism,
+    ),
   ],
 );
 
@@ -25,7 +39,7 @@ void main() {
     final PlaceSelection place = PlaceSelection.all.withGovernorate(_sohag);
     expect(place.governorateId, 'gov-24');
     expect(place.unitId, isNull);
-    expect(place.label, 'سوهاج');
+    expect(place.label, 'Sohag');
   });
 
   test('a unit narrows the label and keeps its governorate', () {
@@ -34,7 +48,16 @@ void main() {
         .withUnit(_sohag.unitsOf(PlaceUnitType.qism).single);
     expect(place.governorateId, 'gov-24');
     expect(place.unitId, 'gov-24-c-14');
-    expect(place.label, 'قسم أول سوهاج');
+    expect(place.label, 'Qism Awwal Sohag');
+  });
+
+  test('the names follow the interface language', () {
+    const Locale english = Locale('en');
+    const Locale arabic = Locale('ar');
+    expect(_sohag.nameFor(english), 'Sohag');
+    expect(_sohag.nameFor(arabic), 'سوهاج');
+    expect(_sohag.units[1].nameFor(english), 'Qism Awwal Sohag');
+    expect(_sohag.units[1].nameFor(arabic), 'قسم أول سوهاج');
   });
 
   test('the units of a governorate are grouped by type', () {
@@ -51,7 +74,7 @@ void main() {
     final PlaceSelection saved = await storage.read();
     expect(saved.governorateId, 'gov-24');
     expect(saved.unitId, 'gov-24-c-14');
-    expect(saved.label, 'قسم أول سوهاج');
+    expect(saved.label, 'Qism Awwal Sohag');
   });
 
   test('choosing everywhere clears what was saved', () async {
@@ -75,6 +98,6 @@ void main() {
     expect(container.read(selectedPlaceProvider).governorateId, 'gov-24');
 
     final PlaceSelection stored = await const PlaceStorage().read();
-    expect(stored.governorateName, 'سوهاج');
+    expect(stored.governorateName, 'Sohag');
   });
 }
