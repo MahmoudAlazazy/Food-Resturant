@@ -54,4 +54,18 @@ function code(body) {
   return { value, errors };
 }
 
-module.exports = { login, register, emailOnly, code };
+/** Body of POST /auth/reset-password: the emailed code plus the new password. */
+function resetPassword(body) {
+  const errors = [];
+  const value = {};
+  const withCode = code(body);
+  errors.push(...withCode.errors);
+  value.email = withCode.value.email;
+  value.code = withCode.value.code;
+  const password = text(body.password, { field: 'password', min: 8, max: 72 });
+  if (password.error) errors.push(password.error);
+  else value.password = password.value;
+  return { value, errors };
+}
+
+module.exports = { login, register, emailOnly, code, resetPassword };

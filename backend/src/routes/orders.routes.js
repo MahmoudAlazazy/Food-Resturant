@@ -11,6 +11,7 @@ const router = Router();
 
 router.get('/me/orders', authenticate, validate(ordersQuery, 'query'), controller.list);
 router.get('/orders/:id', authenticate, controller.byId);
+router.post('/orders/:id/cancel', authenticate, controller.cancel);
 router.post('/orders', authenticate, validate(placeOrder), controller.place);
 router.get('/me/cart', authenticate, controller.cart);
 router.put('/me/cart', authenticate, validate(cart), controller.putCart);

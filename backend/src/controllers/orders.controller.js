@@ -18,6 +18,9 @@ const ordersController = {
   setStatus(req, res) {
     res.json({ data: ordersService.setStatus(req.params.id, req.body.status) });
   },
+  cancel(req, res) {
+    res.json({ data: ordersService.cancel(req.userId, req.params.id) });
+  },
   place(req, res) {
     res.status(201).json({ data: ordersService.place(req.userId, req.body) });
   },

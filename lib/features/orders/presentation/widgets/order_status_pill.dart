@@ -23,6 +23,8 @@ class OrderStatusPill extends StatelessWidget {
         return AppStrings.onTheWay;
       case OrderStatus.delivered:
         return AppStrings.delivered;
+      case OrderStatus.cancelled:
+        return AppStrings.cancelled;
     }
   }
 
@@ -34,6 +36,8 @@ class OrderStatusPill extends StatelessWidget {
         return Icons.delivery_dining;
       case OrderStatus.delivered:
         return Icons.check;
+      case OrderStatus.cancelled:
+        return Icons.close;
     }
   }
 }

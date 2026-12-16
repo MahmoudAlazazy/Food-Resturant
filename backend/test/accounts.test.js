@@ -304,3 +304,37 @@ test('one account cannot read or change the address of another', async () => {
   const after = await call('GET', '/api/me/addresses', { token: mine });
   assert.equal(after.body.data[0].label, 'Home');
 });
+
+test('a payment method can be made the default, and only one is', async () => {
+  const token = await second();
+  await call('POST', '/api/me/payment-methods', { token, body: { brand: 'Cash on delivery' } });
+  const card = await call('POST', '/api/me/payment-methods', { token, body: { brand: 'Visa', last4: '4242' } });
+
+  const made = await call('PATCH', `/api/me/payment-methods/${card.body.data.id}`, {
+    token,
+    body: { isDefault: true },
+  });
+  assert.equal(made.status, 200);
+  assert.equal(made.body.data.isDefault, true);
+
+  const all = await call('GET', '/api/me/payment-methods', { token });
+  assert.equal(all.body.data.filter((row) => row.isDefault).length, 1);
+  assert.equal(all.body.data.find((row) => row.isDefault).id, card.body.data.id);
+});
+
+test('a payment method can be removed, and the default moves on', async () => {
+  const token = await second();
+  const cash = await call('POST', '/api/me/payment-methods', { token, body: { brand: 'Cash on delivery' } });
+  const card = await call('POST', '/api/me/payment-methods', { token, body: { brand: 'Visa', last4: '4242' } });
+
+  const removed = await call('DELETE', `/api/me/payment-methods/${cash.body.data.id}`, { token });
+  assert.equal(removed.status, 204);
+
+  const all = await call('GET', '/api/me/payment-methods', { token });
+  assert.equal(all.body.data.length, 1);
+  assert.equal(all.body.data[0].id, card.body.data.id);
+  assert.equal(all.body.data[0].isDefault, true);
+
+  const missing = await call('DELETE', '/api/me/payment-methods/card-99', { token });
+  assert.equal(missing.status, 404);
+});

@@ -71,6 +71,7 @@ abstract final class AppStrings {
   static const String delivered = 'Delivered';
   static const String preparing = 'Preparing';
   static const String onTheWay = 'On the way';
+  static const String cancelled = 'Cancelled';
   static const String items = 'Items';
   static const String deliveryAddress = 'Delivery address';
   static const String paymentMethod = 'Payment method';

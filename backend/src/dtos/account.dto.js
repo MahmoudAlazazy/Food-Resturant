@@ -102,4 +102,30 @@ function paymentMethod(body) {
   return { value: { brand: brand.value, last4 }, errors };
 }
 
-module.exports = { profile, address, addressPatch, paymentMethod, ADDRESS_LABELS };
+/** Body of PATCH /me/payment-methods/:id: rename it or make it the default. */
+function paymentMethodPatch(body) {
+  const errors = [];
+  const value = {};
+  if (body.brand !== undefined) {
+    const brand = text(body.brand, { field: 'brand', max: 40 });
+    if (brand.error) errors.push(brand.error);
+    else value.brand = brand.value;
+  }
+  if (body.isDefault !== undefined) {
+    if (typeof body.isDefault !== 'boolean') {
+      errors.push({ field: 'isDefault', message: 'must be true or false' });
+    } else {
+      value.isDefault = body.isDefault;
+    }
+  }
+  return { value, errors };
+}
+
+module.exports = {
+  profile,
+  address,
+  addressPatch,
+  paymentMethod,
+  paymentMethodPatch,
+  ADDRESS_LABELS,
+};

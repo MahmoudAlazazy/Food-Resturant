@@ -25,7 +25,8 @@ class OrderItem {
 enum OrderStatus {
   preparing('preparing'),
   onTheWay('on_the_way'),
-  delivered('delivered');
+  delivered('delivered'),
+  cancelled('cancelled');
 
   const OrderStatus(this.api);
 

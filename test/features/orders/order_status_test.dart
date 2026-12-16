@@ -9,6 +9,19 @@ void main() {
     expect(OrderStatus.fromApi('delivered'), OrderStatus.delivered);
   });
 
+  test('a cancelled order keeps its own status', () {
+    expect(OrderStatus.fromApi('cancelled'), OrderStatus.cancelled);
+    const Order cancelled = Order(
+      id: 'order-3',
+      number: '3',
+      restaurantName: 'Pizza 31',
+      image: '',
+      totalEgp: 840,
+      status: OrderStatus.cancelled,
+    );
+    expect(cancelled.isDelivered, isFalse);
+  });
+
   test('an unknown status is treated as preparing, never as delivered', () {
     expect(OrderStatus.fromApi('shipped'), OrderStatus.preparing);
     expect(OrderStatus.fromApi(null), OrderStatus.preparing);

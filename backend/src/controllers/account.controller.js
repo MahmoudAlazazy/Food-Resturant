@@ -25,6 +25,13 @@ const accountController = {
     accountService.deleteAddress(req.userId, req.params.id);
     res.status(204).end();
   },
+  updatePaymentMethod(req, res) {
+    res.json({ data: accountService.updatePaymentMethod(req.userId, req.params.id, req.body) });
+  },
+  deletePaymentMethod(req, res) {
+    accountService.deletePaymentMethod(req.userId, req.params.id);
+    res.status(204).end();
+  },
   addPaymentMethod(req, res) {
     res.status(201).json({ data: accountService.addPaymentMethod(req.userId, req.body) });
   },
