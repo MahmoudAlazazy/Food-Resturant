@@ -256,9 +256,16 @@ test('categories, restaurants and offers can be created, patched and deleted', a
 });
 
 test('a category or restaurant that still has dishes is refused with 409', async () => {
-  const category = await call('DELETE', '/api/admin/categories/cat-pizza');
+  // The account's own category, holding its own dish: deleting it is a 409.
+  const own = await call('POST', '/api/admin/categories', { body: { id: 'cat-own', name: 'Own', icon: 'food' } });
+  assert.equal(own.status, 201, JSON.stringify(own.body));
+  await call('POST', '/api/admin/dishes', { body: dish({ categoryId: 'cat-own' }) });
+  const category = await call('DELETE', '/api/admin/categories/cat-own');
   assert.equal(category.status, 409);
   assert.equal(category.body.error.code, 'category_in_use');
+  // Another merchant's category is not even visible, so it is a 404, not a 409.
+  const foreign = await call('DELETE', '/api/admin/categories/cat-pizza');
+  assert.equal(foreign.status, 404);
   const restaurant = await call('DELETE', '/api/admin/restaurants/pizza-31');
   assert.equal(restaurant.status, 409);
   assert.equal(restaurant.body.error.code, 'restaurant_in_use');

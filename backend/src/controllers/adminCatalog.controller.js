@@ -23,16 +23,19 @@ const adminCatalogController = {
   },
 
   categories(req, res) {
-    res.json({ data: adminCatalogService.categories(req.query) });
+    const owned = req.restaurant?.restaurantId;
+    res.json({
+      data: adminCatalogService.categories({ ...req.query, restaurantId: owned || req.query.restaurantId }),
+    });
   },
   createCategory(req, res) {
-    res.status(201).json({ data: adminCatalogService.createCategory(req.body) });
+    res.status(201).json({ data: adminCatalogService.createCategory(req.body, req.restaurant) });
   },
   updateCategory(req, res) {
-    res.json({ data: adminCatalogService.updateCategory(req.params.id, req.body) });
+    res.json({ data: adminCatalogService.updateCategory(req.params.id, req.body, req.restaurant) });
   },
   deleteCategory(req, res) {
-    adminCatalogService.deleteCategory(req.params.id);
+    adminCatalogService.deleteCategory(req.params.id, req.restaurant);
     res.status(204).send();
   },
 
