@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:madar_food/features/pos/data/pos_http.dart';
-import 'package:madar_food/features/pos/data/remote_catalog.dart';
-import 'package:madar_food/features/pos/domain/catalog.dart';
+import 'package:madar_pos/features/pos/data/pos_http.dart';
+import 'package:madar_pos/features/pos/data/remote_catalog.dart';
+import 'package:madar_pos/features/pos/domain/catalog.dart';
 
 class _Session implements AdminSession {
   String? value =

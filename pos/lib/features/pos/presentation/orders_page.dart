@@ -290,12 +290,12 @@ class _OrdersPageState extends State<OrdersPage> {
           ),
           child: Row(
             children: [
-              cell('ORDER', flex: 9),
-              cell('CUSTOMER', flex: 17),
-              cell('ITEMS', flex: 7),
-              cell('TOTAL', flex: 8),
-              cell('TIME', flex: 6),
-              cell('STATUS', flex: 10),
+              Expanded(flex: 9, child: cell('ORDER')),
+              Expanded(flex: 17, child: cell('CUSTOMER')),
+              Expanded(flex: 7, child: cell('ITEMS')),
+              Expanded(flex: 8, child: cell('TOTAL')),
+              Expanded(flex: 6, child: cell('TIME')),
+              Expanded(flex: 10, child: cell('STATUS')),
               Expanded(flex: 22, child: Align(alignment: Alignment.centerRight, child: cell('ACTIONS'))),
             ],
           ),
@@ -491,7 +491,7 @@ class _OrdersPageState extends State<OrdersPage> {
     );
   }
 
-  Widget cell(String text, {int flex = 1}) => Text(
+  static Widget cell(String text) => Text(
     text,
     style: const TextStyle(
       fontSize: 11,
