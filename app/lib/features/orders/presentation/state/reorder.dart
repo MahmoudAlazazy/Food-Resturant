@@ -16,6 +16,7 @@ bool reorderOrder(WidgetRef ref, Order order) {
             .map(
               (OrderItem item) => CartLine(
                 dishId: item.dishId,
+                restaurantId: order.restaurantId,
                 name: item.name,
                 image: CatalogImageMap.dish(item.dishId),
                 sizeLabel: item.size,

@@ -28,7 +28,12 @@ class CartNotifier extends AsyncNotifier<CartState> {
     return await repository.fetch() ?? const CartState();
   }
 
-  void add(CartLine line) {
+  /// Adds a dish. Returns false when the cart already holds dishes from
+  /// another restaurant, so the screen can ask before starting a new cart.
+  bool add(CartLine line) {
+    if (_wouldMix(line)) {
+      return false;
+    }
     final List<CartLine> lines = <CartLine>[..._current.lines];
     final int index = lines.indexWhere(
       (CartLine item) =>
@@ -41,15 +46,47 @@ class CartNotifier extends AsyncNotifier<CartState> {
         quantity: lines[index].quantity + line.quantity,
       );
     }
-    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
+    _commit(_next(lines, restaurantId: _restaurantOf(line)));
+    return true;
   }
+
+  /// Throws the old cart away and starts again with this one dish.
+  void replaceWith(CartLine line) {
+    _commit(
+      CartState(
+        lines: <CartLine>[line],
+        deliveryFeeEgp: _current.deliveryFeeEgp,
+        restaurantId: line.restaurantId,
+        restaurantName: _current.restaurantName,
+      ),
+    );
+  }
+
+  /// True when adding this line would put two kitchens in one order.
+  bool _wouldMix(CartLine line) {
+    final String current = _current.restaurantId;
+    return current.isNotEmpty &&
+        line.restaurantId.isNotEmpty &&
+        current != line.restaurantId;
+  }
+
+  String _restaurantOf(CartLine line) => _current.restaurantId.isNotEmpty
+      ? _current.restaurantId
+      : line.restaurantId;
 
   /// Puts every line of a past order back in the cart with one write.
   void addAll(List<CartLine> incoming) {
     if (incoming.isEmpty) {
       return;
     }
-    final List<CartLine> lines = <CartLine>[..._current.lines];
+    // Ordering again is a fresh start: the old cart goes if it came from
+    // another restaurant.
+    final bool otherRestaurant = incoming.first.restaurantId.isNotEmpty &&
+        _current.restaurantId.isNotEmpty &&
+        incoming.first.restaurantId != _current.restaurantId;
+    final List<CartLine> lines = <CartLine>[
+      if (!otherRestaurant) ..._current.lines,
+    ];
     for (final CartLine line in incoming) {
       final int index = lines.indexWhere(
         (CartLine item) =>
@@ -63,7 +100,7 @@ class CartNotifier extends AsyncNotifier<CartState> {
         );
       }
     }
-    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
+    _commit(_next(lines, restaurantId: incoming.first.restaurantId));
   }
 
   void increment(String dishId, String sizeLabel) {
@@ -76,19 +113,31 @@ class CartNotifier extends AsyncNotifier<CartState> {
 
   void remove(String dishId, String sizeLabel) {
     _commit(
-      CartState(
-        lines: _current.lines
+      _next(
+        _current.lines
             .where(
               (CartLine line) =>
                   line.dishId != dishId || line.sizeLabel != sizeLabel,
             )
             .toList(),
-        deliveryFeeEgp: _current.deliveryFeeEgp,
       ),
     );
   }
 
   void clear() => _commit(CartState(deliveryFeeEgp: _current.deliveryFeeEgp));
+
+  /// The next cart state, keeping the restaurant it already belongs to.
+  CartState _next(List<CartLine> lines, {String? restaurantId}) {
+    if (lines.isEmpty) {
+      return CartState(deliveryFeeEgp: _current.deliveryFeeEgp);
+    }
+    return CartState(
+      lines: lines,
+      deliveryFeeEgp: _current.deliveryFeeEgp,
+      restaurantId: restaurantId ?? _current.restaurantId,
+      restaurantName: _current.restaurantName,
+    );
+  }
 
   CartState get _current => state.value ?? const CartState();
 
@@ -106,7 +155,7 @@ class CartNotifier extends AsyncNotifier<CartState> {
     } else {
       lines[index] = lines[index].copyWith(quantity: quantity);
     }
-    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
+    _commit(_next(lines));
   }
 
   /// Shows the change at once and writes it back without blocking the tap.

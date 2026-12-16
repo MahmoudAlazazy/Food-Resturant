@@ -5,7 +5,10 @@ import '../entities/place_order_line.dart';
 abstract interface class CheckoutRepository {
   Future<CheckoutOptions> options();
 
-  Future<String> placeOrder({required List<PlaceOrderLine> lines});
+  Future<String> placeOrder({
+    required List<PlaceOrderLine> lines,
+    String restaurantId = '',
+  });
 
   /// Saves a payment method; cash on delivery carries no card digits.
   Future<void> addPaymentMethod({required String brand, String last4});

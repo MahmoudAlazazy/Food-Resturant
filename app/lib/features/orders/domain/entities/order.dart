@@ -48,6 +48,7 @@ class Order {
     required this.restaurantName,
     required this.image,
     required this.totalEgp,
+    this.restaurantId = '',
     this.status = OrderStatus.preparing,
     this.items = const <OrderItem>[],
     this.placedAt,
@@ -62,6 +63,9 @@ class Order {
   final String restaurantName;
   final String image;
   final int totalEgp;
+
+  /// The kitchen the order came from.
+  final String restaurantId;
   final OrderStatus status;
   final List<OrderItem> items;
 

@@ -155,10 +155,11 @@ const orders = [
 
 // The cart the reference design shows. Only what the shopper picked is stored:
 // names and prices always come from the catalog when the cart is read.
+// One kitchen per basket: the demo cart holds three dishes from Pizza 31.
 const cart = [
   { dishId: 'margherita', size: 'Small', variant: 'Classic', quantity: 1 },
-  { dishId: 'grilled-chicken', size: 'Regular', variant: 'Spicy', quantity: 1 },
-  { dishId: 'chicken-shawarma', size: '', variant: 'Classic', quantity: 1 },
+  { dishId: 'mushroom-pizza', size: 'Small', variant: 'Classic', quantity: 1 },
+  { dishId: 'garlic-bread', size: '', variant: 'Classic', quantity: 1 },
 ];
 
 module.exports = {

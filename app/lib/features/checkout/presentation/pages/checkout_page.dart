@@ -59,6 +59,7 @@ class CheckoutPage extends ConsumerWidget {
                   ),
                 )
                 .toList(),
+            restaurantId: cart.restaurantId,
           );
       if (number == null || !context.mounted) {
         return;

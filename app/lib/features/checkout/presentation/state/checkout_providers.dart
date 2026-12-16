@@ -101,7 +101,10 @@ class CheckoutController extends Notifier<CheckoutState> {
   @override
   CheckoutState build() => const CheckoutState();
 
-  Future<String?> place({required List<PlaceOrderLine> lines}) async {
+  Future<String?> place({
+    required List<PlaceOrderLine> lines,
+    String restaurantId = '',
+  }) async {
     // The kitchen cannot call a customer without a number, so the order stops
     // here and the screen points at the profile instead.
     final String phone = await _phone();
@@ -116,6 +119,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     try {
       final String number = await ref.read(placeOrderUseCaseProvider)(
         lines: lines,
+        restaurantId: restaurantId,
       );
       state = CheckoutState(orderNumber: number);
       return number;

@@ -7,6 +7,8 @@ class PlaceOrder {
 
   final CheckoutRepository _repository;
 
-  Future<String> call({required List<PlaceOrderLine> lines}) =>
-      _repository.placeOrder(lines: lines);
+  Future<String> call({
+    required List<PlaceOrderLine> lines,
+    String restaurantId = '',
+  }) => _repository.placeOrder(lines: lines, restaurantId: restaurantId);
 }

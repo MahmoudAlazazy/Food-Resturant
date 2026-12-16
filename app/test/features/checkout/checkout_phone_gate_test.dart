@@ -33,14 +33,19 @@ class _FakeProfile implements ProfileRepository {
 
 class _FakeCheckout implements CheckoutRepository {
   bool placed = false;
+  String sentRestaurantId = '';
 
   @override
   Future<CheckoutOptions> options() async =>
       const CheckoutOptions(payments: <PaymentMethod>[]);
 
   @override
-  Future<String> placeOrder({required List<PlaceOrderLine> lines}) async {
+  Future<String> placeOrder({
+    required List<PlaceOrderLine> lines,
+    String restaurantId = '',
+  }) async {
     placed = true;
+    sentRestaurantId = restaurantId;
     return '1900';
   }
 
