@@ -190,6 +190,22 @@ function updateDish(body) {
   return { value, errors };
 }
 
+function categoryMedia(body, value, errors) {
+  if (body.image === null) value.image = null;
+  else if (body.image !== undefined) {
+    const image = optionalUrl(body, errors, 'image');
+    if (image && new URL(image).protocol !== 'https:') errors.push({ field: 'image', message: 'must use HTTPS' });
+    else if (image) value.image = image;
+  }
+  if (typeof body.description === 'string' && body.description.trim() === '') value.description = '';
+  else {
+    const description = optionalText(body, errors, 'description', { max: 400 });
+    if (description !== undefined) value.description = description;
+  }
+  const isActive = optionalBoolean(body, errors, 'isActive');
+  if (isActive !== undefined) value.isActive = isActive;
+}
+
 /** Body of POST /admin/categories. */
 function createCategory(body) {
   const errors = [];
@@ -210,6 +226,7 @@ function createCategory(body) {
   }
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  categoryMedia(body, value, errors);
   return { value, errors };
 }
 
@@ -225,6 +242,7 @@ function updateCategory(body) {
   if (icon !== undefined) value.icon = icon;
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  categoryMedia(body, value, errors);
   return { value, errors };
 }
 

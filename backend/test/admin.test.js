@@ -239,3 +239,21 @@ test('deleting something that does not exist is a 404', async () => {
   assert.equal(res.status, 404);
   assert.equal(res.body.error.code, 'dish_not_found');
 });
+
+test('category metadata is optional, editable, and inactive categories stay admin-only', async () => {
+  const input = { id: 'test-gallery', name: 'Gallery food', icon: 'food', image: 'https://example.com/food.png', description: 'A short description', isActive: false };
+  assert.equal((await call('POST', '/api/admin/categories', { body: { ...input, image: 'http://example.com/food.png' } })).status, 400);
+  const created = await call('POST', '/api/admin/categories', { body: input });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.image, input.image);
+  assert.equal(created.body.data.description, input.description);
+  assert.equal(created.body.data.isActive, false);
+  assert.ok(!(await call('GET', '/api/categories', { headers: PLAIN })).body.data.some((row) => row.id === input.id));
+  assert.ok(!(await call('GET', '/api/admin/categories')).body.data.some((row) => row.id === input.id));
+  assert.ok((await call('GET', '/api/admin/categories?includeHidden=true')).body.data.some((row) => row.id === input.id));
+  const changed = await call('PATCH', `/api/admin/categories/${input.id}`, { body: { isActive: true, description: '', image: null } });
+  assert.equal(changed.body.data.description, '');
+  assert.equal(changed.body.data.image, null);
+  const row = (await call('GET', '/api/categories', { headers: PLAIN })).body.data.find((row) => row.id === input.id);
+  assert.equal(row.isActive, true);
+});

@@ -8,7 +8,9 @@ const { withDiscount, applyDiscount } = require('../domain/pricing');
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
   categories() {
-    return catalogRepository.categories();
+    return catalogRepository.categories().filter((category) => category.isActive !== false).map((category) => ({
+      ...category, image: category.image ?? null, description: category.description ?? '', isActive: true,
+    }));
   },
 
   restaurants({ q, categoryId, governorateId, centerId }) {

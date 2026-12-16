@@ -61,8 +61,10 @@ const adminCatalogService = {
   },
 
   categories({ includeHidden }) {
-    const categories = catalogRepository.categories();
-    return includeHidden ? categories : categories;
+    const categories = catalogRepository.categories().map((category) => ({
+      ...category, image: category.image ?? null, description: category.description ?? '', isActive: category.isActive !== false,
+    }));
+    return includeHidden ? categories : categories.filter((category) => category.isActive);
   },
 
   createCategory(input) {
@@ -73,6 +75,9 @@ const adminCatalogService = {
       id: input.id,
       name: input.name,
       icon: input.icon,
+      image: input.image ?? null,
+      description: input.description ?? '',
+      isActive: input.isActive ?? true,
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     });
   },

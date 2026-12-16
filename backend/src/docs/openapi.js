@@ -236,7 +236,7 @@ const openapi = {
       },
     },
     '/api/admin/categories': {
-      get: { summary: 'Categories (admin)', security: [{ AdminKey: [] }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+      get: { summary: 'Categories (admin)', security: [{ AdminKey: [] }], parameters: [{ name: 'includeHidden', in: 'query', schema: { type: 'boolean' } }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
       post: {
         summary: 'Create a category',
         security: [{ AdminKey: [] }],
@@ -339,6 +339,9 @@ const openapi = {
           id: { type: 'string', example: 'cat-sushi' },
           name: { type: 'string', example: 'Sushi' },
           icon: { type: 'string', example: 'noodles' },
+          image: { type: 'string', format: 'uri', nullable: true, example: 'https://example.com/category.jpg' },
+          description: { type: 'string', maxLength: 400, example: 'Food category description' },
+          isActive: { type: 'boolean', default: true },
           sortOrder: { type: 'integer', example: 4 },
         },
       },
