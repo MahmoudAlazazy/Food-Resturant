@@ -48,11 +48,8 @@ class AddressMap extends StatelessWidget {
                 },
               ),
               children: <Widget>[
-                // The same OpenStreetMap data, in the dark style the rest of
-                // the app is drawn in.
                 TileLayer(
-                  urlTemplate:
-                      'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.madar.food',
                 ),
               ],
