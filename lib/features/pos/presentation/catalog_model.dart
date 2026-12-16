@@ -1,0 +1,118 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/catalog.dart';
+import '../domain/catalog_actions.dart';
+
+class CatalogModel extends ChangeNotifier {
+  CatalogModel(this.actions);
+  final CatalogActions actions;
+  static const pageSize = 8;
+  Catalog? catalog;
+  String? error, category;
+  String search = '';
+  ProductStatus status = ProductStatus.all;
+  bool loading = true, listMode = false;
+  int _page = 0;
+  int _request = 0;
+  bool get isAdmin => actions.repo.isAdmin;
+
+  List<Product> get filtered =>
+      CatalogActions.filter(catalog?.products ?? [], search, category, status);
+  int get count => filtered.length;
+  int get pageCount => count == 0 ? 1 : (count / pageSize).ceil();
+  int get page => _page.clamp(0, pageCount - 1);
+  int get start => count == 0 ? 0 : page * pageSize + 1;
+  int get end => (page * pageSize + pageSize).clamp(0, count);
+  List<Product> get visible =>
+      filtered.skip(page * pageSize).take(pageSize).toList();
+  String export() => CatalogActions.csv(filtered);
+
+  void setSearch(String value) {
+    search = value;
+    setPage(0);
+  }
+
+  void setCategory(String? value) {
+    category = value;
+    setPage(0);
+  }
+
+  void setStatus(ProductStatus value) {
+    status = value;
+    setPage(0);
+  }
+
+  void setPage(int value) {
+    _page = value.clamp(0, pageCount - 1);
+    notifyListeners();
+  }
+
+  void setListMode(bool value) {
+    listMode = value;
+    notifyListeners();
+  }
+
+  Future<void> load() async {
+    final request = ++_request;
+    loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      Catalog next;
+      try {
+        next = await actions.load();
+      } on CatalogFailure catch (e) {
+        if (!e.unauthorized || !isAdmin || request != _request) rethrow;
+        actions.signOut();
+        next = await actions.load();
+      }
+      if (request != _request) return;
+      catalog = next;
+      if (!next.categories.any((option) => option.id == category))
+        category = null;
+      _page = page;
+    } on CatalogFailure catch (e) {
+      if (request == _request) error = e.message;
+    } on Object {
+      if (request == _request)
+        error = 'The catalog could not be loaded. Try again.';
+    } finally {
+      if (request == _request) {
+        loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> signIn(String value) async {
+    await actions.signIn(value);
+    await load();
+  }
+
+  void signOut() {
+    actions.signOut();
+    catalog = null;
+    load();
+  }
+
+  Future<void> save(ProductDraft draft, {required bool editing}) async {
+    await actions.save(draft, editing: editing);
+    await load();
+  }
+
+  Future<void> remove(Product product) async {
+    await actions.remove(product);
+    await load();
+  }
+
+  Future<void> toggle(Product product) async {
+    await actions.toggle(product);
+    await load();
+  }
+
+  @override
+  void dispose() {
+    _request++;
+    super.dispose();
+  }
+}

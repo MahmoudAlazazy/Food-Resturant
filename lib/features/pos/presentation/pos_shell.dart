@@ -1,0 +1,505 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'catalog_model.dart';
+import 'pos_style.dart';
+
+const managePath = '/products';
+const addPath = '/products/add';
+const pages = <String, (String, IconData)>{
+  '/dashboard': ('Dashboard', Icons.dashboard_outlined),
+  '/categories': ('Categories', Icons.sell_outlined),
+  '/orders': ('Orders', Icons.shopping_bag_outlined),
+  '/history': ('History', Icons.schedule),
+  '/feedback': ('Feedback', Icons.chat_bubble_outline_rounded),
+  '/reports': ('Reports', Icons.bar_chart_outlined),
+  '/settings': ('Settings', Icons.settings_outlined),
+  '/payment-details': ('Payment Details', Icons.credit_card_outlined),
+  '/customization': ('Customization', Icons.palette_outlined),
+};
+
+class PosShell extends StatelessWidget {
+  const PosShell({
+    super.key,
+    required this.path,
+    required this.model,
+    required this.child,
+    required this.navigate,
+    required this.signIn,
+    required this.fullScreen,
+  });
+  final String path;
+  final CatalogModel model;
+  final Widget child;
+  final ValueChanged<String> navigate;
+  final VoidCallback signIn, fullScreen;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF2F5FA), Color(0xFFE8F5EE), Color(0xFFE0F9E8)],
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, size) {
+          final wide = size.maxWidth >= 1010;
+          return Padding(
+            padding: EdgeInsets.all(wide ? 18 : 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Row(
+                children: [
+                  if (wide)
+                    SizedBox(width: 224, child: _Sidebar(path, navigate)),
+                  if (wide)
+                    const VerticalDivider(width: 1, thickness: 1, color: line),
+                  Expanded(
+                    child: ColoredBox(
+                      color: const Color(0xFFF5F7FB),
+                      child: Column(
+                        children: [
+                          _TopBar(
+                            model,
+                            navigate,
+                            signIn,
+                            fullScreen,
+                            wide: wide,
+                            path: path,
+                          ),
+                          Expanded(child: child),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar(
+    this.model,
+    this.navigate,
+    this.signIn,
+    this.fullScreen, {
+    required this.wide,
+    required this.path,
+  });
+  final CatalogModel model;
+  final ValueChanged<String> navigate;
+  final VoidCallback signIn, fullScreen;
+  final bool wide;
+  final String path;
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 65,
+    padding: const EdgeInsets.symmetric(horizontal: 18),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      border: Border(bottom: BorderSide(color: line)),
+    ),
+    child: Row(
+      children: [
+        if (!wide)
+          PopupMenuButton<String>(
+            tooltip: 'Navigation',
+            icon: const Icon(Icons.menu),
+            onSelected: navigate,
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: managePath,
+                child: Text('Manage Products'),
+              ),
+              const PopupMenuItem(value: addPath, child: Text('Add Product')),
+              for (final entry in pages.entries)
+                PopupMenuItem(value: entry.key, child: Text(entry.value.$1)),
+            ],
+          ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 445),
+              child: ProductSearch(
+                model,
+                compact: true,
+                onSearch: () {
+                  if (path != managePath) navigate(managePath);
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        IconButton(
+          tooltip: 'Notifications',
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Notifications'),
+              content: const Text('Notifications are not connected yet.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+          icon: const Icon(Icons.notifications_none_rounded, size: 25),
+        ),
+        const SizedBox(width: 4),
+        ListenableBuilder(
+          listenable: model,
+          builder: (_, _) => PopupMenuButton<String>(
+            tooltip: 'Admin session',
+            onSelected: (value) {
+              if (value == 'in') {
+                signIn();
+              } else {
+                model.signOut();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: model.isAdmin ? 'out' : 'in',
+                child: Text(model.isAdmin ? 'Sign out' : 'Admin sign in'),
+              ),
+            ],
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              decoration: BoxDecoration(
+                color: pale,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: 15,
+                    backgroundColor: mint,
+                    child: Icon(
+                      model.isAdmin
+                          ? Icons.verified_user_outlined
+                          : Icons.person_outline,
+                      color: green,
+                      size: 18,
+                    ),
+                  ),
+                  if (wide) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      model.isAdmin ? 'Admin' : 'Guest',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const Icon(Icons.expand_more, size: 17),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (wide)
+          IconButton(
+            tooltip: 'Full screen',
+            onPressed: fullScreen,
+            icon: const Icon(Icons.fullscreen, size: 22),
+          ),
+      ],
+    ),
+  );
+}
+
+class ProductSearch extends StatefulWidget {
+  const ProductSearch(
+    this.model, {
+    super.key,
+    this.compact = false,
+    this.onSearch,
+  });
+  final CatalogModel model;
+  final bool compact;
+  final VoidCallback? onSearch;
+  @override
+  State<ProductSearch> createState() => _ProductSearchState();
+}
+
+class _ProductSearchState extends State<ProductSearch> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.model.search,
+  );
+  late final FocusNode _focus = FocusNode();
+  @override
+  void initState() {
+    super.initState();
+    widget.model.addListener(_sync);
+  }
+
+  void _sync() {
+    if (!_focus.hasFocus && _text.text != widget.model.search)
+      _text.text = widget.model.search;
+  }
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_sync);
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 40,
+    child: TextField(
+      key: ValueKey(widget.compact ? 'top-search' : 'catalog-search'),
+      controller: _text,
+      focusNode: _focus,
+      onChanged: widget.model.setSearch,
+      onSubmitted: (_) => widget.onSearch?.call(),
+      style: const TextStyle(fontSize: 13),
+      decoration: InputDecoration(
+        hintText: widget.compact
+            ? 'Search for products...'
+            : 'Search products...',
+        hintStyle: const TextStyle(color: muted),
+        isDense: true,
+        filled: true,
+        fillColor: pale,
+        prefixIcon: const Icon(Icons.search, size: 21, color: muted),
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: green),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar(this.path, this.navigate);
+  final String path;
+  final ValueChanged<String> navigate;
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xFFFCFDFE),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(17, 16, 17, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.circle, color: Color(0xFFF04444), size: 14),
+                  SizedBox(width: 7),
+                  Icon(Icons.circle, color: Color(0xFFFFC544), size: 14),
+                  SizedBox(width: 7),
+                  Icon(Icons.circle, color: Color(0xFF65C854), size: 14),
+                ],
+              ),
+              const SizedBox(height: 26),
+              const Padding(
+                padding: EdgeInsets.only(left: 5),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.trip_origin_rounded,
+                      size: 41,
+                      color: Color(0xFF37AD5B),
+                    ),
+                    SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Madar',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 22,
+                            height: 1,
+                            color: green,
+                          ),
+                        ),
+                        Text(
+                          'POS',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 22,
+                            height: 1.12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 19),
+              _link('/dashboard', 'Dashboard', Icons.dashboard_outlined),
+              const SizedBox(height: 3),
+              _link(
+                managePath,
+                'Products',
+                Icons.inventory_2_outlined,
+                parent: true,
+              ),
+              const SizedBox(height: 3),
+              _link(
+                addPath,
+                'Add Product',
+                Icons.add_circle_outline,
+                child: true,
+              ),
+              const SizedBox(height: 3),
+              _link(
+                managePath,
+                'Manage Products',
+                Icons.list_alt_outlined,
+                child: true,
+              ),
+              const SizedBox(height: 3),
+              for (final entry in pages.entries.skip(1))
+                _link(entry.key, entry.value.$1, entry.value.$2),
+              const SizedBox(height: 8),
+              Container(
+                decoration: surface(radius: 16, color: const Color(0xFFF0F5F7)),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: constraints.maxHeight < 785 ? 68 : 113,
+                      child: Image.asset(
+                        'assets/images/product_hero.jpg',
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -.15),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(13, 8, 13, 0),
+                      child: Text(
+                        'Delicious food\nfaster service',
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.25,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(13, 2, 3, 3),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 15,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: green,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: Color(0xFFDCE3EC),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: Color(0xFFDCE3EC),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: 'Manage products',
+                            onPressed: () => navigate(managePath),
+                            icon: const Icon(Icons.chevron_right, color: green),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _link(
+    String value,
+    String label,
+    IconData icon, {
+    bool child = false,
+    bool parent = false,
+  }) {
+    final selected = parent ? path.startsWith('/products') : path == value;
+    return Padding(
+      padding: EdgeInsets.only(left: child ? 6 : 0),
+      child: Material(
+        color: selected
+            ? mint
+            : (child && path.startsWith('/products')
+                  ? const Color(0xFFF0FBF1)
+                  : Colors.transparent),
+        borderRadius: BorderRadius.circular(child ? 12 : 17),
+        child: InkWell(
+          onTap: () => navigate(value),
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            height: child ? 34 : 39,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: child ? 19 : 22,
+                    color: selected || child ? green : ink,
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: selected && parent ? green : ink,
+                        fontWeight: selected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (parent)
+                    Icon(
+                      Icons.expand_more,
+                      size: 17,
+                      color: selected ? green : muted,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
