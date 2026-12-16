@@ -81,11 +81,9 @@ class ProductsPage extends StatelessWidget {
             : width >= 560
             ? 2
             : 1;
-        final gridSize = width >= 910
-            ? ((constraints.maxHeight - 240) / 2).clamp(216.0, 282.0)
-            : width >= 560
-            ? 244.0
-            : 240.0;
+        final cardWidth = (width - 32 - (columns - 1) * 10) / columns;
+        final imageHeight = ((cardWidth - 2) / 2).clamp(70.0, 180.0);
+        final gridSize = imageHeight + (columns == 4 ? 132.0 : 112.0);
         final children = [
           PageHeading(
             'Products Management',
@@ -163,6 +161,7 @@ class ProductsPage extends StatelessWidget {
                   () => view(p),
                   () => edit(p),
                   () => remove(p),
+                  imageHeight: imageHeight,
                 );
               },
             ),
@@ -389,8 +388,15 @@ class ProductImage extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  const _ProductCard(this.p, this.view, this.edit, this.remove);
+  const _ProductCard(
+    this.p,
+    this.view,
+    this.edit,
+    this.remove, {
+    required this.imageHeight,
+  });
   final Product p;
+  final double imageHeight;
   final VoidCallback view, edit, remove;
   @override
   Widget build(BuildContext context) => Container(
@@ -399,7 +405,8 @@ class _ProductCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
+        SizedBox(
+          height: imageHeight,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -408,31 +415,34 @@ class _ProductCard extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                p.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 17,
-                  letterSpacing: -.3,
-                  fontWeight: FontWeight.w900,
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  p.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    letterSpacing: -.3,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(child: _Price(p.price)),
-                  if (p.ratingCount > 0) _Rating(p),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _ProductActions(view, edit, remove),
-            ],
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(child: _Price(p.price)),
+                    if (p.ratingCount > 0) _Rating(p),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _ProductActions(view, edit, remove),
+              ],
+            ),
           ),
         ),
       ],
