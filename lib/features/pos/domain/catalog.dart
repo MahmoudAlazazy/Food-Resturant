@@ -45,9 +45,14 @@ class Catalog {
 }
 
 class CatalogFailure implements Exception {
-  const CatalogFailure(this.message, {this.unauthorized = false});
+  const CatalogFailure(
+    this.message, {
+    this.unauthorized = false,
+    this.fields = const {},
+  });
   final String message;
   final bool unauthorized;
+  final Map<String, String> fields;
 }
 
 abstract interface class CatalogRepository {

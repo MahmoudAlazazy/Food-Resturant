@@ -337,8 +337,9 @@ class _PosScreen extends StatelessWidget {
     } on Object {
       result = 'The change could not be saved. Try again.';
     }
-    if (context.mounted)
+    if (context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(result)));
+    }
   }
 }

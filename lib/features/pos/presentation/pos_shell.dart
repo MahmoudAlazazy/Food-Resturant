@@ -50,6 +50,7 @@ class PosShell extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (wide)
                     SizedBox(width: 224, child: _Sidebar(path, navigate)),
@@ -244,8 +245,9 @@ class _ProductSearchState extends State<ProductSearch> {
   }
 
   void _sync() {
-    if (!_focus.hasFocus && _text.text != widget.model.search)
+    if (!_focus.hasFocus && _text.text != widget.model.search) {
       _text.text = widget.model.search;
+    }
   }
 
   @override
@@ -316,12 +318,9 @@ class _Sidebar extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.only(left: 5),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.trip_origin_rounded,
-                      size: 41,
-                      color: Color(0xFF37AD5B),
-                    ),
+                    PosMark(size: 42, wheel: true),
                     SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,9 +384,9 @@ class _Sidebar extends StatelessWidget {
                       width: double.infinity,
                       height: constraints.maxHeight < 785 ? 68 : 113,
                       child: Image.asset(
-                        'assets/images/product_hero.jpg',
+                        'assets/pos/food-promo.webp',
                         fit: BoxFit.cover,
-                        alignment: const Alignment(0, -.15),
+                        alignment: Alignment.center,
                       ),
                     ),
                     const Padding(
@@ -470,11 +469,13 @@ class _Sidebar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
-                  Icon(
-                    icon,
-                    size: child ? 19 : 22,
-                    color: selected || child ? green : ink,
-                  ),
+                  parent
+                      ? const PosMark(size: 22)
+                      : Icon(
+                          icon,
+                          size: child ? 19 : 22,
+                          color: selected || child ? green : ink,
+                        ),
                   const SizedBox(width: 13),
                   Expanded(
                     child: Text(

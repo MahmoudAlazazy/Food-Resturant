@@ -68,14 +68,16 @@ class CatalogModel extends ChangeNotifier {
       }
       if (request != _request) return;
       catalog = next;
-      if (!next.categories.any((option) => option.id == category))
+      if (!next.categories.any((option) => option.id == category)) {
         category = null;
+      }
       _page = page;
     } on CatalogFailure catch (e) {
       if (request == _request) error = e.message;
     } on Object {
-      if (request == _request)
+      if (request == _request) {
         error = 'The catalog could not be loaded. Try again.';
+      }
     } finally {
       if (request == _request) {
         loading = false;

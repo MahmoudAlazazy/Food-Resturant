@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../domain/catalog.dart';
 import '../domain/catalog_actions.dart';
+import '../domain/product_validation.dart';
 import 'catalog_model.dart';
 
 Future<bool?> adminSignIn(BuildContext context, CatalogModel model) =>
@@ -122,12 +123,14 @@ class _ProductFormState extends State<ProductForm> {
   late String? restaurant = widget.product?.restaurantId;
   bool busy = false;
   String? error;
+  Map<String, String> fieldErrors = const {};
 
   Future<void> submit() async {
     if (busy || !form.currentState!.validate()) return;
     setState(() {
       busy = true;
       error = null;
+      fieldErrors = const {};
     });
     try {
       await widget.model.save(
@@ -145,10 +148,17 @@ class _ProductFormState extends State<ProductForm> {
       );
       if (mounted) widget.done();
     } on CatalogFailure catch (e) {
-      if (mounted) setState(() => error = e.message);
-    } on Object {
       if (mounted)
+        setState(() {
+          fieldErrors = e.fields;
+          error = e.fields.isEmpty
+              ? e.message
+              : 'Check the fields marked below.';
+        });
+    } on Object {
+      if (mounted) {
         setState(() => error = 'Could not save the product. Try again.');
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -162,14 +172,17 @@ class _ProductFormState extends State<ProductForm> {
     super.dispose();
   }
 
-  InputDecoration field(String title, [String? helper]) => InputDecoration(
-    labelText: title,
-    helperText: helper,
-    helperMaxLines: 2,
-    border: const OutlineInputBorder(),
-  );
+  InputDecoration field(String title, {String? key, String? helper}) =>
+      InputDecoration(
+        errorText: fieldErrors[key],
+        labelText: title,
+        helperText: helper,
+        helperMaxLines: 2,
+        border: const OutlineInputBorder(),
+      );
   Widget select(
     String label,
+    String fieldKey,
     String? current,
     List<CatalogOption> choices,
     ValueChanged<String?> changed,
@@ -179,18 +192,24 @@ class _ProductFormState extends State<ProductForm> {
       for (final choice in choices)
         DropdownMenuItem(value: choice.id, child: Text(choice.name)),
     ],
-    onChanged: busy ? null : changed,
-    decoration: field(label),
+    onChanged: busy
+        ? null
+        : (value) {
+            clearField(fieldKey);
+            changed(value);
+          },
+    decoration: field(label, key: fieldKey),
     validator: (value) => value == null ? 'Select $label' : null,
   );
 
   @override
   Widget build(BuildContext context) {
     final catalog = widget.model.catalog;
-    if (catalog == null)
+    if (catalog == null) {
       return const Center(
         child: Text('The catalog must load before you can edit products.'),
       );
+    }
     return Form(
       key: form,
       child: Column(
@@ -200,16 +219,16 @@ class _ProductFormState extends State<ProductForm> {
             controller: name,
             enabled: !busy,
             maxLength: 80,
-            decoration: field('Product name'),
+            decoration: field('Product name', key: 'name'),
             onChanged: (value) {
+              clearField('name');
               if (widget.product == null &&
-                  (id.text.isEmpty || id.text == _lastSlug))
+                  (id.text.isEmpty || id.text == _lastSlug)) {
                 id.text = CatalogActions.slug(value);
+              }
               _lastSlug = CatalogActions.slug(value);
             },
-            validator: (value) => value == null || value.trim().isEmpty
-                ? 'Enter a product name'
-                : null,
+            validator: ProductValidation.name,
           ),
           if (widget.product == null) ...[
             TextFormField(
@@ -217,18 +236,17 @@ class _ProductFormState extends State<ProductForm> {
               enabled: !busy,
               decoration: field(
                 'Product ID',
-                'Lowercase letters, numbers and hyphens only.',
+                key: 'id',
+                helper: 'Lowercase letters, numbers and hyphens only.',
               ),
-              validator: (value) =>
-                  RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
-                      .hasMatch(value?.trim() ?? '')
-                  ? null
-                  : 'Enter a valid product ID',
+              onChanged: (_) => clearField('id'),
+              validator: ProductValidation.id,
             ),
             const SizedBox(height: 14),
           ],
           select(
             'Category',
+            'categoryId',
             category,
             catalog.categories,
             (value) => category = value,
@@ -236,6 +254,7 @@ class _ProductFormState extends State<ProductForm> {
           const SizedBox(height: 14),
           select(
             'Restaurant',
+            'restaurantId',
             restaurant,
             catalog.restaurants,
             (value) => restaurant = value,
@@ -244,12 +263,11 @@ class _ProductFormState extends State<ProductForm> {
           TextFormField(
             controller: price,
             enabled: !busy,
-            decoration: field('Price (EGP)'),
+            decoration: field('Price (EGP)', key: 'priceEgp'),
+            onChanged: (_) => clearField('priceEgp'),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (value) => (int.tryParse(value ?? '') ?? 0) <= 0
-                ? 'Enter a positive price'
-                : null,
+            validator: ProductValidation.price,
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -257,22 +275,20 @@ class _ProductFormState extends State<ProductForm> {
             enabled: !busy,
             decoration: field(
               'Image URL',
-              'Use an HTTPS link. Direct file upload is not available on this server.',
+              key: 'image',
+              helper: 'Use an HTTPS link. Direct file upload is not available on this server.',
             ),
             keyboardType: TextInputType.url,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) return null;
-              final uri = Uri.tryParse(value.trim());
-              return uri?.scheme == 'https' && (uri?.host.isNotEmpty ?? false)
-                  ? null
-                  : 'Enter a valid HTTPS URL';
-            },
+            onChanged: (_) => clearField('image'),
+            validator: ProductValidation.image,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: description,
             enabled: !busy,
-            decoration: field('Description'),
+            decoration: field('Description', key: 'description'),
+            onChanged: (_) => clearField('description'),
+            validator: ProductValidation.description,
             maxLines: 2,
             maxLength: 400,
           ),
@@ -302,6 +318,15 @@ class _ProductFormState extends State<ProductForm> {
         ],
       ),
     );
+  }
+
+  void clearField(String key) {
+    if (fieldErrors.containsKey(key)) {
+      setState(() {
+        fieldErrors = Map.of(fieldErrors)..remove(key);
+        if (fieldErrors.isEmpty) error = null;
+      });
+    }
   }
 
   String _lastSlug = '';

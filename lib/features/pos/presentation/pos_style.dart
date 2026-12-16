@@ -84,3 +84,80 @@ class StatusBadge extends StatelessWidget {
     ),
   );
 }
+
+/// Madar marks traced from the design proportions, as resolution-independent lines.
+class PosMark extends StatelessWidget {
+  const PosMark({super.key, required this.size, this.wheel = false});
+  final double size;
+  final bool wheel;
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _PosMarkPainter(wheel));
+}
+
+class _PosMarkPainter extends CustomPainter {
+  const _PosMarkPainter(this.wheel);
+  final bool wheel;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 48, size.height / 48);
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF6BD16A), green],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(const Rect.fromLTWH(0, 0, 48, 48))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = wheel ? 4.6 : 4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (wheel) {
+      canvas.drawCircle(const Offset(24, 24), 18, paint);
+      canvas.drawPath(
+        Path()
+          ..moveTo(7, 23)
+          ..quadraticBezierTo(24, 13, 41, 23),
+        paint,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(18, 23)
+          ..quadraticBezierTo(23, 31, 19, 41),
+        paint,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(30, 23)
+          ..quadraticBezierTo(25, 31, 29, 41),
+        paint,
+      );
+    } else {
+      canvas.drawPath(
+        Path()
+          ..moveTo(24, 4)
+          ..lineTo(44, 15)
+          ..lineTo(44, 32)
+          ..quadraticBezierTo(38, 40, 24, 45)
+          ..quadraticBezierTo(10, 40, 4, 32)
+          ..lineTo(4, 15)
+          ..close(),
+        paint,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(4, 15)
+          ..lineTo(24, 26)
+          ..lineTo(44, 15)
+          ..moveTo(24, 26)
+          ..lineTo(24, 43),
+        paint,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PosMarkPainter oldDelegate) =>
+      oldDelegate.wheel != wheel;
+}

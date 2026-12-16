@@ -13,10 +13,11 @@ class PageHeading extends StatelessWidget {
     this.icon, {
     super.key,
     this.action,
+    this.leading,
   });
   final String title, subtitle;
   final IconData icon;
-  final Widget? action;
+  final Widget? action, leading;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -26,7 +27,7 @@ class PageHeading extends StatelessWidget {
           width: 62,
           height: 62,
           decoration: surface(radius: 17),
-          child: Icon(icon, color: green, size: 45),
+          child: Center(child: leading ?? Icon(icon, color: green, size: 45)),
         ),
         const SizedBox(width: 13),
         Expanded(
@@ -90,6 +91,7 @@ class ProductsPage extends StatelessWidget {
             'Products Management',
             'Manage your menu products',
             Icons.inventory_2_outlined,
+            leading: const PosMark(size: 54),
             action: width < 520
                 ? null
                 : GreenButton('Add New Product', Icons.add, add),
@@ -289,7 +291,7 @@ class _Filters extends StatelessWidget {
       ),
     );
     final search = ProductSearch(model);
-    if (compact)
+    if (compact) {
       return Column(
         children: [
           search,
@@ -304,6 +306,7 @@ class _Filters extends StatelessWidget {
           ),
         ],
       );
+    }
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: surface(radius: 19, color: const Color(0xFFFBFCFE)),
@@ -340,8 +343,9 @@ class _Filters extends StatelessWidget {
 }
 
 class ProductImage extends StatelessWidget {
-  const ProductImage(this.image, {super.key});
+  const ProductImage(this.image, {super.key, this.framed = false});
   final String image;
+  final bool framed;
   @override
   Widget build(BuildContext context) {
     final uri = Uri.tryParse(image);
@@ -351,16 +355,25 @@ class ProductImage extends StatelessWidget {
         child: Icon(Icons.restaurant, color: Color(0xFF67A284), size: 32),
       ),
     );
-    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+    final picture = uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
         ? Image.network(
             image,
-            fit: BoxFit.cover,
+            fit: framed ? BoxFit.contain : BoxFit.cover,
             width: double.infinity,
             excludeFromSemantics: true,
             webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
             errorBuilder: (_, _, _) => fallback,
           )
         : fallback;
+    return framed
+        ? ColoredBox(
+            color: const Color(0xFFF7F8FA),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: picture,
+            ),
+          )
+        : picture;
   }
 }
 
@@ -381,7 +394,7 @@ class _ProductCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: ProductImage(p.image),
+                child: ProductImage(p.image, framed: true),
               ),
               Positioned(top: 3, right: 3, child: StatusBadge(p.active)),
             ],

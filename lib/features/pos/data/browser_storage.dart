@@ -2,7 +2,7 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-import 'remote_catalog.dart';
+import 'pos_http.dart';
 
 class BrowserAdminSession implements AdminSession {
   static const _key = 'madar-pos.admin-session';
