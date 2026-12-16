@@ -34,16 +34,15 @@ function seed() {
         password: DEMO_PASSWORD,
       }).account;
       created.merchants += 1;
-      const restaurant = catalogRepository.restaurantById(account.restaurantId);
-      if (restaurant) {
-        catalogRepository.updateRestaurant
-          ? catalogRepository.updateRestaurant(account.restaurantId, { image: dishImage(merchant.cover) })
-          : null;
-      }
+      // The cover is part of the restaurant record the customer app reads.
+      adminRepository.updateRestaurant(account.restaurantId, {
+        image: dishImage(merchant.cover),
+      });
     } else {
       account = store.restaurantAccounts.find((row) => row.email === merchant.email);
     }
     const restaurantId = account.restaurantId;
+    const dishIds = [];
     for (const category of merchant.categories) {
       const categoryId = `${merchant.key}-${slug(category.name)}`;
       if (!catalogRepository.categories().some((row) => row.id === categoryId)) {
@@ -84,9 +83,17 @@ function seed() {
           tags: [],
           sortOrder: 0,
         });
+        dishIds.push(dishId);
         created.dishes += 1;
       }
     }
+    // GET /restaurants/:id builds its menu from dishIds, so the record has to
+    // carry them, exactly like the demo restaurants that ship with the seed.
+    const restaurant = catalogRepository.restaurantById(restaurantId);
+    const existing = Array.isArray(restaurant?.dishIds) ? restaurant.dishIds : [];
+    adminRepository.updateRestaurant(restaurantId, {
+      dishIds: [...new Set([...existing, ...dishIds])],
+    });
   }
   return created;
 }
