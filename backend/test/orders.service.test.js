@@ -128,6 +128,7 @@ test('cart starts from the seeded picks and prices them from the catalog', () =>
   assert.equal(cart.restaurantName, 'Pizza 31');
   assert.deepEqual(cart.lines[0], {
     dishId: 'margherita',
+    restaurantId: 'pizza-31',
     name: 'Margherita',
     size: 'Small',
     variant: 'Classic',
