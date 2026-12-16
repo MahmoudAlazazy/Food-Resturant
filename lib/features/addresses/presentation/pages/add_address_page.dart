@@ -210,6 +210,10 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
                     busy: _locating,
                     onChange: _lookUp,
                   ),
+                  if (_notice != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(_notice!, style: AppTypography.authError),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   const Text(AppStrings.addressLabel, style: AppTypography.label),
                   const SizedBox(height: AppSpacing.sm),
@@ -238,10 +242,6 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
                     controller: _notes,
                     hint: AppStrings.addressNotesHint,
                   ),
-                  if (_notice != null) ...<Widget>[
-                    const SizedBox(height: AppSpacing.md),
-                    Text(_notice!, style: AppTypography.authError),
-                  ],
                   if (_missing != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
                     Text(_missing!, style: AppTypography.authError),

@@ -26,6 +26,9 @@ class NominatimGeocoding {
           .get(uri, headers: <String, String>{
             'accept': 'application/json',
             'user-agent': 'MadarFood/1.0 (food delivery demo app)',
+            // The app's interface is English, so ask for the English names
+            // instead of the bilingual string OpenStreetMap keeps.
+            'accept-language': 'en',
           })
           .timeout(_timeout);
       if (response.statusCode >= 400) {
