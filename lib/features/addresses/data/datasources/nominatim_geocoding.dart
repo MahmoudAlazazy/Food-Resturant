@@ -54,10 +54,28 @@ class NominatimGeocoding {
             '')
         .toString();
     return PlaceAddress(
-      street: _street(parts),
-      city: city,
-      display: (json['display_name'] as String? ?? '').split(',').first.trim(),
+      street: _english(_street(parts)),
+      city: _english(city),
+      display: _english(
+        (json['display_name'] as String? ?? '').split(',').first.trim(),
+      ),
     );
+  }
+
+  static final RegExp _otherScript = RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]');
+
+  /// OpenStreetMap keeps a road's name as one string that can carry both the
+  /// Latin and the Arabic spelling. The app's interface is English, so only the
+  /// Latin part is kept; a name with no Latin part at all is left as it is.
+  String _english(String value) {
+    if (!_otherScript.hasMatch(value)) {
+      return value;
+    }
+    final String latin = value
+        .replaceAll(_otherScript, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return latin.isEmpty ? value : latin;
   }
 
   /// Nominatim puts the street under one of several keys depending on the place.

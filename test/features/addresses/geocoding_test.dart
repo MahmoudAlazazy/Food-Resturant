@@ -33,6 +33,34 @@ void main() {
     expect(place.display, 'Rue Larbi Tebessi');
   });
 
+  test('a road named in two scripts keeps only the English spelling', () async {
+    final NominatimGeocoding geocoding = NominatimGeocoding(
+      client: MockClient(
+        (_) async => http.Response.bytes(
+          utf8.encode(
+            jsonEncode(<String, Object>{
+              'display_name': 'Rue Larbi Tebessi شارع العربي التبسي, Alger',
+              'address': <String, Object>{
+                'road': 'Rue Larbi Tebessi شارع العربي التبسي',
+                'city': 'Algiers',
+              },
+            }),
+          ),
+          200,
+          headers: <String, String>{
+            'content-type': 'application/json; charset=utf-8',
+          },
+        ),
+      ),
+    );
+
+    final PlaceAddress place = await geocoding.reverse(lat: 36.75, lng: 3.06);
+
+    expect(place.street, 'Rue Larbi Tebessi');
+    expect(place.display, 'Rue Larbi Tebessi');
+    expect(place.city, 'Algiers');
+  });
+
   test('a failed lookup leaves the fields empty instead of throwing', () async {
     final NominatimGeocoding geocoding = NominatimGeocoding(
       client: MockClient((_) async => http.Response('down', 503)),
