@@ -18,8 +18,8 @@ abstract final class CatalogImageMap {
     'caesar-salad': AppAssets.specialSalmon,
     'greek-salad': AppAssets.specialSalmon,
     'patio-burger': AppAssets.comboBurger,
-    'patio-pasta': AppAssets.comboGrill,
-    'noodles-bowl': AppAssets.comboShawarma,
+    'patio-pasta': AppAssets.specialPasta,
+    'noodles-bowl': AppAssets.specialPasta,
     'garlic-bread': AppAssets.menuGarlicBread,
     'tikka-pizza': AppAssets.menuMushroomPizza,
   };
@@ -30,9 +30,9 @@ abstract final class CatalogImageMap {
     'kasbah-kitchen': AppAssets.nearbyKasbah,
     'dar-pasta': AppAssets.nearbyDarPasta,
     'le-patio': AppAssets.popularLePatio,
-    'shawarma-house': AppAssets.restaurantHero,
-    'salad-bar': AppAssets.restaurantHero,
-    'noodle-corner': AppAssets.restaurantHero,
+    'shawarma-house': AppAssets.orderShawarma,
+    'salad-bar': AppAssets.specialSalmon,
+    'noodle-corner': AppAssets.specialPasta,
   };
 
   static String dish(String id) => _dishes[id] ?? AppAssets.orderPizza;
