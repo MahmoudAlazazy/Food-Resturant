@@ -163,9 +163,11 @@ class AuthController extends Notifier<AuthState> {
     unawaited(ref.read(sessionStorageProvider).clear());
   }
 
-  /// The API answered 401: the token is gone or expired.
+  /// The API answered 401: the token is gone or expired. A 401 that lands
+  /// while the saved session is still being read is not a signed in shopper
+  /// being refused, so it must not throw the session away.
   void expireSession() {
-    if (state.isSignedIn || state.restoring) {
+    if (!state.restoring && state.isSignedIn) {
       signOut();
     }
   }
