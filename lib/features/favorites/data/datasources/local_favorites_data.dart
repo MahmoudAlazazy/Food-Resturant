@@ -8,7 +8,7 @@ abstract final class LocalFavoritesData {
       id: 'pizza-31',
       title: 'Pizza 31',
       subtitle: 'Place Audin, Algiers',
-      image: AppAssets.restaurantPizza31,
+      image: AppAssets.rest1,
       rating: 4.8,
       reviewCount: 2300,
       category: FavoriteCategory.pizza,
