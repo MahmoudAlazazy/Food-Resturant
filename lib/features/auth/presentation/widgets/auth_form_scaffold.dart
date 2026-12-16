@@ -23,7 +23,7 @@ class AuthFormScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.authCard,
       body: AuthBackdrop(
-        scrim: AuthScrim.strong,
+        scrim: AuthScrim.soft,
         child: SafeArea(
           bottom: false,
           child: SingleChildScrollView(

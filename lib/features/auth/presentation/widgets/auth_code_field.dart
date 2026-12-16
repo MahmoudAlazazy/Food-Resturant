@@ -58,13 +58,17 @@ class _AuthCodeFieldState extends State<AuthCodeField> {
             ),
           ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               for (int index = 0; index < AuthValidators.codeLength; index++)
-                _CodeBox(
-                  digit: index < code.length ? code[index] : '',
-                  active: index == code.length,
-                  hasError: widget.hasError,
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: index == 0 ? 0 : AppSpacing.sm),
+                    child: _CodeBox(
+                      digit: index < code.length ? code[index] : '',
+                      active: index == code.length,
+                      hasError: widget.hasError,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -91,7 +95,6 @@ class _CodeBox extends StatelessWidget {
         ? AppColors.danger
         : (active ? AppColors.primary : AppColors.authFieldBorder);
     return Container(
-      width: 48,
       height: 56,
       alignment: Alignment.center,
       decoration: BoxDecoration(
