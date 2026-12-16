@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
 import '../../domain/cart_state.dart';
 import '../../domain/repositories/cart_repository.dart';
 
@@ -20,6 +21,10 @@ class CartNotifier extends AsyncNotifier<CartState> {
   @override
   Future<CartState> build() async {
     final CartRepository repository = ref.watch(cartRepositoryProvider);
+    // Nothing to fetch before a session exists, and the cart belongs to it.
+    if (!ref.watch(signedInProvider)) {
+      return const CartState();
+    }
     return await repository.fetch() ?? const CartState();
   }
 

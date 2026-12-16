@@ -74,6 +74,13 @@ final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
 
+/// True only once a session has been read and a user is signed in; screens that
+/// fetch account data watch this instead of firing at boot.
+final signedInProvider = Provider<bool>((ref) {
+  final AuthState state = ref.watch(authControllerProvider);
+  return !state.restoring && state.isSignedIn;
+});
+
 final sessionUserProvider = Provider<AuthUser?>(
   (ref) => ref.watch(authControllerProvider).user,
 );

@@ -57,7 +57,11 @@ class ApiClient {
       final String payload = await streamed.stream.bytesToString();
       final Object? decoded = _decode(payload);
       if (streamed.statusCode == 401) {
-        _session?.onUnauthorized?.call();
+        // Only a request that actually carried a token can tell us the session
+        // is over; a call made before the session was read must not drop it.
+        if (token != null && token.isNotEmpty) {
+          _session?.onUnauthorized?.call();
+        }
         throw const SessionExpiredFailure(
           'Your session has ended. Sign in again to continue.',
         );

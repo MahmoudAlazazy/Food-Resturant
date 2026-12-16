@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_food/core/di/repository_providers.dart';
+import 'package:madar_food/features/auth/presentation/state/auth_providers.dart';
 import 'package:madar_food/features/cart/domain/cart_state.dart';
 import 'package:madar_food/features/cart/domain/repositories/cart_repository.dart';
 import 'package:madar_food/features/cart/presentation/state/cart_providers.dart';
@@ -46,6 +47,8 @@ ProviderContainer containerWith(FakeCartRepository repository) {
   final ProviderContainer container = ProviderContainer(
     overrides: [
       cartRepositoryProvider.overrideWithValue(repository),
+      // The cart belongs to a signed in account.
+      signedInProvider.overrideWithValue(true),
     ],
   );
   addTearDown(container.dispose);
