@@ -1,0 +1,68 @@
+import '../../../../core/errors/app_failure.dart';
+import '../../domain/entities/dish.dart';
+import '../../domain/entities/explore_feed.dart';
+import '../../domain/entities/home_feed.dart';
+import '../../domain/entities/product_detail.dart';
+import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/restaurant_detail.dart';
+import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/repositories/catalog_repository.dart';
+import '../datasources/local_catalog_data.dart';
+
+/// Serves the bundled catalogue. Swapped for a remote implementation once the
+/// API exists; the domain layer does not change.
+class LocalCatalogRepository implements CatalogRepository {
+  const LocalCatalogRepository();
+
+  @override
+  Future<HomeFeed> fetchHomeFeed() async => LocalCatalogData.homeFeed;
+
+  @override
+  Future<ExploreFeed> fetchExploreFeed() async => LocalCatalogData.exploreFeed;
+
+  @override
+  Future<ProductDetail> fetchProductDetail(String dishId) async {
+    final ProductDetail? detail = LocalCatalogData.productDetails[dishId];
+    if (detail != null) {
+      return detail;
+    }
+    final Dish? dish = LocalCatalogData.dishById(dishId);
+    if (dish == null) {
+      throw DataFailure('No product found for dish $dishId');
+    }
+    return ProductDetail(
+      dish: dish,
+      heroImage: dish.image,
+      gallery: <String>[dish.image],
+      restaurantId: 'pizza-31',
+      restaurantName: LocalCatalogData.pizza31Detail.restaurant.name,
+      restaurantImage: LocalCatalogData.pizza31Detail.restaurant.image,
+      address: LocalCatalogData.pizza31Detail.address,
+      preparationMinutes: LocalCatalogData.pizza31Detail.restaurant.deliveryMin,
+      cuisine: 'Italian',
+      sizes: dish.sizes,
+    );
+  }
+
+  @override
+  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) async {
+    const List<Restaurant> all = LocalCatalogData.restaurants;
+    return switch (filter) {
+      RestaurantFilter.all => all,
+      RestaurantFilter.topRated =>
+        all.where((Restaurant item) => item.isTopRated).toList(),
+      RestaurantFilter.offers =>
+        all.where((Restaurant item) => item.hasOffers).toList(),
+    };
+  }
+
+  @override
+  Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId) async {
+    final RestaurantDetail? detail =
+        LocalCatalogData.restaurantDetails[restaurantId];
+    if (detail == null) {
+      throw DataFailure('No restaurant found for id $restaurantId');
+    }
+    return detail;
+  }
+}

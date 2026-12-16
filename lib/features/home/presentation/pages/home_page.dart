@@ -1,0 +1,180 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/async_view.dart';
+import '../../../../core/widgets/category_chip.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/search_field.dart';
+import '../../../../core/widgets/section_header.dart';
+import '../../../cart/presentation/state/cart_providers.dart';
+import '../../../catalog/domain/entities/category.dart';
+import '../../../catalog/domain/entities/dish.dart';
+import '../../../catalog/domain/entities/home_feed.dart';
+import '../../../catalog/presentation/state/catalog_providers.dart';
+import '../widgets/home_header.dart';
+import '../widgets/offer_carousel.dart';
+import '../widgets/popular_dish_card.dart';
+
+/// Home tab: delivery address, search, exclusive offers, categories and the
+/// popular dishes row.
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: AsyncView<HomeFeed>(
+          value: ref.watch(homeFeedProvider),
+          builder: (HomeFeed feed) => ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 20),
+            children: <Widget>[
+              Padding(
+                padding: AppSpacing.screen,
+                child: HomeHeader(onNotificationTap: () {}),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: AppSpacing.screen,
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: SearchField(
+                        hint: AppStrings.searchDishRestaurant,
+                        onTap: () => Navigator.of(context).pushNamed(
+                          AppRoutes.restaurants,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    CircleIconButton(
+                      icon: Icons.tune,
+                      size: AppSizes.searchFieldHeight,
+                      iconSize: 20,
+                      background: AppColors.primary,
+                      iconColor: AppColors.black,
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.restaurants,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: AppSpacing.screen,
+                child: SectionHeader(
+                  title: AppStrings.exclusiveOffers,
+                  onSeeAll: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OfferCarousel(
+                offers: feed.offers,
+                onOrderNow: (_) =>
+                    Navigator.of(context).pushNamed(AppRoutes.restaurants),
+              ),
+              const SizedBox(height: 14),
+              const OfferDots(),
+              const SizedBox(height: 22),
+              Padding(
+                padding: AppSpacing.screen,
+                child: SectionHeader(
+                  title: AppStrings.categories,
+                  onSeeAll: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _CategoryRow(categories: feed.categories),
+              const SizedBox(height: 22),
+              Padding(
+                padding: AppSpacing.screen,
+                child: SectionHeader(
+                  title: AppStrings.popularDishes,
+                  onSeeAll: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _PopularDishRow(dishes: feed.popularDishes),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryRow extends ConsumerWidget {
+  const _CategoryRow({required this.categories});
+
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String selected = ref.watch(selectedCategoryProvider);
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenHorizontal,
+        ),
+        itemCount: categories.length,
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (BuildContext context, int index) {
+          final Category category = categories[index];
+          return CategoryChip(
+            category: category,
+            selected: category.id == selected,
+            onTap: () =>
+                ref.read(selectedCategoryProvider.notifier).select(category.id),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PopularDishRow extends ConsumerWidget {
+  const _PopularDishRow({required this.dishes});
+
+  final List<Dish> dishes;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Set<String> favorites = ref.watch(favoritesProvider);
+    return Padding(
+      padding: AppSpacing.screen,
+      child: Row(
+        children: <Widget>[
+          for (int index = 0; index < dishes.length; index++) ...<Widget>[
+            if (index > 0) const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: PopularDishCard(
+                dish: dishes[index],
+                isFavorite: favorites.contains(dishes[index].id),
+                onFavoriteTap: () => ref
+                    .read(favoritesProvider.notifier)
+                    .toggle(dishes[index].id),
+                onTap: () => Navigator.of(context).pushNamed(
+                  AppRoutes.product,
+                  arguments: dishes[index].id,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
