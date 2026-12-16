@@ -34,7 +34,7 @@ class OfferCarousel extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: FractionallySizedBox(
-                  widthFactor: 0.62,
+                  widthFactor: 0.55,
                   heightFactor: 1,
                   child: AppImage(asset: offer.image),
                 ),
@@ -52,43 +52,47 @@ class OfferCarousel extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      offer.title,
-                      style: AppTypography.display.copyWith(
-                        fontSize: 30,
-                        height: 1.02,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      offer.subtitle,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textPrimary,
-                        height: 1.35,
-                      ),
-                    ),
-                    const Spacer(),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                      height: 34,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      decoration: const BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: AppRadii.pillRadius,
-                      ),
-                        child: Text(
-                          offer.ctaLabel,
-                          style: AppTypography.captionStrong,
+                padding: const EdgeInsets.fromLTRB(20, 18, 0, 18),
+                child: FractionallySizedBox(
+                  widthFactor: 0.56,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        offer.title,
+                        style: AppTypography.display.copyWith(
+                          fontSize: 30,
+                          height: 1.02,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        offer.subtitle,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textPrimary,
+                          height: 1.35,
+                        ),
+                      ),
+                      const Spacer(),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          decoration: const BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: AppRadii.pillRadius,
+                          ),
+                          child: Text(
+                            offer.ctaLabel,
+                            style: AppTypography.captionStrong,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

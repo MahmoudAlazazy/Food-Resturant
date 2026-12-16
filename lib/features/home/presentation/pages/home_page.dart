@@ -49,9 +49,9 @@ class HomePage extends ConsumerWidget {
                     Expanded(
                       child: SearchField(
                         hint: AppStrings.searchDishRestaurant,
-                        onTap: () => Navigator.of(context).pushNamed(
-                          AppRoutes.restaurants,
-                        ),
+                        onTap: () =>
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.restaurants),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -61,9 +61,9 @@ class HomePage extends ConsumerWidget {
                       iconSize: 20,
                       background: AppColors.primary,
                       iconColor: AppColors.black,
-                      onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.restaurants,
-                      ),
+                      onTap: () =>
+                          Navigator.of(context)
+                              .pushNamed(AppRoutes.restaurants),
                     ),
                   ],
                 ),
@@ -152,38 +152,46 @@ class _PopularDishRow extends ConsumerWidget {
 
   final List<Dish> dishes;
 
+  static const double _cardWidth = 190;
+  static const double _cardHeight = 212;
+  static const double _cardGap = 11;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Set<String> favoriteDishIds = ref.watch(favoriteDishIdsProvider);
-    return Padding(
-      padding: AppSpacing.screen,
-      child: Row(
-        children: <Widget>[
-          for (int index = 0; index < dishes.length; index++) ...<Widget>[
-            if (index > 0) const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: DishPhotoCard(
-                dish: dishes[index],
-                isFavorite: favoriteDishIds.contains(dishes[index].id),
-                onFavoriteTap: () {
-                  final Dish dish = dishes[index];
-                  ref.read(favoritesProvider.notifier).toggleDish(
-                        dishId: dish.id,
-                        name: dish.name,
-                        image: dish.image,
-                        rating: dish.rating,
-                        reviewCount: dish.reviewCount ?? 0,
-                        priceLabel: 'From ${formatDzd(dish.priceDzd)}',
-                      );
-                },
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.product,
-                  arguments: dishes[index].id,
-                ),
-              ),
+    return SizedBox(
+      height: _cardHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenHorizontal,
+        ),
+        itemCount: dishes.length,
+        separatorBuilder: (BuildContext context, int index) =>
+            const SizedBox(width: _cardGap),
+        itemBuilder: (BuildContext context, int index) {
+          final Dish dish = dishes[index];
+          return SizedBox(
+            width: _cardWidth,
+            child: DishPhotoCard(
+              dish: dish,
+              isFavorite: favoriteDishIds.contains(dish.id),
+              onFavoriteTap: () => ref
+                  .read(favoritesProvider.notifier)
+                  .toggleDish(
+                    dishId: dish.id,
+                    name: dish.name,
+                    image: dish.image,
+                    rating: dish.rating,
+                    reviewCount: dish.reviewCount ?? 0,
+                    priceLabel: 'From ${formatDzd(dish.priceDzd)}',
+                  ),
+              onTap: () =>
+                  Navigator.of(context)
+                      .pushNamed(AppRoutes.product, arguments: dish.id),
             ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }

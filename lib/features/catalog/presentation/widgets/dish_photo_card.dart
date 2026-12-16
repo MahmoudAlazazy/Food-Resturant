@@ -8,7 +8,8 @@ import '../../../../core/widgets/discount_badge.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../domain/entities/dish.dart';
 
-/// Photo card of a dish: photo, discount badge, favourite toggle, name and rating.
+/// Photo card of a dish: the photo with its badge and favourite toggle, and a
+/// dark footer under it holding the name and the rating.
 class DishPhotoCard extends StatelessWidget {
   const DishPhotoCard({
     required this.dish,
@@ -29,75 +30,80 @@ class DishPhotoCard extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: SizedBox(
-        height: 148,
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            AppImage(asset: dish.image, borderRadius: AppRadii.card),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: AppRadii.card,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: <double>[0.45, 1],
-                  colors: <Color>[Color(0x00000000), Color(0xCC101113)],
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(AppRadii.md),
+                topRight: Radius.circular(AppRadii.md),
               ),
-            ),
-            if (discount != null)
-              Positioned(
-                top: 10,
-                left: 10,
-                child: DiscountBadge(label: discount, compact: true),
-              ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onFavoriteTap,
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: const BoxDecoration(
-                    color: Color(0x66000000),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                    size: 15,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 9,
-              child: Row(
+              child: Stack(
+                fit: StackFit.expand,
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      dish.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardTitle.copyWith(fontSize: 14),
+                  AppImage(asset: dish.image),
+                  if (discount != null)
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: DiscountBadge(label: discount, compact: true),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  RatingLabel(
-                    rating: dish.rating,
-                    textStyle: AppTypography.captionStrong,
-                    iconSize: 12,
+                  Positioned(
+                    top: 9,
+                    right: 9,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onFavoriteTap,
+                      child: Container(
+                        width: 31,
+                        height: 31,
+                        decoration: const BoxDecoration(
+                          color: Color(0x8C000000),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          size: 16,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(AppRadii.md),
+                bottomRight: Radius.circular(AppRadii.md),
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    dish.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.cardTitle.copyWith(fontSize: 14),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                RatingLabel(
+                  rating: dish.rating,
+                  showParens: false,
+                  textStyle: AppTypography.captionStrong,
+                  iconSize: 14,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
