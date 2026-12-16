@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_confirm_dialog.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/cloche_icon.dart';
@@ -67,20 +68,40 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     );
   }
 
-  void _addToCart(ProductDetail detail) {
+  Future<void> _addToCart(ProductDetail detail) async {
     final DishSize? size =
         detail.sizes.isEmpty ? null : detail.sizes[_sizeIndex];
-    ref.read(cartProvider.notifier).add(
-          CartLine(
-            dishId: detail.dish.id,
-            name: detail.dish.name,
-            image: detail.dish.image,
-            sizeLabel: size?.label ?? '',
-            variantLabel: '',
-            unitPriceEgp: size?.finalPriceEgp ?? detail.dish.finalPriceEgp,
-            quantity: _quantity,
-          ),
-        );
+    final CartLine line = CartLine(
+      dishId: detail.dish.id,
+      restaurantId: detail.restaurantId,
+      name: detail.dish.name,
+      image: detail.dish.image,
+      sizeLabel: size?.label ?? '',
+      variantLabel: '',
+      unitPriceEgp: size?.finalPriceEgp ?? detail.dish.finalPriceEgp,
+      quantity: _quantity,
+    );
+    final CartNotifier cart = ref.read(cartProvider.notifier);
+    if (!cart.add(line)) {
+      // One delivery comes from one kitchen, so the shopper chooses.
+      final bool startNew = await showAppConfirmDialog(
+        context,
+        title: AppStrings.newCartTitle,
+        body: AppStrings.newCartBody(
+          ref.read(cartValueProvider).restaurantName,
+          detail.restaurantName,
+        ),
+        confirmLabel: AppStrings.startNewCart,
+        cancelLabel: AppStrings.keepCart,
+      );
+      if (!startNew) {
+        return;
+      }
+      cart.replaceWith(line);
+    }
+    if (!mounted) {
+      return;
+    }
     Navigator.of(context).pushReplacementNamed(AppRoutes.mainCart);
   }
 }

@@ -56,6 +56,41 @@ test('place refuses an account with no phone to call', () => {
   assert.ok(ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 1 }] }));
 });
 
+test('a cart that names two restaurants is refused', () => {
+  assert.throws(
+    () =>
+      ordersService.setCart(DEMO, [
+        { dishId: 'margherita', size: 'Small', quantity: 1 },
+        { dishId: 'grilled-chicken', size: 'Regular', quantity: 1 },
+      ]),
+    (error) => error.status === 400 && error.code === 'mixed_restaurant_cart',
+  );
+});
+
+test('an order that mixes restaurants is refused instead of picking the first', () => {
+  assert.throws(
+    () =>
+      ordersService.place(DEMO, {
+        items: [
+          { dishId: 'margherita', quantity: 1 },
+          { dishId: 'grilled-chicken', quantity: 1 },
+        ],
+      }),
+    (error) => error.status === 400 && error.code === 'mixed_restaurant_cart',
+  );
+});
+
+test('an order naming another restaurant than its dishes is refused', () => {
+  assert.throws(
+    () =>
+      ordersService.place(DEMO, {
+        restaurantId: 'maison-grill',
+        items: [{ dishId: 'margherita', quantity: 1 }],
+      }),
+    (error) => error.status === 400 && error.code === 'restaurant_mismatch',
+  );
+});
+
 test('place refuses a dish that is not in the catalog', () => {
   assert.throws(
     () => ordersService.place(DEMO, { items: [{ dishId: 'not-a-dish', quantity: 1 }] }),
@@ -87,10 +122,13 @@ test('setCart prices the lines and clears them once an order is placed', () => {
 test('cart starts from the seeded picks and prices them from the catalog', () => {
   const cart = ordersService.cart(DEMO);
   assert.equal(cart.lines.length, 3);
-  assert.equal(cart.subtotalEgp, 2810);
-  assert.equal(cart.totalEgp, 3010);
+  assert.equal(cart.subtotalEgp, 1810);
+  assert.equal(cart.totalEgp, 2010);
+  assert.equal(cart.restaurantId, 'pizza-31');
+  assert.equal(cart.restaurantName, 'Pizza 31');
   assert.deepEqual(cart.lines[0], {
     dishId: 'margherita',
+    restaurantId: 'pizza-31',
     name: 'Margherita',
     size: 'Small',
     variant: 'Classic',

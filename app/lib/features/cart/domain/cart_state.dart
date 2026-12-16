@@ -2,6 +2,7 @@
 class CartLine {
   const CartLine({
     required this.dishId,
+    this.restaurantId = '',
     required this.name,
     required this.image,
     required this.sizeLabel,
@@ -13,6 +14,9 @@ class CartLine {
   });
 
   final String dishId;
+
+  /// The kitchen this line comes from; a cart only ever holds one.
+  final String restaurantId;
   final String name;
   final String image;
   final String sizeLabel;
@@ -36,6 +40,7 @@ class CartLine {
 
   CartLine copyWith({int? quantity}) => CartLine(
         dishId: dishId,
+        restaurantId: restaurantId,
         name: name,
         image: image,
         sizeLabel: sizeLabel,
@@ -52,10 +57,16 @@ class CartState {
   const CartState({
     this.lines = const <CartLine>[],
     this.deliveryFeeEgp = 0,
+    this.restaurantId = '',
+    this.restaurantName = '',
   });
 
   final List<CartLine> lines;
   final int deliveryFeeEgp;
+
+  /// The one restaurant this cart belongs to, empty when it is empty.
+  final String restaurantId;
+  final String restaurantName;
 
   bool get isEmpty => lines.isEmpty;
 

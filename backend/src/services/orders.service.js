@@ -105,7 +105,23 @@ const ordersService = {
       (total, line) => total + line.unitPriceEgp * line.quantity,
       0,
     );
-    return { lines, subtotalEgp, deliveryFeeEgp: DELIVERY_FEE_EGP, totalEgp: subtotalEgp + DELIVERY_FEE_EGP };
+    const restaurantId = lines.length
+      ? this.assertOneRestaurant(
+          ordersRepository.cart(userId).map((line) => {
+            const dish = catalogRepository.dishById(line.dishId);
+            return dish ? dish.restaurantId : null;
+          }),
+        )
+      : null;
+    const restaurant = restaurantId ? catalogRepository.restaurantById(restaurantId) : null;
+    return {
+      lines,
+      restaurantId,
+      restaurantName: restaurant ? restaurant.name : '',
+      subtotalEgp,
+      deliveryFeeEgp: DELIVERY_FEE_EGP,
+      totalEgp: subtotalEgp + DELIVERY_FEE_EGP,
+    };
   },
 
   /** A stored cart line with the catalog's name and price; null when the dish is gone. */
@@ -116,6 +132,7 @@ const ordersService = {
     }
     return {
       dishId: dish.id,
+      restaurantId: dish.restaurantId,
       name: dish.name,
       size: line.size ?? '',
       variant: line.variant ?? '',
@@ -134,13 +151,30 @@ const ordersService = {
       }
       return {
         dishId: dish.id,
+        restaurantId: dish.restaurantId,
         size: line.size ?? '',
         variant: line.variant ?? '',
         quantity: line.quantity,
       };
     });
+    this.assertOneRestaurant(picked.map((line) => line.restaurantId));
     ordersRepository.setCart(userId, picked);
     return this.cart(userId);
+  },
+
+  /**
+   * A delivery comes from one kitchen, so a basket that names two restaurants
+   * is refused instead of being sent to whichever came first.
+   */
+  assertOneRestaurant(restaurantIds) {
+    const distinct = [...new Set(restaurantIds.filter(Boolean))];
+    if (distinct.length > 1) {
+      throw ApiError.badRequest(
+        'mixed_restaurant_cart',
+        'An order can only hold dishes from one restaurant',
+      );
+    }
+    return distinct[0] ?? null;
   },
 
   place(userId, { restaurantId, addressId, paymentMethodId, items }) {
@@ -153,11 +187,31 @@ const ordersService = {
         'Add your phone number in your profile before placing an order',
       );
     }
-    const firstDish = catalogRepository.dishById(items[0].dishId);
-    if (!firstDish) {
-      throw ApiError.badRequest('dish_not_found', `No dish with id ${items[0].dishId}`);
+    const fromDishes = this.assertOneRestaurant(
+      items.map((item) => {
+        const dish = catalogRepository.dishById(item.dishId);
+        if (!dish) {
+          throw ApiError.badRequest('dish_not_found', `No dish with id ${item.dishId}`);
+        }
+        return dish.restaurantId;
+      }),
+    );
+    if (restaurantId && !catalogRepository.restaurantById(restaurantId)) {
+      throw ApiError.badRequest(
+        'restaurant_not_found',
+        `No restaurant with id ${restaurantId}`,
+      );
     }
-    const resolvedRestaurantId = restaurantId ?? firstDish.restaurantId;
+    if (restaurantId && fromDishes && restaurantId !== fromDishes) {
+      throw ApiError.badRequest(
+        'restaurant_mismatch',
+        'The order names a restaurant its dishes do not belong to',
+      );
+    }
+    const resolvedRestaurantId = restaurantId ?? fromDishes;
+    if (!resolvedRestaurantId) {
+      throw ApiError.badRequest('restaurant_required', 'An order needs a restaurant');
+    }
     const restaurant = catalogRepository.restaurantById(resolvedRestaurantId);
     if (!restaurant) {
       throw ApiError.badRequest(

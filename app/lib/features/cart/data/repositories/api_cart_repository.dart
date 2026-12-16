@@ -16,6 +16,8 @@ class ApiCartRepository implements CartRepository {
     return CartState(
       lines: _lines(json['lines']),
       deliveryFeeEgp: (json['deliveryFeeEgp'] as num?)?.toInt() ?? 0,
+      restaurantId: json['restaurantId'] as String? ?? '',
+      restaurantName: json['restaurantName'] as String? ?? '',
     );
   }
 
@@ -44,6 +46,7 @@ class ApiCartRepository implements CartRepository {
           final String dishId = json['dishId'] as String? ?? '';
           return CartLine(
             dishId: dishId,
+            restaurantId: json['restaurantId'] as String? ?? '',
             name: json['name'] as String? ?? '',
             image: CatalogImageMap.dish(dishId),
             sizeLabel: json['size'] as String? ?? '',

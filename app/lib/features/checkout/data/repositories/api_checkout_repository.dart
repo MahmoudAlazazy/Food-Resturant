@@ -33,8 +33,12 @@ class ApiCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<String> placeOrder({required List<PlaceOrderLine> lines}) async {
+  Future<String> placeOrder({
+    required List<PlaceOrderLine> lines,
+    String restaurantId = '',
+  }) async {
     final Map<String, dynamic> json = await _client.post('/orders', <String, dynamic>{
+      if (restaurantId.isNotEmpty) 'restaurantId': restaurantId,
       'items': lines.map((PlaceOrderLine line) => line.toJson()).toList(),
     });
     return (json['id'] as String? ?? '').replaceFirst('order-', '');

@@ -145,6 +145,13 @@ abstract final class AppStrings {
       'Add your phone number from your profile before placing an order, so the '
       'kitchen can call you.';
   static const String openProfile = 'Open profile';
+  static const String newCartTitle = 'Start a new cart?';
+  static String newCartBody(String current, String next) => current.isEmpty
+      ? 'This dish is from $next. Your cart will only hold its dishes.'
+      : 'Your cart has dishes from $current. Adding this clears it and starts '
+            'from $next, because one delivery comes from one restaurant.';
+  static const String startNewCart = 'Start new cart';
+  static const String keepCart = 'Keep my cart';
   static const String deletePaymentTitle = 'Delete this card?';
   static String deletePaymentBody(String name) =>
       'Checkout will no longer offer $name. You can add it again later.';
