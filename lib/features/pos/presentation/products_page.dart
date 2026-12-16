@@ -395,7 +395,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: surface(),
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -403,34 +403,38 @@ class _ProductCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ProductImage(p.image, framed: true),
-              ),
-              Positioned(top: 3, right: 3, child: StatusBadge(p.active)),
+              ProductImage(p.image),
+              Positioned(top: 9, right: 9, child: StatusBadge(p.active)),
             ],
           ),
         ),
-        const SizedBox(height: 7),
-        Text(
-          p.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 17,
-            letterSpacing: -.3,
-            fontWeight: FontWeight.w900,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                p.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  letterSpacing: -.3,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(child: _Price(p.price)),
+                  if (p.ratingCount > 0) _Rating(p),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _ProductActions(view, edit, remove),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(child: _Price(p.price)),
-            if (p.ratingCount > 0) _Rating(p),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _ProductActions(view, edit, remove),
       ],
     ),
   );
