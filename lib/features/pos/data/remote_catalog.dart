@@ -57,6 +57,7 @@ class RemoteCatalog implements CatalogRepository {
             active: r['isAvailable'] != false,
             rating: (r['rating'] as num?)?.toDouble() ?? 0,
             ratingCount: (r['ratingCount'] as num?)?.toInt() ?? 0,
+            oldPrice: (r['oldPriceEgp'] as num?)?.toInt(),
           ),
         )
         .toList();
@@ -117,6 +118,10 @@ class RemoteCatalog implements CatalogRepository {
         'categoryId': draft.categoryId,
         'restaurantId': draft.restaurantId,
         'priceEgp': draft.price,
+        if (draft.oldPrice != null)
+          'oldPriceEgp': draft.oldPrice
+        else if (editing)
+          'oldPriceEgp': null,
         if (draft.description.isNotEmpty) 'description': draft.description,
         if (draft.image.isNotEmpty) 'image': draft.image,
         'isAvailable': draft.active,

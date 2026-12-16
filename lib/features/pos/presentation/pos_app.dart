@@ -66,28 +66,7 @@ class _PosScreen extends StatelessWidget {
         model.isAdmin || (await adminSignIn(context, model)) == true;
     Future<void> edit(Product p) async {
       if (!await ensureAdmin() || !context.mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('Edit Product'),
-          content: SizedBox(
-            width: 500,
-            child: SingleChildScrollView(
-              child: ProductForm(
-                model,
-                product: p,
-                done: () => Navigator.pop(dialog),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
+      navigate('$managePath/edit/${Uri.encodeComponent(p.id)}');
     }
 
     Future<void> remove(Product p) async {
@@ -192,53 +171,44 @@ class _PosScreen extends StatelessWidget {
         export: () => export(model.export()),
       );
     } else if (path == addPath) {
-      child = ListenableBuilder(
-        listenable: model,
-        builder: (context, _) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const PageHeading(
-                'Add Product',
-                'Create a product for your menu',
-                Icons.add_box_outlined,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: surface(),
-                    child: model.isAdmin
-                        ? (model.catalog == null && model.loading
-                              ? const Center(child: CircularProgressIndicator())
-                              : ProductForm(
-                                  model,
-                                  done: () => navigate(managePath),
-                                ))
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Sign in as the restaurant admin to add products.',
-                              ),
-                              const SizedBox(height: 12),
-                              GreenButton(
-                                'Admin sign in',
-                                Icons.lock_outline,
-                                ensureAdmin,
-                              ),
-                            ],
-                          ),
-                  ),
+      child = ProductFormPage(
+        model,
+        done: () => navigate(managePath),
+        back: () => navigate(managePath),
+      );
+    } else if (path.startsWith('$managePath/edit/')) {
+      final id = Uri.decodeComponent(
+        path.substring('$managePath/edit/'.length),
+      );
+      Product? product;
+      for (final item in model.catalog?.products ?? const <Product>[]) {
+        if (item.id == id) product = item;
+      }
+      child = product == null
+          ? SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                decoration: surface(),
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('That product is not in the catalog.'),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: () => navigate(managePath),
+                      child: const Text('Back to Products'),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-      );
+            )
+          : ProductFormPage(
+              model,
+              product: product,
+              done: () => navigate(managePath),
+              back: () => navigate(managePath),
+            );
     } else if (path == '/categories') {
       child = CategoriesPage(
         model,

@@ -10,9 +10,13 @@ class Product {
     required this.active,
     required this.rating,
     required this.ratingCount,
+    this.oldPrice,
   });
   final String id, name, categoryId, restaurantId, image, description;
   final int price, ratingCount;
+
+  /// The struck-through list price, when the product is discounted.
+  final int? oldPrice;
   final double rating;
   final bool active;
 }
@@ -58,10 +62,12 @@ class ProductDraft {
     required this.description,
     required this.image,
     required this.active,
+    this.oldPrice,
   });
   final String id, name, categoryId, restaurantId, description, image;
   final int price;
   final bool active;
+  final int? oldPrice;
 }
 
 class Catalog {
