@@ -46,7 +46,7 @@ class CartLineTile extends StatelessWidget {
                   line.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.cardTitle.copyWith(fontSize: 15.5),
+                  style: AppTypography.cardTitle.copyWith(fontSize: 15),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
