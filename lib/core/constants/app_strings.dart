@@ -154,6 +154,7 @@ abstract final class AppStrings {
   static const String addressPickOnMap = 'Pick the spot on the map';
   static const String addressLooking = 'Finding the address...';
   static const String addressChange = 'Change';
+  static const String mapAttribution = '© OpenStreetMap contributors © CARTO';
   static const String addressDetailsHint = 'Building, floor, apartment';
   static const String addressNotesHint = 'Notes for the driver (optional)';
   static const String saveAddress = 'Save address';

@@ -2,6 +2,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
@@ -47,8 +48,11 @@ class AddressMap extends StatelessWidget {
                 },
               ),
               children: <Widget>[
+                // The same OpenStreetMap data, in the dark style the rest of
+                // the app is drawn in.
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate:
+                      'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
                   userAgentPackageName: 'com.madar.food',
                 ),
               ],
@@ -58,6 +62,15 @@ class AddressMap extends StatelessWidget {
               right: AppSpacing.md,
               bottom: AppSpacing.md,
               child: _MyLocationButton(onTap: onMyLocation),
+            ),
+            // The map's licence asks for this to stay visible.
+            const Positioned(
+              left: AppSpacing.sm,
+              bottom: 2,
+              child: Text(
+                AppStrings.mapAttribution,
+                style: TextStyle(fontSize: 8, color: AppColors.textTertiary),
+              ),
             ),
           ],
         ),
