@@ -19,11 +19,18 @@ class ApiOrdersRepository implements OrdersRepository {
         .map(_order)
         .toList();
     return OrdersFeed(
-      active: orders
-          .where((Order order) => !order.isDelivered)
-          .toList(),
-      past: orders.where((Order order) => order.isDelivered).toList(),
+      active: orders.where((Order order) => order.isActive).toList(),
+      past: orders.where((Order order) => !order.isActive).toList(),
     );
+  }
+
+  @override
+  Future<Order> cancel(String id) async {
+    final Map<String, dynamic> json = await _client.post(
+      '/orders/$id/cancel',
+      const <String, dynamic>{},
+    );
+    return _order(json);
   }
 
   Order _order(Map<String, dynamic> json) {

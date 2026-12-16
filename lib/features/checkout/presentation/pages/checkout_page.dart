@@ -10,15 +10,16 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../addresses/domain/entities/address.dart';
+import '../../../addresses/presentation/state/addresses_providers.dart';
+import '../../../addresses/presentation/widgets/address_card.dart';
 import '../../../cart/domain/cart_state.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../orders/presentation/pages/order_placed_page.dart';
 import '../../domain/entities/checkout_options.dart';
-import '../../domain/entities/delivery_address.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/place_order_line.dart';
 import '../state/checkout_providers.dart';
-import '../widgets/add_address_sheet.dart';
 import '../widgets/checkout_choice_row.dart';
 import '../widgets/checkout_empty_row.dart';
 import '../widgets/checkout_section.dart';
@@ -33,7 +34,14 @@ class CheckoutPage extends ConsumerWidget {
     final AsyncValue<CheckoutOptions> optionsValue = ref.watch(
       checkoutOptionsProvider,
     );
-    final String addressSelection = ref.watch(selectedAddressProvider);
+    final AsyncValue<List<Address>> addressesValue = ref.watch(
+      addressesProvider,
+    );
+    final List<Address> addresses = addressesValue.value ?? const <Address>[];
+    final String addressId = resolveAddressId(
+      addresses,
+      ref.watch(selectedAddressProvider),
+    );
     final String paymentSelection = ref.watch(selectedPaymentProvider);
     final CheckoutState state = ref.watch(checkoutControllerProvider);
 
@@ -88,10 +96,6 @@ class CheckoutPage extends ConsumerWidget {
                 value: optionsValue,
                 onRetry: () => ref.invalidate(checkoutOptionsProvider),
                 builder: (CheckoutOptions options) {
-                  final String addressId = resolveAddressId(
-                    options,
-                    addressSelection,
-                  );
                   final String paymentId = resolvePaymentId(
                     options,
                     paymentSelection,
@@ -108,28 +112,51 @@ class CheckoutPage extends ConsumerWidget {
                     title: AppStrings.deliverTo,
                     child: Column(
                       children: <Widget>[
-                        if (options.addresses.isEmpty)
+                        if (addresses.isEmpty)
                           CheckoutEmptyRow(
                             message: AppStrings.noAddressYet,
                             actionLabel: AppStrings.addAddress,
                             icon: Icons.add_location_alt_outlined,
-                            onAction: () => showAddAddressSheet(context),
+                            onAction: () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.addAddress),
                           ),
-                        for (final DeliveryAddress address in options.addresses)
+                        for (final Address address in addresses)
                           Padding(
                             padding: const EdgeInsets.only(
                               bottom: AppSpacing.md,
                             ),
-                            child: CheckoutChoiceRow(
-                              icon: Icons.location_on_outlined,
-                              title: '${address.label} · ${address.city}',
-                              subtitle: address.line,
+                            child: AddressCard(
+                              address: address,
                               selected: address.id == addressId,
+                              showDefaultBadge: false,
                               onTap: () => ref
                                   .read(selectedAddressProvider.notifier)
                                   .select(address.id),
                             ),
                           ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () =>
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.addresses,
+                                ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xxs,
+                              ),
+                              child: Text(
+                                AppStrings.manageAddresses,
+                                style: AppTypography.captionStrong.copyWith(
+                                  color: AppColors.primary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

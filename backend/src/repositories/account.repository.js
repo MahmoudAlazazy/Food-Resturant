@@ -90,10 +90,47 @@ const accountRepository = {
     }
     return `address-${n}`;
   },
+  paymentMethod(userId, paymentMethodId) {
+    const method = this.account(userId).paymentMethods.find((row) => row.id === paymentMethodId);
+    if (!method) {
+      throw ApiError.notFound('payment_method_not_found', 'No such payment method');
+    }
+    return method;
+  },
+  updatePaymentMethod(userId, paymentMethodId, patch) {
+    const account = this.account(userId);
+    const method = this.paymentMethod(userId, paymentMethodId);
+    Object.assign(method, patch);
+    if (patch.isDefault === true) {
+      this.markDefaultPayment(account, method);
+    } else if (patch.isDefault === false && method.isDefault) {
+      method.isDefault = true;
+    }
+    return method;
+  },
+  deletePaymentMethod(userId, paymentMethodId) {
+    const account = this.account(userId);
+    const method = this.paymentMethod(userId, paymentMethodId);
+    account.paymentMethods = account.paymentMethods.filter((row) => row.id !== paymentMethodId);
+    if (method.isDefault && account.paymentMethods.length > 0) {
+      this.markDefaultPayment(account, account.paymentMethods[0]);
+    }
+  },
+  markDefaultPayment(account, method) {
+    for (const row of account.paymentMethods) {
+      row.isDefault = row.id === method.id;
+    }
+    method.isDefault = true;
+  },
   addPaymentMethod(userId, { brand, last4 = '' }) {
     const account = this.account(userId);
+    const taken = new Set(account.paymentMethods.map((row) => row.id));
+    let n = account.paymentMethods.length + 1;
+    while (taken.has(`card-${n}`)) {
+      n += 1;
+    }
     const paymentMethod = {
-      id: `card-${account.paymentMethods.length + 1}`,
+      id: `card-${n}`,
       userId,
       brand,
       last4,

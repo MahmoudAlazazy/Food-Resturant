@@ -4,7 +4,7 @@ const { Router } = require('express');
 const controller = require('../controllers/account.controller');
 const validate = require('../middleware/validate');
 const authenticate = require('../middleware/authenticate');
-const { profile, address, addressPatch, paymentMethod } = require('../dtos/account.dto');
+const { profile, address, addressPatch, paymentMethod, paymentMethodPatch } = require('../dtos/account.dto');
 
 const router = Router();
 
@@ -18,5 +18,7 @@ router.post('/me/addresses', validate(address), controller.addAddress);
 router.patch('/me/addresses/:id', validate(addressPatch), controller.updateAddress);
 router.delete('/me/addresses/:id', controller.deleteAddress);
 router.post('/me/payment-methods', validate(paymentMethod), controller.addPaymentMethod);
+router.patch('/me/payment-methods/:id', validate(paymentMethodPatch), controller.updatePaymentMethod);
+router.delete('/me/payment-methods/:id', controller.deletePaymentMethod);
 
 module.exports = router;

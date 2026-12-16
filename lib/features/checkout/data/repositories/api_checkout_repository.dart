@@ -1,6 +1,5 @@
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/checkout_options.dart';
-import '../../domain/entities/delivery_address.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/place_order_line.dart';
 import '../../domain/repositories/checkout_repository.dart';
@@ -13,23 +12,12 @@ class ApiCheckoutRepository implements CheckoutRepository {
 
   @override
   Future<CheckoutOptions> options() async {
-    final Map<String, dynamic> addresses = await _client.get('/me/addresses');
+    // The addresses come from their own feature, so checkout only asks for the
+    // cards it has to offer.
     final Map<String, dynamic> payments = await _client.get(
       '/me/payment-methods',
     );
     return CheckoutOptions(
-      addresses: (addresses['items'] as List<dynamic>? ?? <dynamic>[])
-          .whereType<Map<String, dynamic>>()
-          .map(
-            (Map<String, dynamic> json) => DeliveryAddress(
-              id: json['id'] as String? ?? '',
-              label: json['label'] as String? ?? '',
-              line: json['line'] as String? ?? '',
-              city: json['city'] as String? ?? '',
-              isDefault: json['isDefault'] as bool? ?? false,
-            ),
-          )
-          .toList(),
       payments: (payments['items'] as List<dynamic>? ?? <dynamic>[])
           .whereType<Map<String, dynamic>>()
           .map(
@@ -53,19 +41,6 @@ class ApiCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<void> addAddress({
-    required String label,
-    required String line,
-    required String city,
-  }) async {
-    await _client.post('/me/addresses', <String, dynamic>{
-      'label': label,
-      'line': line,
-      'city': city,
-    });
-  }
-
-  @override
   Future<void> addPaymentMethod({
     required String brand,
     String last4 = '',
@@ -74,6 +49,25 @@ class ApiCheckoutRepository implements CheckoutRepository {
       'brand': brand,
       'last4': last4,
     });
+  }
+
+  @override
+  Future<void> renamePaymentMethod(String id, String brand) async {
+    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+      'brand': brand,
+    });
+  }
+
+  @override
+  Future<void> setDefaultPaymentMethod(String id) async {
+    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+      'isDefault': true,
+    });
+  }
+
+  @override
+  Future<void> deletePaymentMethod(String id) async {
+    await _client.delete('/me/payment-methods/$id');
   }
 
 }

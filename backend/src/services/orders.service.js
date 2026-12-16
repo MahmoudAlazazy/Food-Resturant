@@ -20,9 +20,8 @@ const ordersService = {
       return withTotals;
     }
     const bucket = status === 'active' ? 'active' : 'past';
-    return withTotals.filter((order) =>
-      bucket === 'active' ? order.status !== 'delivered' : order.status === 'delivered',
-    );
+    const active = (order) => order.status === 'preparing' || order.status === 'on_the_way';
+    return withTotals.filter((order) => (bucket === 'active' ? active(order) : !active(order)));
   },
 
   /** Moves an order to another status; the admin API calls this. */
@@ -33,6 +32,26 @@ const ordersService = {
     }
     ordersRepository.setStatus(found.userId, id, status);
     return this.withTotals(ordersRepository.byId(found.userId, id));
+  },
+
+  /**
+   * The shopper can call off an order until the kitchen sends it out. Past that
+   * point the food is on its way, so the answer is a conflict, not a silent
+   * status change.
+   */
+  cancel(userId, id) {
+    const order = ordersRepository.byId(userId, id);
+    if (!order) {
+      throw ApiError.notFound('order_not_found', `No order with id ${id}`);
+    }
+    if (order.status !== 'preparing') {
+      throw ApiError.conflict(
+        'order_not_cancellable',
+        `An order that is ${order.status} can no longer be cancelled`,
+      );
+    }
+    ordersRepository.setStatus(userId, id, 'cancelled');
+    return this.withTotals(ordersRepository.byId(userId, id));
   },
 
   byId(userId, id) {

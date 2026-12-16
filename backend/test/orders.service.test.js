@@ -181,3 +181,38 @@ test('setStatus refuses an order id that does not exist', () => {
     (error) => error.code === 'order_not_found',
   );
 });
+
+test('a shopper can cancel an order the kitchen has not sent out', () => {
+  const placed = ordersService.place(DEMO, {
+    items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }],
+  });
+  const cancelled = ordersService.cancel(DEMO, placed.id);
+  assert.equal(cancelled.status, 'cancelled');
+
+  const active = ordersService.list(DEMO, { status: 'active' });
+  const past = ordersService.list(DEMO, { status: 'past' });
+  assert.ok(!active.some((order) => order.id === placed.id));
+  assert.ok(past.some((order) => order.id === placed.id));
+});
+
+test('an order that already went out cannot be cancelled', () => {
+  const placed = ordersService.place(DEMO, {
+    items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }],
+  });
+  ordersService.setStatus(placed.id, 'on_the_way');
+  assert.throws(
+    () => ordersService.cancel(DEMO, placed.id),
+    (error) => error.code === 'order_not_cancellable' && error.status === 409,
+  );
+});
+
+test('cancelling the order of another account is a 404, not a cancel', () => {
+  const placed = ordersService.place(DEMO, {
+    items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }],
+  });
+  assert.throws(
+    () => ordersService.cancel('user-2', placed.id),
+    (error) => error.status === 404,
+  );
+  assert.equal(ordersService.byId(DEMO, placed.id).status, 'preparing');
+});

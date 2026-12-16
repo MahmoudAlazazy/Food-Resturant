@@ -126,3 +126,14 @@ test('registering sets the password used by the next sign in', async () => {
   assert.equal(withNew.status, 200);
   assert.equal(withNew.body.data.user.name, 'Mona');
 });
+
+test('reset-password names the field it is missing', async () => {
+  const response = await fetch(`${base}/api/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'amine@madar.food', code: '123456', password: 'short' }),
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.ok(body.error.details.some((row) => row.field === 'password'));
+});

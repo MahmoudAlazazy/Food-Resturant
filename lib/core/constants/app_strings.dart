@@ -71,11 +71,19 @@ abstract final class AppStrings {
   static const String delivered = 'Delivered';
   static const String preparing = 'Preparing';
   static const String onTheWay = 'On the way';
+  static const String cancelled = 'Cancelled';
   static const String items = 'Items';
   static const String deliveryAddress = 'Delivery address';
   static const String paymentMethod = 'Payment method';
   static const String placedOn = 'Placed';
   static const String orderAgain = 'Order Again';
+  static const String cancelOrder = 'Cancel order';
+  static const String cancellingOrder = 'Cancelling...';
+  static const String cancelOrderTitle = 'Cancel this order?';
+  static const String cancelOrderBody =
+      'The kitchen has not started it yet, so you can still call it off. '
+      'Cancelling cannot be undone.';
+  static const String keepOrder = 'Keep order';
 
   // Order delivered
   static const String orderDeliveredTitle = 'Order Delivered';
@@ -119,6 +127,16 @@ abstract final class AppStrings {
   static const String paymentMethodsTitle = 'Payment Methods';
   static const String orderSummary = 'Order summary';
   static const String payOnDelivery = 'Pay when the order arrives';
+  static const String editPaymentMethod = 'Edit payment method';
+  static const String paymentNameLabel = 'Name on the card';
+  static const String paymentNameHint = 'What you call this card';
+  static const String makePaymentDefault = 'Use this card by default';
+  static const String deletePaymentMethod = 'Delete this card';
+  static const String saveChanges = 'Save changes';
+  static const String savingChanges = 'Saving...';
+  static const String deletePaymentTitle = 'Delete this card?';
+  static String deletePaymentBody(String name) =>
+      'Checkout will no longer offer $name. You can add it again later.';
   static const String noAddressYet = 'No delivery address saved yet';
   static const String noPaymentYet = 'No payment method saved yet';
   static const String addAddress = 'Add address';
@@ -141,6 +159,27 @@ abstract final class AppStrings {
   static const String backToHome = 'Back to Home';
   static const String orderDetails = 'Order details';
   static const String addressesTitle = 'Addresses';
+  // Addresses
+  static const String savedAddresses = 'Saved addresses';
+  static const String defaultBadge = 'Default';
+  static const String addressNote =
+      'The address picked here is the one used at checkout. You can still '
+      'switch it from the checkout page.';
+  static const String addNewAddress = '+ Add new address';
+  static const String addAddressTitle = 'Add address';
+  static const String addressDragPin = 'Drag the map to move the pin';
+  static const String addressPickOnMap = 'Pick the spot on the map';
+  static const String addressLooking = 'Finding the address...';
+  static const String addressChange = 'Change';
+  static const String mapAttribution = '© OpenStreetMap contributors';
+  static const String addressDetailsHint = 'Building, floor, apartment';
+  static const String addressNotesHint = 'Notes for the driver (optional)';
+  static const String saveAddress = 'Save address';
+  static const String savingAddress = 'Saving...';
+  static const String manageAddresses = 'Manage addresses';
+  static const String addressLocationDenied =
+      'Location is off for this app. Drag the map to the right spot instead.';
+
   static const String helpTitle = 'Help';
   static const String settingsTitle = 'Settings';
   static const String offersTitle = 'Offers';

@@ -25,7 +25,8 @@ class OrderItem {
 enum OrderStatus {
   preparing('preparing'),
   onTheWay('on_the_way'),
-  delivered('delivered');
+  delivered('delivered'),
+  cancelled('cancelled');
 
   const OrderStatus(this.api);
 
@@ -73,6 +74,13 @@ class Order {
   final String paymentLabel;
 
   bool get isDelivered => status == OrderStatus.delivered;
+
+  /// Still on its way: the only orders the Active tab lists.
+  bool get isActive =>
+      status == OrderStatus.preparing || status == OrderStatus.onTheWay;
+
+  /// The shopper can call it off only until the kitchen sends it out.
+  bool get canCancel => status == OrderStatus.preparing;
 
   bool get canReorder => items.isNotEmpty;
 

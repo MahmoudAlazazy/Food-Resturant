@@ -32,6 +32,14 @@ const accountService = {
     return accountRepository.deleteAddress(userId, addressId);
   },
 
+  updatePaymentMethod(userId, paymentMethodId, patch) {
+    return accountRepository.updatePaymentMethod(userId, paymentMethodId, patch);
+  },
+
+  deletePaymentMethod(userId, paymentMethodId) {
+    return accountRepository.deletePaymentMethod(userId, paymentMethodId);
+  },
+
   addPaymentMethod(userId, body) {
     return accountRepository.addPaymentMethod(userId, body);
   },

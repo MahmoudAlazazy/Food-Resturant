@@ -12,7 +12,10 @@ import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/order.dart';
+import '../state/orders_providers.dart';
 import '../state/reorder.dart';
+import '../widgets/cancel_order_button.dart';
+import '../widgets/order_detail_row.dart';
 import '../widgets/order_item_tile.dart';
 import '../widgets/order_status_pill.dart';
 
@@ -24,6 +27,9 @@ class OrderDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The screen opened with a copy of the order; the feed holds its real
+    // state, so a cancellation shows here as soon as it lands.
+    final Order shown = latestOrder(ref.watch(ordersProvider).value, order);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -59,7 +65,7 @@ class OrderDetailPage extends ConsumerWidget {
                     borderRadius: AppRadii.card,
                     child: SizedBox(
                       height: 200,
-                      child: AppImage(asset: order.image),
+                      child: AppImage(asset: shown.image),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -67,60 +73,60 @@ class OrderDetailPage extends ConsumerWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          order.restaurantName,
+                          shown.restaurantName,
                           style: AppTypography.sectionTitle,
                         ),
                       ),
-                      OrderStatusPill(status: order.status),
+                      OrderStatusPill(status: shown.status),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text('Order #${order.number}', style: AppTypography.body),
-                  if (order.placedAt != null)
+                  Text('Order #${shown.number}', style: AppTypography.body),
+                  if (shown.placedAt != null)
                     Text(
                       '${AppStrings.placedOn} '
-                      '${formatOrderTime(order.placedAt!)}',
+                      '${formatOrderTime(shown.placedAt!)}',
                       style: AppTypography.caption,
                     ),
-                  if (order.items.isNotEmpty) ...<Widget>[
+                  if (shown.items.isNotEmpty) ...<Widget>[
                     const SizedBox(height: AppSpacing.xl),
                     const Text(
                       AppStrings.items,
                       style: AppTypography.sectionTitle,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    for (final OrderItem item in order.items)
+                    for (final OrderItem item in shown.items)
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: OrderItemTile(item: item),
                       ),
                   ],
-                  if (order.hasAddress) ...<Widget>[
+                  if (shown.hasAddress) ...<Widget>[
                     const SizedBox(height: AppSpacing.lg),
                     const Text(
                       AppStrings.deliveryAddress,
                       style: AppTypography.sectionTitle,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    _DetailRow(
+                    OrderDetailRow(
                       icon: Icons.location_on_outlined,
-                      title: order.addressLabel,
+                      title: shown.addressLabel,
                       subtitle: <String>[
-                        order.addressLine,
-                        order.addressCity,
+                        shown.addressLine,
+                        shown.addressCity,
                       ].where((String part) => part.isNotEmpty).join(', '),
                     ),
                   ],
-                  if (order.paymentLabel.isNotEmpty) ...<Widget>[
+                  if (shown.paymentLabel.isNotEmpty) ...<Widget>[
                     const SizedBox(height: AppSpacing.lg),
                     const Text(
                       AppStrings.paymentMethod,
                       style: AppTypography.sectionTitle,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    _DetailRow(
+                    OrderDetailRow(
                       icon: Icons.credit_card,
-                      title: order.paymentLabel,
+                      title: shown.paymentLabel,
                     ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
@@ -138,7 +144,7 @@ class OrderDetailPage extends ConsumerWidget {
                         ),
                         const Spacer(),
                         Text(
-                          formatEgp(order.totalEgp),
+                          formatEgp(shown.totalEgp),
                           style: AppTypography.cardTitle,
                         ),
                       ],
@@ -150,56 +156,21 @@ class OrderDetailPage extends ConsumerWidget {
                     icon: Icons.refresh,
                     labelColor: AppColors.white,
                     onTap: () {
-                      if (!reorderOrder(ref, order)) {
+                      if (!reorderOrder(ref, shown)) {
                         return;
                       }
                       Navigator.of(context).pushNamed(AppRoutes.mainCart);
                     },
                   ),
+                  if (shown.canCancel) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    CancelOrderButton(orderId: shown.id),
+                  ],
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// One labelled fact about the order, on the same surface as the cart lines.
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.icon, required this.title, this.subtitle});
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? detail = subtitle;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.card,
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(title, style: AppTypography.bodyStrong),
-                if (detail != null && detail.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(detail, style: AppTypography.caption),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

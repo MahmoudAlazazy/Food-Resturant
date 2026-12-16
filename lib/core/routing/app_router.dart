@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/account/presentation/pages/addresses_page.dart';
 import '../../features/account/presentation/pages/help_page.dart';
 import '../../features/account/presentation/pages/payment_methods_page.dart';
 import '../../features/account/presentation/pages/settings_page.dart';
+import '../../features/addresses/presentation/pages/add_address_page.dart';
+import '../../features/addresses/presentation/pages/addresses_page.dart';
 import '../../features/auth/presentation/pages/auth_success_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -99,6 +100,8 @@ abstract final class AppRouter {
         return _page(OrderDetailPage(order: _orderArgument(settings)), settings);
       case AppRoutes.addresses:
         return _page(const AddressesPage(), settings);
+      case AppRoutes.addAddress:
+        return _page(const AddAddressPage(), settings);
       case AppRoutes.paymentMethods:
         return _page(const PaymentMethodsPage(), settings);
       case AppRoutes.help:

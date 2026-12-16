@@ -11,6 +11,7 @@ import '../../../checkout/domain/entities/checkout_options.dart';
 import '../../../checkout/domain/entities/payment_method.dart';
 import '../../../checkout/presentation/state/checkout_providers.dart';
 import '../../../checkout/presentation/widgets/checkout_choice_row.dart';
+import '../../../checkout/presentation/widgets/payment_method_dialog.dart';
 
 /// The saved ways to pay.
 class PaymentMethodsPage extends ConsumerWidget {
@@ -77,6 +78,18 @@ class PaymentMethodsPage extends ConsumerWidget {
                           onTap: () => ref
                               .read(selectedPaymentProvider.notifier)
                               .select(payment.id),
+                          trailing: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => showPaymentMethodDialog(context, payment),
+                            child: const Padding(
+                              padding: EdgeInsets.all(AppSpacing.xxs),
+                              child: Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),

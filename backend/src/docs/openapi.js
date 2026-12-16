@@ -54,6 +54,9 @@ const openapi = {
       },
     },
     '/api/offers': { get: { summary: 'Offers', responses: { 200: { description: 'ok' } } } },
+    '/api/locations': {
+      get: { summary: 'Governorates and their centres', responses: { 200: { description: 'ok' } } },
+    },
     '/api/me': {
       get: { summary: 'Profile', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
       patch: { summary: 'Update profile', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
@@ -82,6 +85,40 @@ const openapi = {
     },
     '/api/me/payment-methods': {
       get: { summary: 'Payment methods', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+      post: {
+        summary: 'Add cash on delivery or a saved card',
+        security: [{ BearerAuth: [] }],
+        responses: { 201: { description: 'created' }, 400: { description: 'bad request' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/me/payment-methods/{id}': {
+      patch: {
+        summary: 'Rename a payment method, or make it the default',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 401: UNAUTHORIZED, 404: { description: 'not found' } },
+      },
+      delete: {
+        summary: 'Remove a payment method',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: UNAUTHORIZED, 404: { description: 'not found' } },
+      },
+    },
+    '/api/admin/governorates': {
+      get: { summary: 'Governorates (admin)', security: [{ AdminKey: [] }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+      post: { summary: 'Add a governorate', security: [{ AdminKey: [] }], responses: { 201: { description: 'created' }, 400: { description: 'bad request' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+    },
+    '/api/admin/governorates/{id}': {
+      patch: { summary: 'Change a governorate', security: [{ AdminKey: [] }], parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 404: { description: 'not found' } } },
+      delete: { summary: 'Delete a governorate', security: [{ AdminKey: [] }], parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { 204: { description: 'deleted' }, 404: { description: 'not found' } } },
+    },
+    '/api/admin/centers': {
+      post: { summary: 'Add a centre to a governorate', security: [{ AdminKey: [] }], responses: { 201: { description: 'created' }, 400: { description: 'bad request' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+    },
+    '/api/admin/centers/{id}': {
+      patch: { summary: 'Change a centre', security: [{ AdminKey: [] }], parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { 200: { description: 'ok' }, 400: { description: 'bad request' }, 404: { description: 'not found' } } },
+      delete: { summary: 'Delete a centre', security: [{ AdminKey: [] }], parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { 204: { description: 'deleted' }, 404: { description: 'not found' } } },
     },
     '/api/admin/orders': {
       get: {
@@ -154,6 +191,14 @@ const openapi = {
     },
     '/api/orders': {
       post: { summary: 'Place an order', security: [{ BearerAuth: [] }], responses: { 201: { description: 'created' }, 401: UNAUTHORIZED } },
+    },
+    '/api/orders/{id}/cancel': {
+      post: {
+        summary: 'Call off an order that has not gone out yet',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED, 404: { description: 'not found' }, 409: { description: 'the order already left the kitchen' } },
+      },
     },
     '/api/orders/{id}': {
       get: {
