@@ -41,7 +41,6 @@ class OnboardingSlide extends StatelessWidget {
           alignment: Alignment.topCenter,
         ),
         const _BottomScrim(),
-        _DishCardsRow(cards: data.cards),
         SafeArea(
           child: Column(
             children: <Widget>[
@@ -55,8 +54,9 @@ class OnboardingSlide extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              _DishCardsRow(cards: data.cards),
               Padding(
-                padding: const EdgeInsets.fromLTRB(26, 0, 26, 26),
+                padding: const EdgeInsets.fromLTRB(26, 8, 26, 26),
                 child: Column(
                   children: <Widget>[
                     Text(
@@ -96,31 +96,38 @@ class _DishCardsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.expand(
-      child: Stack(
-        children: <Widget>[
-          Positioned(
-            left: 26,
-            top: 430,
-            width: 112,
-            height: 126,
-            child: OnboardingDishCard(asset: cards[0], angle: -0.12),
-          ),
-          Positioned(
-            left: 148,
-            top: 408,
-            width: 122,
-            height: 142,
-            child: OnboardingDishCard(asset: cards[1], angle: 0.02),
-          ),
-          Positioned(
-            left: 276,
-            top: 430,
-            width: 112,
-            height: 126,
-            child: OnboardingDishCard(asset: cards[2], angle: 0.12),
-          ),
-        ],
+    return SizedBox(
+      height: 152,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width = constraints.maxWidth;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Positioned(
+                left: width * 0.05,
+                top: 24,
+                width: 108,
+                height: 122,
+                child: OnboardingDishCard(asset: cards[0], angle: -0.12),
+              ),
+              Positioned(
+                left: width * 0.33,
+                top: 0,
+                width: 122,
+                height: 142,
+                child: OnboardingDishCard(asset: cards[1], angle: 0.02),
+              ),
+              Positioned(
+                left: width * 0.62,
+                top: 24,
+                width: 108,
+                height: 122,
+                child: OnboardingDishCard(asset: cards[2], angle: 0.12),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
