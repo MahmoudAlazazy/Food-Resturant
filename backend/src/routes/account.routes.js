@@ -3,9 +3,12 @@
 const { Router } = require('express');
 const controller = require('../controllers/account.controller');
 const validate = require('../middleware/validate');
+const authenticate = require('../middleware/authenticate');
 const { profile } = require('../dtos/account.dto');
 
 const router = Router();
+
+router.use('/me', authenticate);
 
 router.get('/me', controller.profile);
 router.patch('/me', validate(profile), controller.updateProfile);

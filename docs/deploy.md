@@ -20,6 +20,10 @@ Environment variables:
 | `NODE_ENV` | `production` |
 | `CORS_ORIGIN` | `*` في المرحلة دي، أو دومين الـstatic site |
 | `API_PREFIX` | `/api` |
+| `ADMIN_API_KEY` | مفتاح طويل عشوائي لمسارات `/api/admin` (بدونه المسارات مقفولة) |
+| `JWT_SECRET` | مفتاح توقيع جلسة المستخدم، لازم قيمة عشوائية طويلة في production |
+| `JWT_EXPIRES_IN` | مدة الجلسة، الافتراضي `7d` |
+| `DEMO_PASSWORD` | باسورد الحساب المزروع (`amine@madar.food`)، الافتراضي `MadarFood2026!` |
 
 ملاحظات:
 - الخطة المجانية بتنام بعد فترة سكون وتاخد حوالي ٥٠ ثانية تصحى. التطبيق لازم يستحمل ده: timeout أطول (٣٠ ثانية) وحالة تحميل واضحة بدل شاشة فاضية.

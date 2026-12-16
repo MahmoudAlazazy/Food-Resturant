@@ -1,6 +1,15 @@
 'use strict';
 
 /** Minimal OpenAPI description served at /docs.json. */
+const UNAUTHORIZED = {
+  description: 'no session token, or the token is invalid or expired',
+  content: {
+    'application/json': {
+      example: { error: { code: 'token_missing', message: 'Sign in to continue', details: [] } },
+    },
+  },
+};
+
 const openapi = {
   openapi: '3.0.3',
   info: { title: 'Madar Food API', version: '1.0.0' },
@@ -46,33 +55,45 @@ const openapi = {
     },
     '/api/offers': { get: { summary: 'Offers', responses: { 200: { description: 'ok' } } } },
     '/api/me': {
-      get: { summary: 'Profile', responses: { 200: { description: 'ok' } } },
-      patch: { summary: 'Update profile', responses: { 200: { description: 'ok' } } },
+      get: { summary: 'Profile', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+      patch: { summary: 'Update profile', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
     },
-    '/api/me/addresses': { get: { summary: 'Addresses', responses: { 200: { description: 'ok' } } } },
+    '/api/me/addresses': {
+      get: { summary: 'Addresses', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+    },
     '/api/me/payment-methods': {
-      get: { summary: 'Payment methods', responses: { 200: { description: 'ok' } } },
+      get: { summary: 'Payment methods', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
     },
     '/api/me/orders': {
       get: {
         summary: 'Orders',
+        security: [{ BearerAuth: [] }],
         parameters: [{ name: 'status', in: 'query', schema: { type: 'string', enum: ['active', 'past'] } }],
-        responses: { 200: { description: 'ok' } },
+        responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED },
       },
     },
     '/api/me/cart': {
-      get: { summary: 'Cart', responses: { 200: { description: 'ok' } } },
-      put: { summary: 'Replace the cart', responses: { 200: { description: 'ok' } } },
+      get: { summary: 'Cart', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
+      put: { summary: 'Replace the cart', security: [{ BearerAuth: [] }], responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED } },
     },
-    '/api/orders': { post: { summary: 'Place an order', responses: { 201: { description: 'created' } } } },
+    '/api/orders': {
+      post: { summary: 'Place an order', security: [{ BearerAuth: [] }], responses: { 201: { description: 'created' }, 401: UNAUTHORIZED } },
+    },
     '/api/orders/{id}': {
       get: {
         summary: 'One order',
+        security: [{ BearerAuth: [] }],
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
-        responses: { 200: { description: 'ok' }, 404: { description: 'not found' } },
+        responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED, 404: { description: 'not found' } },
       },
     },
-    '/api/auth/login': { post: { summary: 'Sign in', responses: { 200: { description: 'ok' } } } },
+    '/api/auth/login': {
+      post: {
+        summary: 'Sign in',
+        description: 'Returns `{ user, token }`; send the token as `Authorization: Bearer <token>`.',
+        responses: { 200: { description: 'ok' }, 401: { description: 'wrong email or password' } },
+      },
+    },
     '/api/auth/register': { post: { summary: 'Create account', responses: { 201: { description: 'created' } } } },
     '/api/auth/forgot-password': { post: { summary: 'Send a code', responses: { 200: { description: 'ok' } } } },
     '/api/auth/verify-code': { post: { summary: 'Check a code', responses: { 200: { description: 'ok' } } } },
@@ -214,6 +235,7 @@ const openapi = {
   components: {
     securitySchemes: {
       AdminKey: { type: 'apiKey', in: 'header', name: 'X-Admin-Key' },
+      BearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
     },
     schemas: {
       AdminDish: {

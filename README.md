@@ -48,7 +48,7 @@ Every screen below is a capture of the deployed app at 390x844 (2x).
 
 ```bash
 cd backend
-cp .env.example .env          # set ADMIN_API_KEY if you want the admin routes
+cp .env.example .env          # set ADMIN_API_KEY, JWT_SECRET and DEMO_PASSWORD
 npm install
 npm start                     # http://localhost:8080
 ```

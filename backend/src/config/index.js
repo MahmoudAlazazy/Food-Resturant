@@ -26,6 +26,10 @@ const config = Object.freeze({
   // The key the admin routes require in X-Admin-Key. Empty means the admin
   // routes stay closed: a request without a configured key is refused.
   adminApiKey: process.env.ADMIN_API_KEY ?? '',
+  // Signs the session token. A development fallback keeps the local server
+  // usable; production must set it, and the server warns when it does not.
+  jwtSecret: process.env.JWT_SECRET ?? 'madar-food-development-secret',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
 });
 
 module.exports = config;

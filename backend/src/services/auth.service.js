@@ -2,26 +2,32 @@
 
 const accountRepository = require('../repositories/account.repository');
 const ApiError = require('../errors/ApiError');
+const tokenService = require('./token.service');
+const passwordService = require('./password.service');
 
 /**
- * Stand in for real auth: the generated account is the only one, and the
- * verification code is returned by the API in development so the app can be
- * tested end to end. Replace with a token issuer before any real launch.
+ * The seeded account is the only one for now. Sign in checks its email and the
+ * stored password hash, then hands out a signed session token; registering sets
+ * the account's password. The code flow is still the demo code.
  */
 const DEMO_CODE = '123456';
 
 const authService = {
   login({ email, password }) {
     const profile = accountRepository.profile();
-    if (email.toLowerCase() !== profile.email.toLowerCase() || password.length < 6) {
+    const sameEmail = email.toLowerCase() === profile.email.toLowerCase();
+    const samePassword = accountRepository.passwordHash() !== undefined
+      && passwordService.matches(password, accountRepository.passwordHash());
+    if (!sameEmail || !samePassword) {
       throw ApiError.unauthorized('invalid_credentials', 'Email or password is not correct');
     }
-    return { token: 'demo-token', user: profile };
+    return { token: tokenService.issue(profile.id), user: profile };
   },
 
-  register({ name, email, phone }) {
+  register({ name, email, phone, password }) {
     const profile = accountRepository.updateProfile({ name, email, phone });
-    return { token: 'demo-token', user: profile };
+    accountRepository.setPassword(password);
+    return { token: tokenService.issue(profile.id), user: profile };
   },
 
   requestReset({ email }) {
