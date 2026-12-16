@@ -148,13 +148,14 @@ class _ProductFormState extends State<ProductForm> {
       );
       if (mounted) widget.done();
     } on CatalogFailure catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           fieldErrors = e.fields;
           error = e.fields.isEmpty
               ? e.message
               : 'Check the fields marked below.';
         });
+      }
     } on Object {
       if (mounted) {
         setState(() => error = 'Could not save the product. Try again.');

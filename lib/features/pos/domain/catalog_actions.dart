@@ -15,6 +15,14 @@ class CatalogActions {
   Future<void> save(ProductDraft draft, {required bool editing}) =>
       repo.save(draft, editing: editing);
 
+  Future<void> saveCategory(
+    CategoryDraft draft, {
+    required bool editing,
+    required bool metadata,
+  }) => repo.saveCategory(draft, editing: editing, metadata: metadata);
+  Future<void> removeCategory(MenuCategory category) =>
+      repo.removeCategory(category.id);
+
   static List<Product> filter(
     List<Product> products,
     String search,

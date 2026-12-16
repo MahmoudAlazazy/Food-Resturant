@@ -22,6 +22,32 @@ class CatalogOption {
   final String id, name;
 }
 
+class MenuCategory extends CatalogOption {
+  const MenuCategory(
+    super.id,
+    super.name, {
+    required this.icon,
+    this.image = '',
+    this.description = '',
+    this.active = true,
+  });
+  final String icon, image, description;
+  final bool active;
+}
+
+class CategoryDraft {
+  const CategoryDraft(
+    this.id,
+    this.name,
+    this.icon,
+    this.image,
+    this.description,
+    this.active,
+  );
+  final String id, name, icon, image, description;
+  final bool active;
+}
+
 class ProductDraft {
   const ProductDraft({
     required this.id,
@@ -39,9 +65,16 @@ class ProductDraft {
 }
 
 class Catalog {
-  const Catalog(this.products, this.categories, this.restaurants);
+  const Catalog(
+    this.products,
+    this.categories,
+    this.restaurants, {
+    this.categoryMetadata = false,
+  });
   final List<Product> products;
-  final List<CatalogOption> categories, restaurants;
+  final List<MenuCategory> categories;
+  final List<CatalogOption> restaurants;
+  final bool categoryMetadata;
 }
 
 class CatalogFailure implements Exception {
@@ -63,4 +96,10 @@ abstract interface class CatalogRepository {
   Future<void> save(ProductDraft draft, {required bool editing});
   Future<void> remove(String id);
   Future<void> setActive(String id, bool active);
+  Future<void> saveCategory(
+    CategoryDraft draft, {
+    required bool editing,
+    required bool metadata,
+  });
+  Future<void> removeCategory(String id);
 }

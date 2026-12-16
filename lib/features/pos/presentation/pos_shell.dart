@@ -34,6 +34,20 @@ class PosShell extends StatelessWidget {
   final VoidCallback signIn, fullScreen;
   @override
   Widget build(BuildContext context) => Scaffold(
+    drawer: MediaQuery.sizeOf(context).width < 1010
+        ? Drawer(
+            width: 252,
+            backgroundColor: const Color(0xFFFCFDFE),
+            child: SafeArea(
+              child: Builder(
+                builder: (drawerContext) => _Sidebar(path, (next) {
+                  Scaffold.of(drawerContext).closeDrawer();
+                  navigate(next);
+                }),
+              ),
+            ),
+          )
+        : null,
     body: DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -109,19 +123,10 @@ class _TopBar extends StatelessWidget {
     child: Row(
       children: [
         if (!wide)
-          PopupMenuButton<String>(
-            tooltip: 'Navigation',
-            icon: const Icon(Icons.menu),
-            onSelected: navigate,
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: managePath,
-                child: Text('Manage Products'),
-              ),
-              const PopupMenuItem(value: addPath, child: Text('Add Product')),
-              for (final entry in pages.entries)
-                PopupMenuItem(value: entry.key, child: Text(entry.value.$1)),
-            ],
+          IconButton(
+            tooltip: 'Open sidebar',
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const Icon(Icons.menu_rounded),
           ),
         Expanded(
           child: Align(
@@ -131,8 +136,11 @@ class _TopBar extends StatelessWidget {
               child: ProductSearch(
                 model,
                 compact: true,
+                categories: path == '/categories',
                 onSearch: () {
-                  if (path != managePath) navigate(managePath);
+                  if (path != managePath && path != '/categories') {
+                    navigate(managePath);
+                  }
                 },
               ),
             ),
@@ -224,19 +232,20 @@ class ProductSearch extends StatefulWidget {
     this.model, {
     super.key,
     this.compact = false,
+    this.categories = false,
     this.onSearch,
   });
   final CatalogModel model;
-  final bool compact;
+  final bool compact, categories;
   final VoidCallback? onSearch;
   @override
   State<ProductSearch> createState() => _ProductSearchState();
 }
 
 class _ProductSearchState extends State<ProductSearch> {
-  late final TextEditingController _text = TextEditingController(
-    text: widget.model.search,
-  );
+  late final TextEditingController _text = TextEditingController(text: _value);
+  String get _value =>
+      widget.categories ? widget.model.categorySearch : widget.model.search;
   late final FocusNode _focus = FocusNode();
   @override
   void initState() {
@@ -245,8 +254,8 @@ class _ProductSearchState extends State<ProductSearch> {
   }
 
   void _sync() {
-    if (!_focus.hasFocus && _text.text != widget.model.search) {
-      _text.text = widget.model.search;
+    if (!_focus.hasFocus && _text.text != _value) {
+      _text.text = _value;
     }
   }
 
@@ -265,13 +274,19 @@ class _ProductSearchState extends State<ProductSearch> {
       key: ValueKey(widget.compact ? 'top-search' : 'catalog-search'),
       controller: _text,
       focusNode: _focus,
-      onChanged: widget.model.setSearch,
+      onChanged: widget.categories
+          ? widget.model.setCategorySearch
+          : widget.model.setSearch,
       onSubmitted: (_) => widget.onSearch?.call(),
       style: const TextStyle(fontSize: 13),
       decoration: InputDecoration(
-        hintText: widget.compact
-            ? 'Search for products...'
-            : 'Search products...',
+        hintText: widget.categories
+            ? (widget.compact
+                  ? 'Search for categories...'
+                  : 'Search categories...')
+            : (widget.compact
+                  ? 'Search for products...'
+                  : 'Search products...'),
         hintStyle: const TextStyle(color: muted),
         isDense: true,
         filled: true,

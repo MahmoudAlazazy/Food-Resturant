@@ -34,7 +34,9 @@ class RemoteCatalog implements CatalogRepository {
       key == null
           ? _transport.request('dishes')
           : _transport.request('admin/dishes?includeHidden=true', key: key),
-      _transport.request('categories'),
+      key == null
+          ? _transport.request('categories')
+          : _transport.request('admin/categories?includeHidden=true', key: key),
       key == null
           ? _transport.request('restaurants')
           : _transport.request(
@@ -58,7 +60,25 @@ class RemoteCatalog implements CatalogRepository {
           ),
         )
         .toList();
-    return Catalog(products, _options(values[1]), _options(values[2]));
+    final categories = _rows(values[1]);
+    final metadata = categories.any((row) => row['isActive'] is bool);
+    return Catalog(
+      products,
+      categories
+          .map(
+            (row) => MenuCategory(
+              row['id'] as String,
+              row['name'] as String,
+              icon: row['icon'] as String? ?? 'food',
+              image: row['image'] as String? ?? '',
+              description: row['description'] as String? ?? '',
+              active: row['isActive'] != false,
+            ),
+          )
+          .toList(),
+      _options(values[2]),
+      categoryMetadata: metadata,
+    );
   }
 
   @override
@@ -120,6 +140,38 @@ class RemoteCatalog implements CatalogRepository {
       method: 'PATCH',
       key: _requireKey(),
       body: {'isAvailable': active},
+    );
+  }
+
+  @override
+  Future<void> saveCategory(
+    CategoryDraft draft, {
+    required bool editing,
+    required bool metadata,
+  }) async {
+    await _transport.request(
+      editing
+          ? 'admin/categories/${Uri.encodeComponent(draft.id)}'
+          : 'admin/categories',
+      method: editing ? 'PATCH' : 'POST',
+      key: _requireKey(),
+      body: {
+        if (!editing) 'id': draft.id,
+        if (!editing) 'icon': draft.icon,
+        'name': draft.name,
+        if (metadata) 'image': draft.image.isEmpty ? null : draft.image,
+        if (metadata) 'description': draft.description,
+        if (metadata) 'isActive': draft.active,
+      },
+    );
+  }
+
+  @override
+  Future<void> removeCategory(String id) async {
+    await _transport.request(
+      'admin/categories/${Uri.encodeComponent(id)}',
+      method: 'DELETE',
+      key: _requireKey(),
     );
   }
 }

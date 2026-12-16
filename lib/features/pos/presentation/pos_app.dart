@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/catalog.dart';
 import 'catalog_model.dart';
+import 'categories_page.dart';
 import 'pos_shell.dart';
 import 'pos_style.dart';
 import 'product_forms.dart';
@@ -238,6 +239,15 @@ class _PosScreen extends StatelessWidget {
           ),
         ),
       );
+    } else if (path == '/categories') {
+      child = CategoriesPage(
+        model,
+        signIn: ensureAdmin,
+        showProducts: (categoryId) {
+          model.setCategory(categoryId);
+          navigate(managePath);
+        },
+      );
     } else {
       final page = pages[path];
       child = SingleChildScrollView(
@@ -247,69 +257,32 @@ class _PosScreen extends StatelessWidget {
           children: [
             PageHeading(
               page?.$1 ?? 'Page not found',
-              path == '/categories'
-                  ? 'Browse your menu categories'
-                  : 'Madar POS workspace',
+              'Madar POS workspace',
               page?.$2 ?? Icons.search_off,
             ),
-            if (path == '/categories')
-              ListenableBuilder(
-                listenable: model,
-                builder: (context, _) => Container(
-                  decoration: surface(),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (model.loading && model.catalog == null)
-                        const CircularProgressIndicator(),
-                      if (model.error != null)
-                        TextButton(
-                          onPressed: model.load,
-                          child: Text('${model.error} Retry'),
-                        ),
-                      for (final option
-                          in model.catalog?.categories ?? <CatalogOption>[])
-                        ListTile(
-                          leading: const Icon(
-                            Icons.sell_outlined,
-                            color: green,
-                          ),
-                          title: Text(option.name),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            model.setCategory(option.id);
-                            navigate(managePath);
-                          },
-                        ),
-                    ],
+            Container(
+              decoration: surface(),
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    page == null
+                        ? 'This page does not exist.'
+                        : '${page.$1} is not connected yet.',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 19,
+                    ),
                   ),
-                ),
-              )
-            else
-              Container(
-                decoration: surface(),
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      page == null
-                          ? 'This page does not exist.'
-                          : '${page.$1} is not connected yet.',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 19,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextButton(
-                      onPressed: () => navigate(managePath),
-                      child: const Text('Back to Products'),
-                    ),
-                  ],
-                ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () => navigate(managePath),
+                    child: const Text('Back to Products'),
+                  ),
+                ],
               ),
+            ),
           ],
         ),
       );

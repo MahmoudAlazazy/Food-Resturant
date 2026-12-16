@@ -1,0 +1,760 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/catalog.dart';
+import '../domain/catalog_actions.dart';
+import '../domain/product_validation.dart';
+import 'catalog_model.dart';
+import 'pos_shell.dart';
+import 'pos_style.dart';
+import 'products_page.dart';
+
+class CategoriesPage extends StatefulWidget {
+  const CategoriesPage(
+    this.model, {
+    super.key,
+    required this.signIn,
+    required this.showProducts,
+  });
+  final CatalogModel model;
+  final Future<bool> Function() signIn;
+  final ValueChanged<String> showProducts;
+  @override
+  State<CategoriesPage> createState() => _CategoriesPageState();
+}
+
+class _CategoriesPageState extends State<CategoriesPage> {
+  static const pageSize = 8;
+  final _formAnchor = GlobalKey();
+  final _nameFocus = FocusNode();
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController(),
+      _image = TextEditingController(),
+      _description = TextEditingController();
+  MenuCategory? _selected;
+  String? _error;
+  bool _active = true, _busy = false, _list = false;
+  ProductStatus _filter = ProductStatus.all;
+  int _page = 0;
+  CatalogModel get model => widget.model;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _image.dispose();
+    _description.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  void _select(MenuCategory? row, {bool reveal = false}) {
+    setState(() {
+      _selected = row;
+      _name.text = row?.name ?? '';
+      _image.text = row?.image ?? '';
+      _description.text = row?.description ?? '';
+      _active = row?.active ?? true;
+      _error = null;
+    });
+    if (reveal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final anchor = _formAnchor.currentContext;
+        if (anchor != null) {
+          Scrollable.ensureVisible(
+            anchor,
+            duration: const Duration(milliseconds: 280),
+          );
+        }
+        _nameFocus.requestFocus();
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (!await widget.signIn()) return;
+      if (!mounted) return;
+      final slug = CatalogActions.slug(_name.text);
+      final id =
+          _selected?.id ??
+          'cat-${slug.isEmpty ? DateTime.now().microsecondsSinceEpoch : slug}';
+      await model.saveCategory(
+        CategoryDraft(
+          id,
+          _name.text.trim(),
+          _selected?.icon ?? 'food',
+          _image.text.trim(),
+          _description.text.trim(),
+          _active,
+        ),
+        editing: _selected != null,
+      );
+      if (mounted) {
+        _select(null);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Category saved.')));
+      }
+    } on CatalogFailure catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = error.fields.values.isEmpty
+              ? error.message
+              : error.fields.values.join(' · '),
+        );
+      }
+    } on Object {
+      if (mounted) {
+        setState(() => _error = 'Could not save the category. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _remove(MenuCategory category) async {
+    if (!await widget.signIn() || !mounted) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete category?'),
+        content: Text(
+          'Remove ${category.name}? Categories with products must be emptied first.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete category'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    String message = 'Category deleted.';
+    try {
+      await model.removeCategory(category);
+      if (mounted && _selected?.id == category.id) _select(null);
+    } on CatalogFailure catch (error) {
+      message = error.message;
+    } on Object {
+      message = 'Could not delete the category. Try again.';
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: model,
+    builder: (context, _) => LayoutBuilder(
+      builder: (context, size) {
+        final desktop = size.maxWidth >= 930;
+        final narrow = size.maxWidth < 570;
+        final data = model.catalog;
+        final categories = data?.categories ?? <MenuCategory>[];
+        final productCount = data?.products
+            .where(
+              (product) => categories.any(
+                (category) => category.id == product.categoryId,
+              ),
+            )
+            .length;
+        final active = data == null
+            ? null
+            : categories.where((category) => category.active).length;
+        final add = GreenButton(
+          'Add New Category',
+          Icons.add,
+          () => _select(null, reveal: true),
+        );
+        final stats = <(String, int?, IconData, Color)>[
+          (
+            'Total Categories',
+            data == null ? null : categories.length,
+            Icons.grid_view_rounded,
+            green,
+          ),
+          (
+            'Active Categories',
+            active,
+            Icons.check_circle_rounded,
+            const Color(0xFF1478D7),
+          ),
+          (
+            'Inactive Categories',
+            active == null ? null : categories.length - active,
+            Icons.pause_rounded,
+            const Color(0xFFE17A1A),
+          ),
+          (
+            'Products in Categories',
+            productCount,
+            Icons.restaurant,
+            const Color(0xFF8245BF),
+          ),
+        ];
+        final list = _categoryList(
+          categories,
+          columns: desktop
+              ? 4
+              : narrow
+              ? 1
+              : 2,
+          narrow: narrow,
+        );
+        final form = SizedBox(key: _formAnchor, child: _categoryForm(data));
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeading(
+                'Categories Management',
+                'Organize your menu categories',
+                Icons.sell_rounded,
+                action: narrow ? null : add,
+              ),
+              if (narrow)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 11),
+                    child: add,
+                  ),
+                ),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: stats.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: desktop ? 4 : 2,
+                  mainAxisSpacing: 9,
+                  crossAxisSpacing: 9,
+                  mainAxisExtent: 82,
+                ),
+                itemBuilder: (_, i) => _metric(stats[i]),
+              ),
+              const SizedBox(height: 12),
+              if (desktop)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: list),
+                    const SizedBox(width: 12),
+                    SizedBox(width: 280, child: form),
+                  ],
+                )
+              else ...[
+                list,
+                const SizedBox(height: 12),
+                form,
+              ],
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _metric((String, int?, IconData, Color) stat) => Container(
+    decoration: surface(color: Color.lerp(Colors.white, stat.$4, .045)!),
+    padding: const EdgeInsets.symmetric(horizontal: 11),
+    child: Row(
+      children: [
+        CircleAvatar(
+          radius: 23,
+          backgroundColor: Color.lerp(Colors.white, stat.$4, .14),
+          child: Icon(stat.$3, color: stat.$4),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                stat.$1,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                stat.$2?.toString() ?? '–',
+                style: const TextStyle(
+                  fontSize: 25,
+                  height: 1.2,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _categoryList(
+    List<MenuCategory> categories, {
+    required int columns,
+    required bool narrow,
+  }) {
+    final query = model.categorySearch.trim().toLowerCase();
+    final matched = categories
+        .where(
+          (row) =>
+              row.name.toLowerCase().contains(query) &&
+              (_filter == ProductStatus.all ||
+                  row.active == (_filter == ProductStatus.active)),
+        )
+        .toList();
+    final pages = matched.isEmpty ? 1 : (matched.length / pageSize).ceil();
+    final page = _page.clamp(0, pages - 1);
+    final visible = matched.skip(page * pageSize).take(pageSize).toList();
+    final filters = Wrap(
+      spacing: 4,
+      runSpacing: 5,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        SizedBox(
+          width: narrow ? 149 : 186,
+          child: ProductSearch(model, categories: true),
+        ),
+        PopupMenuButton<ProductStatus>(
+          tooltip: 'Filter categories',
+          onSelected: (choice) => setState(() {
+            _filter = choice;
+            _page = 0;
+          }),
+          itemBuilder: (_) => const [
+            PopupMenuItem(
+              value: ProductStatus.all,
+              child: Text('All statuses'),
+            ),
+            PopupMenuItem(value: ProductStatus.active, child: Text('Active')),
+            PopupMenuItem(
+              value: ProductStatus.inactive,
+              child: Text('Inactive'),
+            ),
+          ],
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+            decoration: surface(radius: 14, color: pale),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.filter_alt_outlined, color: green, size: 18),
+                Text(
+                  _filter == ProductStatus.all
+                      ? 'Filter'
+                      : _filter == ProductStatus.active
+                      ? 'Active'
+                      : 'Inactive',
+                ),
+                const Icon(Icons.expand_more, size: 15),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Grid view',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => setState(() => _list = false),
+          style: IconButton.styleFrom(
+            backgroundColor: !_list ? green : pale,
+            foregroundColor: !_list ? Colors.white : ink,
+          ),
+          icon: const Icon(Icons.grid_view_rounded, size: 17),
+        ),
+        IconButton(
+          tooltip: 'List view',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => setState(() => _list = true),
+          style: IconButton.styleFrom(
+            backgroundColor: _list ? green : pale,
+            foregroundColor: _list ? Colors.white : ink,
+          ),
+          icon: const Icon(Icons.list_rounded, size: 17),
+        ),
+      ],
+    );
+    return Container(
+      decoration: surface(color: const Color(0xFFFCFDFE)),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 7,
+            spacing: 6,
+            children: [
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.grid_view_rounded, color: green),
+                  SizedBox(width: 8),
+                  Text(
+                    'Categories List',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+              filters,
+            ],
+          ),
+          const SizedBox(height: 9),
+          if (model.loading && model.catalog == null)
+            const Center(child: CircularProgressIndicator()),
+          if (model.error != null)
+            Row(
+              children: [
+                Expanded(child: Text(model.error!)),
+                TextButton(onPressed: model.load, child: const Text('Retry')),
+              ],
+            ),
+          if (model.catalog != null && visible.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(22),
+              child: Text('No categories match this view.'),
+            ),
+          if (_list)
+            for (final row in visible)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 7),
+                child: _card(row, asList: true),
+              ),
+          if (!_list)
+            GridView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              itemCount: visible.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                mainAxisExtent: 197,
+              ),
+              itemBuilder: (_, index) => _card(visible[index], asList: false),
+            ),
+          if (model.catalog != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 11),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Showing ${matched.isEmpty ? 0 : page * pageSize + 1} – ${page * pageSize + visible.length} of ${matched.length} categories',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Previous categories page',
+                        onPressed: page == 0
+                            ? null
+                            : () => setState(() => _page = page - 1),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      Chip(
+                        label: Text(
+                          '${page + 1}',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        backgroundColor: green,
+                        side: BorderSide.none,
+                      ),
+                      IconButton(
+                        tooltip: 'Next categories page',
+                        onPressed: page + 1 >= pages
+                            ? null
+                            : () => setState(() => _page = page + 1),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(MenuCategory row, {required bool asList}) {
+    final image = ProductImage(model.categoryImage(row), framed: true);
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _smallButton(
+          Icons.edit_outlined,
+          'Edit ${row.name}',
+          mint,
+          green,
+          () => _select(row, reveal: true),
+        ),
+        const SizedBox(width: 4),
+        _smallButton(
+          Icons.delete_outline,
+          'Delete ${row.name}',
+          const Color(0xFFFFE8EA),
+          const Color(0xFFB6323D),
+          () => _remove(row),
+        ),
+        const SizedBox(width: 4),
+        PopupMenuButton<String>(
+          tooltip: 'More for ${row.name}',
+          onSelected: (_) => widget.showProducts(row.id),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'products', child: Text('Show products')),
+          ],
+          icon: const Icon(Icons.more_horiz, size: 18),
+          style: IconButton.styleFrom(
+            backgroundColor: pale,
+            minimumSize: const Size(32, 30),
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+      ],
+    );
+    return Container(
+      decoration: surface(radius: 15),
+      padding: const EdgeInsets.all(7),
+      child: asList
+          ? Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(width: 58, height: 48, child: image),
+                Text(row.name),
+                StatusBadge(row.active),
+                actions,
+              ],
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: image,
+                      ),
+                      Positioned(
+                        right: 1,
+                        top: 1,
+                        child: StatusBadge(row.active),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  row.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                actions,
+              ],
+            ),
+    );
+  }
+
+  Widget _smallButton(
+    IconData icon,
+    String label,
+    Color bg,
+    Color fg,
+    VoidCallback tap,
+  ) => IconButton(
+    tooltip: label,
+    onPressed: tap,
+    style: IconButton.styleFrom(
+      backgroundColor: bg,
+      foregroundColor: fg,
+      minimumSize: const Size(32, 30),
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    ),
+    icon: Icon(icon, size: 16),
+  );
+
+  Widget _categoryForm(Catalog? data) {
+    final metadata = data?.categoryMetadata ?? false;
+    InputDecoration decor(String hint) => InputDecoration(
+      hintText: hint,
+      isDense: true,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: line),
+      ),
+    );
+    return Container(
+      decoration: surface(),
+      padding: const EdgeInsets.all(13),
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.sell_rounded, color: green),
+                const SizedBox(width: 8),
+                Text(
+                  _selected == null ? 'Add Category' : 'Edit Category',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 13),
+            const Text(
+              'Category Name *',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 5),
+            TextFormField(
+              controller: _name,
+              focusNode: _nameFocus,
+              enabled: !_busy,
+              decoration: decor('Enter category name...'),
+              validator: (value) => (value?.trim().isEmpty ?? true)
+                  ? 'Enter a category name'
+                  : value!.trim().length > 60
+                  ? 'Use at most 60 characters'
+                  : null,
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Category Image',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 5),
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: surface(radius: 13, color: const Color(0xFFF7F8FA)),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.cloud_upload_outlined,
+                    color: muted,
+                    size: 38,
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Use an HTTPS image link',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 6),
+                  TextFormField(
+                    controller: _image,
+                    enabled: metadata && !_busy,
+                    validator: ProductValidation.image,
+                    decoration: decor('https://…'),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Direct file upload is not available.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: muted, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Status',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Switch(
+                  value: _active,
+                  onChanged: metadata && !_busy
+                      ? (value) => setState(() => _active = value)
+                      : null,
+                ),
+                const SizedBox(width: 3),
+                Text(_active ? 'Active' : 'Inactive'),
+              ],
+            ),
+            const Text(
+              'Description (Optional)',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 5),
+            TextFormField(
+              controller: _description,
+              enabled: metadata && !_busy,
+              maxLines: 2,
+              validator: ProductValidation.description,
+              decoration: decor('Enter category description...'),
+            ),
+            if (!metadata)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'Image URL, status and description need the API update. The category name can be saved now.',
+                  style: TextStyle(color: muted, fontSize: 11),
+                ),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              ),
+            const SizedBox(height: 9),
+            Wrap(
+              spacing: 5,
+              runSpacing: 5,
+              alignment: WrapAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: _busy ? null : () => _select(null),
+                  icon: const Icon(Icons.refresh, size: 17),
+                  label: const Text('Reset'),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _busy || data == null ? null : _save,
+                  icon: const Icon(Icons.save_outlined, size: 17),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 11),
+                  ),
+                  label: Text(_busy ? 'Saving…' : 'Save Category'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

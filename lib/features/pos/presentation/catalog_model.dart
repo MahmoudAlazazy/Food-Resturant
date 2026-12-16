@@ -9,7 +9,12 @@ class CatalogModel extends ChangeNotifier {
   static const pageSize = 8;
   Catalog? catalog;
   String? error, category;
-  String search = '';
+  String search = '', categorySearch = '';
+  void setCategorySearch(String value) {
+    categorySearch = value;
+    notifyListeners();
+  }
+
   ProductStatus status = ProductStatus.all;
   bool loading = true, listMode = false;
   int _page = 0;
@@ -110,6 +115,43 @@ class CatalogModel extends ChangeNotifier {
   Future<void> toggle(Product product) async {
     await actions.toggle(product);
     await load();
+  }
+
+  Future<void> saveCategory(
+    CategoryDraft draft, {
+    required bool editing,
+  }) async {
+    await actions.saveCategory(
+      draft,
+      editing: editing,
+      metadata: catalog?.categoryMetadata ?? false,
+    );
+    await load();
+  }
+
+  Future<void> removeCategory(MenuCategory category) async {
+    await actions.removeCategory(category);
+    await load();
+  }
+
+  String categoryImage(MenuCategory category) {
+    if (category.image.isNotEmpty) return category.image;
+    final searchName = category.name.toLowerCase().replaceFirst(
+      RegExp(r's$'),
+      '',
+    );
+    final examples =
+        (catalog?.products ?? [])
+            .where((p) => p.categoryId == category.id && p.image.isNotEmpty)
+            .toList()
+          ..sort((a, b) {
+            final aMatches = a.name.toLowerCase().contains(searchName) ? 1 : 0;
+            final bMatches = b.name.toLowerCase().contains(searchName) ? 1 : 0;
+            return aMatches == bMatches
+                ? b.ratingCount.compareTo(a.ratingCount)
+                : bMatches.compareTo(aMatches);
+          });
+    return examples.isEmpty ? '' : examples.first.image;
   }
 
   @override

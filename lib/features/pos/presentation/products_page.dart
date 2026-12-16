@@ -78,14 +78,14 @@ class ProductsPage extends StatelessWidget {
         final width = constraints.maxWidth;
         final columns = width >= 910
             ? 4
-            : width >= 680
-            ? 3
-            : width >= 465
+            : width >= 560
             ? 2
             : 1;
         final gridSize = width >= 910
             ? ((constraints.maxHeight - 240) / 2).clamp(216.0, 282.0)
-            : 254.0;
+            : width >= 560
+            ? 244.0
+            : 240.0;
         final children = [
           PageHeading(
             'Products Management',
@@ -370,7 +370,18 @@ class ProductImage extends StatelessWidget {
             color: const Color(0xFFF7F8FA),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: picture,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 218),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 10,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: picture,
+                    ),
+                  ),
+                ),
+              ),
             ),
           )
         : picture;
