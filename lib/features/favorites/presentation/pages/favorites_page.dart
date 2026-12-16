@@ -56,13 +56,6 @@ class FavoritesPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  CircleIconButton(
-                    icon: Icons.favorite_border,
-                    iconSize: 20,
-                    size: 44,
-                    background: AppColors.surfaceMuted,
-                    onTap: () {},
-                  ),
                 ],
               ),
             ),

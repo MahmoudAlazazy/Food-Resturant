@@ -4,13 +4,11 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/secondary_button.dart';
 
 /// Confirmation screen shown after an order is placed.
 class OrderDeliveredPage extends StatelessWidget {
@@ -84,12 +82,6 @@ class OrderDeliveredPage extends StatelessWidget {
                         onTap: () => Navigator.of(context).pushNamed(
                           AppRoutes.orders,
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      SecondaryButton(
-                        label: AppStrings.rateOrder,
-                        icon: Icons.star_border,
-                        onTap: () {},
                       ),
                     ],
                   ),

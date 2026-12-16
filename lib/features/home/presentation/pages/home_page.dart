@@ -37,9 +37,9 @@ class HomePage extends ConsumerWidget {
           builder: (HomeFeed feed) => ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             children: <Widget>[
-              Padding(
+              const Padding(
                 padding: AppSpacing.screen,
-                child: HomeHeader(onNotificationTap: () {}),
+                child: HomeHeader(),
               ),
               const SizedBox(height: 16),
               Padding(

@@ -82,7 +82,7 @@ class ApiClient {
         'The server is taking too long to answer. Check your connection and '
         'try again.',
       );
-    } on DataFailure {
+    } on AppFailure {
       rethrow;
     } catch (_) {
       throw const DataFailure(

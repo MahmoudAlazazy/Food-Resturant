@@ -31,25 +31,10 @@ class ExplorePage extends ConsumerWidget {
           builder: (ExploreFeed feed) => ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             children: <Widget>[
-              Padding(
+              const Padding(
                 padding: AppSpacing.screen,
                 child: Row(
-                  children: <Widget>[
-                    const AppLogo(),
-                    const Spacer(),
-                    CircleIconButton(
-                      icon: Icons.notifications_none,
-                      size: 40,
-                      showBadge: true,
-                      onTap: () {},
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    CircleIconButton(
-                      icon: Icons.favorite_border,
-                      size: 40,
-                      onTap: () {},
-                    ),
-                  ],
+                  children: <Widget>[AppLogo(), Spacer()],
                 ),
               ),
               const SizedBox(height: 18),

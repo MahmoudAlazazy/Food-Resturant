@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,7 +10,6 @@ import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
-import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../../catalog/domain/entities/restaurant_detail.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
@@ -112,7 +112,13 @@ class _RestaurantDetailPageState extends ConsumerState<RestaurantDetailPage> {
                   for (final MenuItem item in detail.menu)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16),
-                      child: MenuItemRow(item: item, onAdd: () {}),
+                      child: MenuItemRow(
+                        item: item,
+                        onAdd: () => Navigator.of(context).pushNamed(
+                          AppRoutes.product,
+                          arguments: item.id,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -153,19 +159,6 @@ class _Hero extends StatelessWidget {
                   background: AppColors.overlay,
                 ),
                 const Spacer(),
-                CircleIconButton(
-                  icon: Icons.favorite_border,
-                  size: 40,
-                  background: AppColors.overlay,
-                  onTap: () {},
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                CircleIconButton(
-                  icon: Icons.share_outlined,
-                  size: 40,
-                  background: AppColors.overlay,
-                  onTap: () {},
-                ),
               ],
             ),
           ),

@@ -11,7 +11,6 @@ class AuthFormScaffold extends StatelessWidget {
   const AuthFormScaffold({
     required this.child,
     this.showTopBar = true,
-    this.showBell = true,
     this.onSheet = true,
     this.headerHeight = 236,
     super.key,
@@ -19,7 +18,6 @@ class AuthFormScaffold extends StatelessWidget {
 
   final Widget child;
   final bool showTopBar;
-  final bool showBell;
   final bool onSheet;
   final double headerHeight;
 
@@ -29,7 +27,6 @@ class AuthFormScaffold extends StatelessWidget {
       topBar: showTopBar
           ? AuthTopBar(
               onBack: () => Navigator.of(context).maybePop(),
-              showBell: showBell,
             )
           : null,
     );

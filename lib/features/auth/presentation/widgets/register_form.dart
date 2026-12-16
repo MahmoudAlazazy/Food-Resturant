@@ -12,8 +12,6 @@ import '../state/auth_error_messages.dart';
 import '../state/auth_providers.dart';
 import 'auth_check_row.dart';
 import 'auth_footer_link.dart';
-import 'auth_google_button.dart';
-import 'auth_or_divider.dart';
 import 'auth_submit_button.dart';
 import 'auth_text_field.dart';
 
@@ -175,10 +173,6 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           busy: auth.busy,
           onTap: _submit,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const AuthOrDivider(),
-        const SizedBox(height: AppSpacing.md),
-        AuthGoogleButton(onTap: () {}),
         const SizedBox(height: AppSpacing.lg),
         AuthFooterLink(
           question: AppStrings.haveAccount,

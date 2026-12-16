@@ -10,7 +10,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
-import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/cloche_icon.dart';
 import '../../../../core/widgets/discount_badge.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -226,19 +225,6 @@ class _Hero extends StatelessWidget {
                   background: AppColors.overlay,
                 ),
                 const Spacer(),
-                CircleIconButton(
-                  icon: Icons.favorite_border,
-                  size: 40,
-                  background: AppColors.overlay,
-                  onTap: () {},
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                CircleIconButton(
-                  icon: Icons.share_outlined,
-                  size: 40,
-                  background: AppColors.overlay,
-                  onTap: () {},
-                ),
               ],
             ),
           ),

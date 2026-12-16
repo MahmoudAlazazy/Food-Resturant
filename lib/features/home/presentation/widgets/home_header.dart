@@ -6,13 +6,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
-import '../../../../core/widgets/circle_icon_button.dart';
 
-/// Avatar, delivery address and the notification bell.
+/// Avatar and the delivery address.
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({required this.onNotificationTap, super.key});
-
-  final VoidCallback onNotificationTap;
+  const HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +54,6 @@ class HomeHeader extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        CircleIconButton(
-          icon: Icons.notifications_none,
-          size: 44,
-          iconSize: 22,
-          showBadge: true,
-          onTap: onNotificationTap,
         ),
       ],
     );

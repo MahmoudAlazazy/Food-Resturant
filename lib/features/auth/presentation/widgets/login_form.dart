@@ -11,9 +11,7 @@ import '../state/auth_error_messages.dart';
 import '../state/auth_providers.dart';
 import 'auth_check_row.dart';
 import 'auth_footer_link.dart';
-import 'auth_google_button.dart';
 import 'auth_inline_link.dart';
-import 'auth_or_divider.dart';
 import 'auth_submit_button.dart';
 import 'auth_text_field.dart';
 
@@ -121,10 +119,6 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           busy: auth.busy,
           onTap: _submit,
         ),
-        const SizedBox(height: AppSpacing.xl),
-        const AuthOrDivider(),
-        const SizedBox(height: AppSpacing.lg),
-        AuthGoogleButton(onTap: () {}),
         const SizedBox(height: AppSpacing.xl),
         AuthFooterLink(
           question: AppStrings.noAccount,
