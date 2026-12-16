@@ -46,12 +46,16 @@ The API keeps its store in memory, so a restart empties it. To rebuild four
 merchant restaurants with their own accounts, categories, menus and uploaded
 photos on a running API:
 
+The API seeds itself at boot: when the store is empty it creates the four demo
+merchants from `src/seed/merchants.js`, so an idle restart never leaves the site
+blank. To force a re-seed on a running API:
+
 ```bash
-python3 backend/scripts/seed-merchants.py
+MADAR_ADMIN_KEY=<admin key> python3 backend/scripts/seed-merchants.py
 ```
 
-It registers Trattoria Napoli, Shawarma & Grill House, Crispy Chicken Co. and
-Sweet & Sip (password `strongpass123`), fetches free-licence photos from the
-Pexels CDN, uploads them through `POST /api/uploads`, and creates each
-merchant's categories and products. It is safe to re-run: existing accounts are
-reused and duplicate categories or dishes are skipped.
+That script calls `POST /api/admin/seed`, which runs the same seeder, so the
+two can never drift. It registers Trattoria Napoli, Shawarma & Grill House,
+Crispy Chicken Co. and Sweet & Sip (password `strongpass123`) with their own
+categories, menus and images from `public/images/dishes`. Re-running is safe:
+existing accounts are reused and duplicate categories or dishes are skipped.
