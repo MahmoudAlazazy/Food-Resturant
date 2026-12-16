@@ -14,12 +14,13 @@ const restaurantAccountsRepository = {
   count() {
     return store.restaurantAccounts.length;
   },
-  insert({ email, passwordHash, restaurantName }) {
+  insert({ email, passwordHash, restaurantName, restaurantId }) {
     const account = {
       id: `restaurant-${store.nextRestaurantAccountId}`,
       email: String(email).trim().toLowerCase(),
       passwordHash,
       restaurantName,
+      restaurantId,
       createdAt: new Date().toISOString(),
     };
     store.nextRestaurantAccountId += 1;

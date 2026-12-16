@@ -62,10 +62,10 @@ const call = async (method, path, { body, headers } = {}) => {
   return { status: response.status, body: text ? JSON.parse(text) : null };
 };
 
+// No restaurantId: a signed-in account always creates on the restaurant it owns.
 const dish = (over = {}) => ({
   id: 'test-dish',
   name: 'Test dish',
-  restaurantId: 'pizza-31',
   categoryId: 'cat-pizza',
   priceEgp: 500,
   ...over,
@@ -171,33 +171,41 @@ test('a dish id that already exists is a 409', async () => {
 });
 
 test('patching hides an unavailable dish from the app but keeps it for the admin', async () => {
-  const patched = await call('PATCH', '/api/admin/dishes/margherita', {
+  const created = await call('POST', '/api/admin/dishes', { body: dish() });
+  assert.equal(created.status, 201);
+  const patched = await call('PATCH', '/api/admin/dishes/test-dish', {
     body: { priceEgp: 700, isAvailable: false },
   });
   assert.equal(patched.status, 200);
   assert.equal(patched.body.data.priceEgp, 700);
-  assert.equal(patched.body.data.name, 'Margherita');
+  assert.equal(patched.body.data.name, 'Test dish');
 
   const publicList = await call('GET', '/api/dishes', { headers: PLAIN });
-  assert.ok(!publicList.body.data.some((item) => item.id === 'margherita'));
+  assert.ok(!publicList.body.data.some((item) => item.id === 'test-dish'));
 
   const adminList = await call('GET', '/api/admin/dishes?includeHidden=true');
-  assert.ok(adminList.body.data.some((item) => item.id === 'margherita'));
+  assert.ok(adminList.body.data.some((item) => item.id === 'test-dish'));
+  assert.ok(!adminList.body.data.some((item) => item.id === 'margherita'), 'another restaurant\'s dish stays out');
 });
 
 test('an old price that is not above the price is refused', async () => {
-  const res = await call('PATCH', '/api/admin/dishes/margherita', { body: { oldPriceEgp: 100 } });
+  await call('POST', '/api/admin/dishes', { body: dish({ priceEgp: 500 }) });
+  const res = await call('PATCH', '/api/admin/dishes/test-dish', { body: { oldPriceEgp: 100 } });
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'invalid_price_pair');
 });
 
 test('deleting a dish takes it out of the catalog and its restaurant', async () => {
-  const removed = await call('DELETE', '/api/admin/dishes/margherita');
+  const created = await call('POST', '/api/admin/dishes', { body: dish() });
+  assert.equal(created.status, 201);
+  const restaurantId = created.body.data.restaurantId;
+  const removed = await call('DELETE', '/api/admin/dishes/test-dish');
   assert.equal(removed.status, 204);
-  const dishAfter = await call('GET', '/api/dishes/margherita', { headers: PLAIN });
+  const dishAfter = await call('GET', '/api/dishes/test-dish', { headers: PLAIN });
   assert.equal(dishAfter.status, 404);
-  const restaurant = await call('GET', '/api/restaurants/pizza-31', { headers: PLAIN });
-  assert.ok(!restaurant.body.data.dishIds.includes('margherita'));
+  const restaurant = await call('GET', `/api/restaurants/${restaurantId}`, { headers: PLAIN });
+  assert.ok(!restaurant.body.data.dishIds.includes('test-dish'));
+  assert.equal((await call('DELETE', '/api/admin/dishes/margherita')).status, 404, 'another restaurant\'s dish cannot be deleted');
 });
 
 test('categories, restaurants and offers can be created, patched and deleted', async () => {

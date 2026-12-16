@@ -3,13 +3,15 @@ class RestaurantAccount {
     required this.id,
     required this.email,
     required this.restaurantName,
+    this.restaurantId = '',
   });
-  final String id, email, restaurantName;
+  final String id, email, restaurantName, restaurantId;
 
   Map<String, Object?> toJson() => {
     'id': id,
     'email': email,
     'restaurantName': restaurantName,
+    'restaurantId': restaurantId,
   };
 
   static RestaurantAccount? fromJson(Object? value) {
@@ -18,7 +20,14 @@ class RestaurantAccount {
     final email = value['email'];
     final name = value['restaurantName'];
     if (id is! String || email is! String || name is! String) return null;
-    return RestaurantAccount(id: id, email: email, restaurantName: name);
+    return RestaurantAccount(
+      id: id,
+      email: email,
+      restaurantName: name,
+      restaurantId: value['restaurantId'] is String
+          ? value['restaurantId'] as String
+          : '',
+    );
   }
 }
 

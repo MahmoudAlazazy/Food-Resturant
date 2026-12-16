@@ -5,16 +5,20 @@ const adminCatalogService = require('../services/adminCatalog.service');
 /** Request in, service call out. No rules here. */
 const adminCatalogController = {
   dishes(req, res) {
-    res.json({ data: adminCatalogService.dishes(req.query) });
+    // A restaurant account only ever sees the dishes of the restaurant it owns.
+    const owned = req.restaurant?.restaurantId;
+    res.json({
+      data: adminCatalogService.dishes({ ...req.query, restaurantId: owned || req.query.restaurantId }),
+    });
   },
   createDish(req, res) {
-    res.status(201).json({ data: adminCatalogService.createDish(req.body) });
+    res.status(201).json({ data: adminCatalogService.createDish(req.body, req.restaurant) });
   },
   updateDish(req, res) {
-    res.json({ data: adminCatalogService.updateDish(req.params.id, req.body) });
+    res.json({ data: adminCatalogService.updateDish(req.params.id, req.body, req.restaurant) });
   },
   deleteDish(req, res) {
-    adminCatalogService.deleteDish(req.params.id);
+    adminCatalogService.deleteDish(req.params.id, req.restaurant);
     res.status(204).send();
   },
 

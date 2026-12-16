@@ -177,7 +177,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
           id: id,
           name: name.text.trim(),
           categoryId: category!,
-          restaurantId: editing ? widget.product!.restaurantId : '',
+          restaurantId: editing
+              ? widget.product!.restaurantId
+              : (widget.model.account?.restaurantId ?? ''),
           price: discounted ?? listPrice,
           oldPrice: discounted == null ? null : listPrice,
           description: description.text.trim(),

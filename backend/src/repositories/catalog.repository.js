@@ -10,6 +10,27 @@ const catalogRepository = {
   restaurants() {
     return store.restaurants;
   },
+  /** Adds a restaurant owned by a newly registered account. Seeded rows are never touched. */
+  insertRestaurant({ id, name }) {
+    const restaurant = {
+      id,
+      name,
+      address: '',
+      city: '',
+      governorate: '',
+      center: '',
+      rating: 0,
+      ratingCount: 0,
+      deliveryFeeEgp: 200,
+      deliveryMinutes: 30,
+      deliveryTimeLabel: '30 min',
+      isOpen: true,
+      image: '',
+      dishIds: [],
+    };
+    store.restaurants = [...store.restaurants, restaurant];
+    return restaurant;
+  },
   restaurantById(id) {
     return store.restaurants.find((restaurant) => restaurant.id === id) ?? null;
   },
