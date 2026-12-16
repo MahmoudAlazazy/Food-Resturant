@@ -15,6 +15,15 @@ abstract final class AppStrings {
   static const String onboardingCta = 'Get started';
   static const String onboardingSignInQuestion = 'Already have an account? ';
   static const String onboardingSignIn = 'Sign in';
+  static const String onboardingSkip = 'Skip';
+  static const String onboardingNext = 'Continue';
+  static const String onboardingDiscoverTitle = 'Discover the best of Algiers';
+  static const String onboardingDiscoverSubtitle =
+      'Hundreds of Algerian and international dishes from the restaurants '
+      'around you.';
+  static const String onboardingTrackTitle = 'Track your order live';
+  static const String onboardingTrackSubtitle =
+      'Follow your meal from the kitchen to your door, minute by minute.';
 
   // Shared labels
   static const String deliverTo = 'Deliver to';
@@ -94,6 +103,68 @@ abstract final class AppStrings {
   static const String paymentMethods = 'Payment Methods';
   static const String offers = 'Offers';
   static const String help = 'Help';
+
+  // Auth
+  static const String authHeadline = 'Delicious food,\ndelivered to you';
+  static const String loginTitle = 'Welcome Back!';
+  static const String loginSubtitle = 'Sign in to your account';
+  static const String emailHint = 'Email address';
+  static const String passwordHint = 'Password';
+  static const String fullNameHint = 'Full Name';
+  static const String phoneHint = 'Phone Number';
+  static const String confirmPasswordHint = 'Confirm Password';
+  static const String rememberMe = 'Remember me';
+  static const String forgotPassword = 'Forgot password?';
+  static const String loginCta = 'Login';
+  static const String registerTitle = 'Create Account';
+  static const String registerSubtitle =
+      'Join Madar Food and enjoy delicious meals';
+  static const String agreePrefix = 'I agree to the ';
+  static const String terms = 'Terms & Conditions';
+  static const String agreeMiddle = ' and ';
+  static const String privacy = 'Privacy Policy';
+  static const String registerCta = 'Register';
+  static const String orDivider = 'or';
+  static const String continueWithGoogle = 'Continue with Google';
+  static const String noAccount = "Don't have an account? ";
+  static const String haveAccount = 'Already have an account? ';
+  static const String registerLink = 'Register';
+  static const String loginLink = 'Login';
+  static const String forgotTitle = 'Forgot Password?';
+  static const String forgotSubtitle =
+      'Enter the email linked to your account and we will send you a '
+      'verification code.';
+  static const String sendCode = 'Send Code';
+  static const String backToLogin = 'Back to Login';
+  static const String verifyTitle = 'Verify Code';
+  static const String verifySubtitle = 'Enter the 6 digit code we sent to ';
+  static const String verifyCta = 'Verify';
+  static const String resendCode = 'Resend code';
+  static const String resendIn = 'Resend code in ';
+  static const String resetTitle = 'Reset Password';
+  static const String resetSubtitle =
+      'Choose a new password for your account.';
+  static const String resetCta = 'Reset Password';
+  static const String successTitle = 'All set!';
+  static const String successRegisterBody =
+      'Your account is ready. Start exploring the best food around you.';
+  static const String successResetBody =
+      'Your password has been changed. Sign in with your new password.';
+  static const String successContinue = 'Continue';
+  static const String successGoToLogin = 'Back to Login';
+
+  // Validation
+  static const String errorRequired = 'This field is required';
+  static const String errorEmail = 'Enter a valid email address';
+  static const String errorPhone = 'Enter a valid phone number';
+  static const String errorPassword =
+      'Use 8 characters or more with letters and numbers';
+  static const String errorMismatch = 'Passwords do not match';
+  static const String errorCode = 'Enter the 6 digit code';
+  static const String errorTerms = 'Please accept the terms to continue';
+  static const String errorCredentials = 'Email or password is not correct';
+  static const String demoAccountEmail = 'amine@madar.food';
+  static const String errorUnknown = 'Something went wrong. Try again.';
 
   // Bottom navigation
   static const String navHome = 'Home';

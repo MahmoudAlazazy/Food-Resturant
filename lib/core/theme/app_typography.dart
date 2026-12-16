@@ -110,6 +110,54 @@ abstract final class AppTypography {
     color: AppColors.textSecondary,
   );
 
+  static const TextStyle authTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 26,
+    height: 1.15,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle authPhotoTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 21,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle authField = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    height: 1.3,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle authHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    height: 1.3,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static const TextStyle authLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    height: 1.3,
+    fontWeight: FontWeight.w700,
+    color: AppColors.primary,
+  );
+
+  static const TextStyle authError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    height: 1.3,
+    fontWeight: FontWeight.w500,
+    color: AppColors.danger,
+  );
+
   static const TextStyle seeAll = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,

@@ -12,6 +12,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon,
     this.height = AppSizes.primaryButtonHeight,
     this.trailingLabel,
+    this.labelColor = AppColors.black,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final String? trailingLabel;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,18 +42,18 @@ class PrimaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (leadingIcon != null) ...<Widget>[
-              Icon(leadingIcon, size: 18, color: AppColors.black),
+              Icon(leadingIcon, size: 18, color: labelColor),
               const SizedBox(width: AppSpacing.sm),
             ],
             Text(
               label,
-              style: AppTypography.button.copyWith(color: AppColors.black),
+              style: AppTypography.button.copyWith(color: labelColor),
             ),
             if (trailing != null) ...<Widget>[
               const SizedBox(width: AppSpacing.xs),
               Text(
                 trailing,
-                style: AppTypography.button.copyWith(color: AppColors.black),
+                style: AppTypography.button.copyWith(color: labelColor),
               ),
             ],
           ],

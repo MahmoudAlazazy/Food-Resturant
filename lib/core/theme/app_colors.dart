@@ -17,4 +17,11 @@ abstract final class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
   static const Color overlay = Color(0x99101113);
+
+  // Auth screens, sampled from the sign in / create account reference.
+  static const Color authCard = Color(0xFF0B0D0C);
+  static const Color authField = Color(0xFF1F2120);
+  static const Color authFieldBorder = Color(0xFF2C2F2D);
+  static const Color authOutline = Color(0xFF3C403E);
+  static const Color danger = Color(0xFFFF5C5C);
 }

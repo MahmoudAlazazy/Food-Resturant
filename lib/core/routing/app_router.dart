@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/presentation/pages/auth_success_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/auth/presentation/pages/reset_password_page.dart';
+import '../../features/auth/presentation/pages/verify_code_page.dart';
 import '../../features/main/presentation/main_tab.dart';
 import '../../features/main/presentation/pages/main_shell_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -8,6 +14,8 @@ import '../../features/orders/presentation/pages/your_orders_page.dart';
 import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/restaurants/presentation/pages/restaurant_detail_page.dart';
 import '../../features/restaurants/presentation/pages/restaurants_page.dart';
+import '../../features/splash/presentation/pages/splash_page.dart';
+import '../constants/app_strings.dart';
 import 'app_routes.dart';
 
 /// Central route table. Screens that need data receive it through the route
@@ -15,6 +23,25 @@ import 'app_routes.dart';
 abstract final class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case AppRoutes.splash:
+        return _page(const SplashPage(), settings);
+      case AppRoutes.login:
+        return _page(const LoginPage(), settings);
+      case AppRoutes.register:
+        return _page(const RegisterPage(), settings);
+      case AppRoutes.forgotPassword:
+        return _page(const ForgotPasswordPage(), settings);
+      case AppRoutes.verifyCode:
+        return _page(
+          VerifyCodePage(
+            email: _stringArgument(settings, AppStrings.demoAccountEmail),
+          ),
+          settings,
+        );
+      case AppRoutes.resetPassword:
+        return _page(ResetPasswordPage(args: _resetArgs(settings)), settings);
+      case AppRoutes.authSuccess:
+        return _page(AuthSuccessPage(args: _successArgs(settings)), settings);
       case AppRoutes.main:
         return _page(
           MainShellPage(initialTab: _mainTab(settings.arguments)),
@@ -77,6 +104,30 @@ abstract final class AppRouter {
   static String _stringArgument(RouteSettings settings, String fallback) {
     final Object? arguments = settings.arguments;
     return arguments is String ? arguments : fallback;
+  }
+
+  static ResetPasswordArgs _resetArgs(RouteSettings settings) {
+    final Object? arguments = settings.arguments;
+    if (arguments is ResetPasswordArgs) {
+      return arguments;
+    }
+    return const ResetPasswordArgs(
+      email: AppStrings.demoAccountEmail,
+      code: '',
+    );
+  }
+
+  static AuthSuccessArgs _successArgs(RouteSettings settings) {
+    final Object? arguments = settings.arguments;
+    if (arguments is AuthSuccessArgs) {
+      return arguments;
+    }
+    return const AuthSuccessArgs(
+      title: AppStrings.successTitle,
+      body: AppStrings.successRegisterBody,
+      ctaLabel: AppStrings.successContinue,
+      destination: AppRoutes.main,
+    );
   }
 
   static MainTab _mainTab(Object? arguments) {

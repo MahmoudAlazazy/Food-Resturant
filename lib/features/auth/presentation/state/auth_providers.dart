@@ -1,0 +1,144 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/errors/app_failure.dart';
+import '../../data/repositories/local_auth_repository.dart';
+import '../../domain/entities/auth_user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../../domain/usecases/register_account.dart';
+import '../../domain/usecases/request_password_reset.dart';
+import '../../domain/usecases/reset_password.dart';
+import '../../domain/usecases/sign_in.dart';
+import '../../domain/usecases/verify_reset_code.dart';
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => const LocalAuthRepository(),
+);
+
+final signInUseCaseProvider = Provider<SignIn>(
+  (ref) => SignIn(ref.watch(authRepositoryProvider)),
+);
+
+final registerAccountUseCaseProvider = Provider<RegisterAccount>(
+  (ref) => RegisterAccount(ref.watch(authRepositoryProvider)),
+);
+
+final requestPasswordResetUseCaseProvider = Provider<RequestPasswordReset>(
+  (ref) => RequestPasswordReset(ref.watch(authRepositoryProvider)),
+);
+
+final verifyResetCodeUseCaseProvider = Provider<VerifyResetCode>(
+  (ref) => VerifyResetCode(ref.watch(authRepositoryProvider)),
+);
+
+final resetPasswordUseCaseProvider = Provider<ResetPassword>(
+  (ref) => ResetPassword(ref.watch(authRepositoryProvider)),
+);
+
+/// Busy flag, last failure and the signed in account.
+class AuthState {
+  const AuthState({this.busy = false, this.error, this.user});
+
+  final bool busy;
+  final String? error;
+  final AuthUser? user;
+
+  bool get isSignedIn => user != null;
+
+  AuthState copyWith({
+    bool? busy,
+    String? error,
+    AuthUser? user,
+    bool clearError = false,
+  }) {
+    return AuthState(
+      busy: busy ?? this.busy,
+      error: clearError ? null : (error ?? this.error),
+      user: user ?? this.user,
+    );
+  }
+}
+
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
+
+final sessionUserProvider = Provider<AuthUser?>(
+  (ref) => ref.watch(authControllerProvider).user,
+);
+
+class AuthController extends Notifier<AuthState> {
+  @override
+  AuthState build() => const AuthState();
+
+  Future<bool> signIn({required String email, required String password}) {
+    return _run(() => ref.read(signInUseCaseProvider)(email: email, password: password));
+  }
+
+  Future<bool> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) {
+    return _run(
+      () => ref.read(registerAccountUseCaseProvider)(
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+      ),
+    );
+  }
+
+  Future<bool> requestResetCode({required String email}) {
+    return _runVoid(
+      () => ref.read(requestPasswordResetUseCaseProvider)(email: email),
+    );
+  }
+
+  Future<bool> verifyCode({required String email, required String code}) {
+    return _runVoid(
+      () => ref.read(verifyResetCodeUseCaseProvider)(email: email, code: code),
+    );
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) {
+    return _runVoid(
+      () => ref.read(resetPasswordUseCaseProvider)(
+        email: email,
+        code: code,
+        password: password,
+      ),
+    );
+  }
+
+  void signOut() => state = const AuthState();
+
+  Future<bool> _run(Future<AuthUser> Function() action) async {
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      final AuthUser user = await action();
+      state = AuthState(user: user);
+      return true;
+    } on AppFailure catch (failure) {
+      state = state.copyWith(busy: false, error: failure.message);
+      return false;
+    }
+  }
+
+  Future<bool> _runVoid(Future<void> Function() action) async {
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      await action();
+      state = state.copyWith(busy: false, clearError: true);
+      return true;
+    } on AppFailure catch (failure) {
+      state = state.copyWith(busy: false, error: failure.message);
+      return false;
+    }
+  }
+}

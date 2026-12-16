@@ -11,3 +11,18 @@ sealed class AppFailure implements Exception {
 final class DataFailure extends AppFailure {
   const DataFailure(super.message);
 }
+
+/// Why a sign in, registration or password reset was refused.
+enum AuthFailureReason {
+  invalidCredentials,
+  emailInUse,
+  unknownEmail,
+  wrongCode,
+  termsNotAccepted,
+}
+
+final class AuthFailure extends AppFailure {
+  const AuthFailure(this.reason, super.message);
+
+  final AuthFailureReason reason;
+}

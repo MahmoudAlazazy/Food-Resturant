@@ -1,6 +1,13 @@
 /// Named routes of the app.
 abstract final class AppRoutes {
+  static const String splash = '/splash';
   static const String onboarding = '/';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+  static const String verifyCode = '/verify-code';
+  static const String resetPassword = '/reset-password';
+  static const String authSuccess = '/auth-success';
   static const String main = '/main';
   static const String mainExplore = '/main/explore';
   static const String mainFavorites = '/main/favorites';
