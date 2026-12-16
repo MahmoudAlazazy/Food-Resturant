@@ -131,7 +131,7 @@ const openapi = {
           { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
         ],
         responses: {
-          200: { description: '`data` contains items, page, pageSize, total, and totalPages. Each item includes a unique admin `id` and a display `orderNumber`, status, restaurant, item count, and EGP totals.' },
+          200: { description: '`data` contains items, page, pageSize, total, and totalPages. Each item includes a unique admin `id` and a display `orderNumber`, customerName, customerPhone, deliveryAddress, paymentMethodLabel, status, restaurant, item count, and EGP totals.' },
           400: { description: 'Invalid query' },
           401: { description: 'Missing or invalid X-Admin-Key' },
         },
@@ -140,7 +140,7 @@ const openapi = {
     '/api/admin/orders/{id}': {
       get: {
         summary: 'Read one POS order with its items',
-        description: 'Use the admin ID returned by the order list. A plain order number is accepted only if unique. Customer contact, address, and payment details are not returned.',
+        description: 'Use the admin ID returned by the order list. A plain order number is accepted only if unique. The response carries the customer name and phone, the delivery address and the payment method label, plus the item lines and EGP totals.',
         security: [{ AdminKey: [] }],
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: { 200: { description: 'Order summary and item lines' }, 401: { description: 'Missing or invalid X-Admin-Key' }, 404: { description: 'Order not found' }, 409: { description: 'Ambiguous order number; use the admin ID from the list' } },
@@ -231,7 +231,7 @@ const openapi = {
           },
         },
         responses: {
-          201: { description: 'account created, returns a session token' },
+          201: { description: 'account created, returns a session token and the account with the restaurantId it now owns' },
           409: { description: 'an account with this email already exists' },
         },
       },

@@ -495,7 +495,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   Widget _card(MenuCategory row, {required bool asList}) {
-    final image = ProductImage(model.categoryImage(row), framed: true);
+    final cover = ProductImage(model.categoryImage(row));
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -531,50 +531,67 @@ class _CategoriesPageState extends State<CategoriesPage> {
         ),
       ],
     );
+    if (asList) {
+      return Container(
+        decoration: surface(radius: 15),
+        padding: const EdgeInsets.all(7),
+        child: Wrap(
+          spacing: 10,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: 58,
+              height: 48,
+              child: ProductImage(model.categoryImage(row), framed: true),
+            ),
+            Text(row.name),
+            StatusBadge(row.active),
+            actions,
+          ],
+        ),
+      );
+    }
     return Container(
       decoration: surface(radius: 15),
-      padding: const EdgeInsets.all(7),
-      child: asList
-          ? Wrap(
-              spacing: 10,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 110,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                SizedBox(width: 58, height: 48, child: image),
-                Text(row.name),
-                StatusBadge(row.active),
-                actions,
-              ],
-            )
-          : Column(
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: image,
-                      ),
-                      Positioned(
-                        right: 1,
-                        top: 1,
-                        child: StatusBadge(row.active),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  row.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                actions,
+                cover,
+                Positioned(top: 9, right: 9, child: StatusBadge(row.active)),
               ],
             ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    row.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      letterSpacing: -.3,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  actions,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -13,16 +13,26 @@ const imageUrl = (folder, id) => `${config.publicBaseUrl}/images/${folder}/${id}
  * type; anything new gets a safe default so an older app never breaks.
  */
 const adminCatalogService = {
-  dishes({ includeHidden }) {
-    const dishes = catalogRepository.dishes();
+  dishes({ includeHidden, restaurantId }) {
+    const dishes = catalogRepository.dishes().filter(
+      (dish) => !restaurantId || dish.restaurantId === restaurantId,
+    );
     return includeHidden ? dishes : dishes.filter((dish) => dish.isAvailable !== false);
   },
 
-  createDish(input) {
+  /** A dish is always created on the restaurant the caller owns, when it owns one. */
+  createDish(input, owner) {
     if (catalogRepository.dishById(input.id)) {
       throw ApiError.conflict('dish_exists', `A dish with id ${input.id} already exists`);
     }
-    input.restaurantId = input.restaurantId ?? catalogRepository.restaurants()[0].id;
+    if (owner?.restaurantId && input.restaurantId && input.restaurantId !== owner.restaurantId) {
+      throw ApiError.badRequest(
+        'restaurant_not_found',
+        `No restaurant with id ${input.restaurantId}`,
+      );
+    }
+    input.restaurantId =
+      owner?.restaurantId ?? input.restaurantId ?? catalogRepository.restaurants()[0].id;
     this.assertRestaurant(input.restaurantId);
     this.assertCategory(input.categoryId);
     const dish = {
@@ -51,18 +61,23 @@ const adminCatalogService = {
     return adminRepository.insertDish(dish);
   },
 
-  updateDish(id, patch) {
+  updateDish(id, patch, owner) {
     const existing = catalogRepository.dishById(id);
-    if (!existing) {
+    if (!existing || (owner?.restaurantId && existing.restaurantId !== owner.restaurantId)) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }
+    if (owner?.restaurantId) delete patch.restaurantId;
     if (patch.restaurantId !== undefined) this.assertRestaurant(patch.restaurantId);
     if (patch.categoryId !== undefined) this.assertCategory(patch.categoryId);
     this.assertPricePair({ ...existing, ...patch });
     return adminRepository.updateDish(id, patch);
   },
 
-  deleteDish(id) {
+  deleteDish(id, owner) {
+    const existing = catalogRepository.dishById(id);
+    if (owner?.restaurantId && existing && existing.restaurantId !== owner.restaurantId) {
+      throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
+    }
     if (!adminRepository.deleteDish(id)) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }

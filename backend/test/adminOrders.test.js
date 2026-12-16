@@ -34,7 +34,7 @@ test('admin order list, detail and stats reject missing or invalid credentials',
   }
 });
 
-test('orders filter, paginate, sort newest first and do not expose customer data', async () => {
+test('orders filter, paginate, sort newest first and expose the customer the dashboard shows', async () => {
   const placed = makeOrder('user-1');
   const list = await get('/api/admin/orders?page=1&pageSize=1');
   assert.equal(list.status, 200);
@@ -43,6 +43,10 @@ test('orders filter, paginate, sort newest first and do not expose customer data
   assert.equal(list.body.data.totalPages, 4);
   assert.equal(list.body.data.items.length, 1);
   assert.equal(list.body.data.items[0].orderNumber, placed.id);
+  assert.equal(list.body.data.items[0].customerName, 'Amine');
+  assert.equal(list.body.data.items[0].customerPhone, '+213 550 12 34 56');
+  assert.match(list.body.data.items[0].deliveryAddress, /Home/);
+  assert.match(list.body.data.items[0].paymentMethodLabel, /Visa/);
   safe(list.body.data.items[0]);
   const delivered = (await get('/api/admin/orders?status=delivered&page=2&pageSize=2')).body.data;
   assert.equal(delivered.total, 3);

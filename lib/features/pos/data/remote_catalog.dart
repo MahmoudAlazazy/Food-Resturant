@@ -212,7 +212,7 @@ class RemoteCatalog implements CatalogRepository {
         if (!editing) 'id': draft.id,
         'name': draft.name,
         'categoryId': draft.categoryId,
-        'restaurantId': draft.restaurantId,
+        if (draft.restaurantId.isNotEmpty) 'restaurantId': draft.restaurantId,
         'priceEgp': draft.price,
         if (draft.oldPrice != null)
           'oldPriceEgp': draft.oldPrice

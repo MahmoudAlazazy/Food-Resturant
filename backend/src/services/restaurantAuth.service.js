@@ -1,6 +1,8 @@
 'use strict';
 
 const restaurantAccountsRepository = require('../repositories/restaurantAccounts.repository');
+const catalogRepository = require('../repositories/catalog.repository');
+const { store } = require('../repositories/store');
 const passwordService = require('./password.service');
 const tokenService = require('./token.service');
 const ApiError = require('../errors/ApiError');
@@ -12,6 +14,7 @@ const restaurantAuthService = {
       id: account.id,
       email: account.email,
       restaurantName: account.restaurantName,
+      restaurantId: account.restaurantId ?? '',
       createdAt: account.createdAt,
     };
   },
@@ -20,10 +23,16 @@ const restaurantAuthService = {
     if (restaurantAccountsRepository.byEmail(email)) {
       throw ApiError.conflict('email_in_use', 'An account with this email already exists');
     }
+    // Every account owns exactly one restaurant, created here and never shared
+    // with the seeded restaurants the shopper app ships with.
+    const restaurantId = `restaurant-owner-${store.nextRestaurantId}`;
+    store.nextRestaurantId += 1;
+    catalogRepository.insertRestaurant({ id: restaurantId, name: restaurantName });
     const account = restaurantAccountsRepository.insert({
       email,
       passwordHash: passwordService.hash(password),
       restaurantName,
+      restaurantId,
     });
     return {
       token: tokenService.issue(account.id),

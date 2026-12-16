@@ -177,7 +177,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
           id: id,
           name: name.text.trim(),
           categoryId: category!,
-          restaurantId: editing ? widget.product!.restaurantId : '',
+          restaurantId: editing
+              ? widget.product!.restaurantId
+              : (widget.model.account?.restaurantId ?? ''),
           price: discounted ?? listPrice,
           oldPrice: discounted == null ? null : listPrice,
           description: description.text.trim(),
@@ -1056,8 +1058,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Form(
-              key: ValueKey(version),
+              key: form,
               child: Column(
+                key: ValueKey(version),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   PageHeading(

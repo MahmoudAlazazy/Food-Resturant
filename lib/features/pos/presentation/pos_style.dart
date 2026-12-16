@@ -43,12 +43,14 @@ class GreenButton extends StatelessWidget {
         ),
       ],
     ),
-    child: TextButton.icon(
+    child: FilledButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 21),
       label: Text(label),
-      style: TextButton.styleFrom(
+      style: FilledButton.styleFrom(
+        backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
+        shadowColor: Colors.transparent,
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 19),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

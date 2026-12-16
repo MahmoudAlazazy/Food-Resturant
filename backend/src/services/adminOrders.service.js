@@ -2,6 +2,8 @@
 
 const { createHash } = require('node:crypto');
 const ordersRepository = require('../repositories/orders.repository');
+const accountRepository = require('../repositories/account.repository');
+const ordersService = require('./orders.service');
 const catalogRepository = require('../repositories/catalog.repository');
 const ApiError = require('../errors/ApiError');
 const { orderTotals } = require('../domain/orderTotals');
@@ -12,9 +14,35 @@ function adminId({ userId, order }) {
   return createHash('sha256').update(JSON.stringify([userId, order.id])).digest('base64url');
 }
 
+/** Name and phone of the customer who placed the order, or nulls when the account is gone. */
+function customerOf(userId) {
+  try {
+    const profile = accountRepository.profile(userId);
+    return { customerName: profile.name ?? null, customerPhone: profile.phone ?? null };
+  } catch (_) {
+    return { customerName: null, customerPhone: null };
+  }
+}
+
+/** The delivery address and the card on the order, as the detail dialog shows them. */
+function deliveryOf(order) {
+  const { address, paymentMethod } = ordersService.accountOf(order);
+  const deliveryAddress = address
+    ? [address.label, address.line, address.city].filter(Boolean).join(' · ')
+    : null;
+  const payment = paymentMethod
+    ? [paymentMethod.brand, paymentMethod.last4 ? `···· ${paymentMethod.last4}` : '']
+        .filter(Boolean)
+        .join(' ')
+    : null;
+  return { deliveryAddress, paymentMethodLabel: payment };
+}
+
 function summary(entry) {
   const { order } = entry;
   return {
+    ...customerOf(entry.userId),
+    ...deliveryOf(order),
     id: adminId(entry),
     orderNumber: order.id,
     restaurantId: order.restaurantId,
