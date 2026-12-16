@@ -1,0 +1,34 @@
+'use strict';
+
+const { Router } = require('express');
+const controller = require('../controllers/adminCatalog.controller');
+const validate = require('../middleware/validate');
+const adminAuth = require('../middleware/adminAuth');
+const dto = require('../dtos/adminCatalog.dto');
+
+const router = Router();
+
+// Everything under /admin needs the X-Admin-Key header.
+router.use('/admin', adminAuth);
+
+router.get('/admin/dishes', validate(dto.adminListQuery, 'query'), controller.dishes);
+router.post('/admin/dishes', validate(dto.createDish), controller.createDish);
+router.patch('/admin/dishes/:id', validate(dto.updateDish), controller.updateDish);
+router.delete('/admin/dishes/:id', controller.deleteDish);
+
+router.get('/admin/categories', validate(dto.adminListQuery, 'query'), controller.categories);
+router.post('/admin/categories', validate(dto.createCategory), controller.createCategory);
+router.patch('/admin/categories/:id', validate(dto.updateCategory), controller.updateCategory);
+router.delete('/admin/categories/:id', controller.deleteCategory);
+
+router.get('/admin/restaurants', validate(dto.adminListQuery, 'query'), controller.restaurants);
+router.post('/admin/restaurants', validate(dto.createRestaurant), controller.createRestaurant);
+router.patch('/admin/restaurants/:id', validate(dto.updateRestaurant), controller.updateRestaurant);
+router.delete('/admin/restaurants/:id', controller.deleteRestaurant);
+
+router.get('/admin/offers', validate(dto.adminListQuery, 'query'), controller.offers);
+router.post('/admin/offers', validate(dto.createOffer), controller.createOffer);
+router.patch('/admin/offers/:id', validate(dto.updateOffer), controller.updateOffer);
+router.delete('/admin/offers/:id', controller.deleteOffer);
+
+module.exports = router;

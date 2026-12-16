@@ -1,0 +1,381 @@
+'use strict';
+
+const { isEmail, isPositiveInt, isNonEmptyString, text } = require('./validators');
+
+const isUrl = (value) => {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return false;
+  }
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const isSlug = (value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+
+const isNumberInRange = (value, min, max) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+
+function idField(body, errors, required) {
+  if (body.id === undefined) {
+    if (required) {
+      errors.push({ field: 'id', message: 'is required' });
+    }
+    return undefined;
+  }
+  if (!isSlug(body.id)) {
+    errors.push({ field: 'id', message: 'must be a lowercase slug such as chicken-shawarma' });
+    return undefined;
+  }
+  return body.id;
+}
+
+function optionalText(body, errors, field, { min = 1, max = 200 } = {}) {
+  if (body[field] === undefined) {
+    return undefined;
+  }
+  const result = text(body[field], { field, min, max });
+  if (result.error) {
+    errors.push(result.error);
+    return undefined;
+  }
+  return result.value;
+}
+
+function optionalUrl(body, errors, field) {
+  if (body[field] === undefined) {
+    return undefined;
+  }
+  if (!isUrl(body[field])) {
+    errors.push({ field, message: 'must be an http or https url' });
+    return undefined;
+  }
+  return body[field].trim();
+}
+
+function optionalInt(body, errors, field, { min = 0, max = 1000000 } = {}) {
+  if (body[field] === undefined) {
+    return undefined;
+  }
+  if (!Number.isInteger(body[field]) || body[field] < min || body[field] > max) {
+    errors.push({ field, message: `must be an integer between ${min} and ${max}` });
+    return undefined;
+  }
+  return body[field];
+}
+
+function optionalDiscount(body, errors) {
+  if (body.discountPercent === undefined) {
+    return undefined;
+  }
+  if (body.discountPercent === null) {
+    return 0;
+  }
+  if (!Number.isInteger(body.discountPercent) || body.discountPercent < 0 || body.discountPercent > 100) {
+    errors.push({ field: 'discountPercent', message: 'must be an integer between 0 and 100' });
+    return undefined;
+  }
+  return body.discountPercent;
+}
+
+function optionalRating(body, errors) {
+  if (body.rating === undefined) {
+    return undefined;
+  }
+  if (!isNumberInRange(body.rating, 0, 5)) {
+    errors.push({ field: 'rating', message: 'must be a number between 0 and 5' });
+    return undefined;
+  }
+  return body.rating;
+}
+
+function optionalBoolean(body, errors, field) {
+  if (body[field] === undefined) {
+    return undefined;
+  }
+  if (typeof body[field] !== 'boolean') {
+    errors.push({ field, message: 'must be true or false' });
+    return undefined;
+  }
+  return body[field];
+}
+
+/** Body of POST /admin/dishes. */
+function createDish(body) {
+  const errors = [];
+  const value = {};
+  const id = idField(body, errors, true);
+  if (id) value.id = id;
+  const name = body.name === undefined ? undefined : text(body.name, { field: 'name', max: 80 });
+  if (!name || name.error) {
+    errors.push(name?.error ?? { field: 'name', message: 'is required' });
+  } else {
+    value.name = name.value;
+  }
+  for (const field of ['restaurantId', 'categoryId']) {
+    const result = text(body[field], { field, max: 60 });
+    if (result.error) errors.push(result.error);
+    else value[field] = result.value;
+  }
+  if (!isPositiveInt(body.priceEgp)) {
+    errors.push({ field: 'priceEgp', message: 'must be a positive integer' });
+  } else {
+    value.priceEgp = body.priceEgp;
+  }
+  const oldPrice = optionalInt(body, errors, 'oldPriceEgp', { min: 1 });
+  if (oldPrice !== undefined) value.oldPriceEgp = oldPrice;
+  const rating = optionalRating(body, errors);
+  if (rating !== undefined) value.rating = rating;
+  const ratingCount = optionalInt(body, errors, 'ratingCount');
+  if (ratingCount !== undefined) value.ratingCount = ratingCount;
+  const description = optionalText(body, errors, 'description', { max: 400 });
+  if (description !== undefined) value.description = description;
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  const isAvailable = optionalBoolean(body, errors, 'isAvailable');
+  if (isAvailable !== undefined) value.isAvailable = isAvailable;
+  const discountPercent = optionalDiscount(body, errors);
+  if (discountPercent !== undefined) value.discountPercent = discountPercent;
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+/** Body of PATCH /admin/dishes/{id}: every field optional, id never changes. */
+function updateDish(body) {
+  const errors = [];
+  const value = {};
+  if (body.id !== undefined) {
+    errors.push({ field: 'id', message: 'cannot be changed' });
+  }
+  const name = optionalText(body, errors, 'name', { max: 80 });
+  if (name !== undefined) value.name = name;
+  for (const field of ['restaurantId', 'categoryId']) {
+    const result = body[field] === undefined ? undefined : text(body[field], { field, max: 60 });
+    if (result?.error) errors.push(result.error);
+    else if (result) value[field] = result.value;
+  }
+  if (body.priceEgp !== undefined) {
+    if (!isPositiveInt(body.priceEgp)) {
+      errors.push({ field: 'priceEgp', message: 'must be a positive integer' });
+    } else {
+      value.priceEgp = body.priceEgp;
+    }
+  }
+  if (body.oldPriceEgp !== undefined) {
+    if (body.oldPriceEgp === null) {
+      value.oldPriceEgp = null;
+    } else {
+      const oldPrice = optionalInt(body, errors, 'oldPriceEgp', { min: 1 });
+      if (oldPrice !== undefined) value.oldPriceEgp = oldPrice;
+    }
+  }
+  const rating = optionalRating(body, errors);
+  if (rating !== undefined) value.rating = rating;
+  const ratingCount = optionalInt(body, errors, 'ratingCount');
+  if (ratingCount !== undefined) value.ratingCount = ratingCount;
+  const description = optionalText(body, errors, 'description', { max: 400 });
+  if (description !== undefined) value.description = description;
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  const isAvailable = optionalBoolean(body, errors, 'isAvailable');
+  if (isAvailable !== undefined) value.isAvailable = isAvailable;
+  const discountPercent = optionalDiscount(body, errors);
+  if (discountPercent !== undefined) value.discountPercent = discountPercent;
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+/** Body of POST /admin/categories. */
+function createCategory(body) {
+  const errors = [];
+  const value = {};
+  const id = idField(body, errors, true);
+  if (id) value.id = id;
+  const name = body.name === undefined ? undefined : text(body.name, { field: 'name', max: 60 });
+  if (!name || name.error) {
+    errors.push(name?.error ?? { field: 'name', message: 'is required' });
+  } else {
+    value.name = name.value;
+  }
+  const icon = body.icon === undefined ? undefined : text(body.icon, { field: 'icon', max: 30 });
+  if (!icon || icon.error) {
+    errors.push(icon?.error ?? { field: 'icon', message: 'is required' });
+  } else {
+    value.icon = icon.value;
+  }
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+function updateCategory(body) {
+  const errors = [];
+  const value = {};
+  if (body.id !== undefined) {
+    errors.push({ field: 'id', message: 'cannot be changed' });
+  }
+  const name = optionalText(body, errors, 'name', { max: 60 });
+  if (name !== undefined) value.name = name;
+  const icon = optionalText(body, errors, 'icon', { max: 30 });
+  if (icon !== undefined) value.icon = icon;
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+/** Body of POST /admin/restaurants. */
+function createRestaurant(body) {
+  const errors = [];
+  const value = {};
+  const id = idField(body, errors, true);
+  if (id) value.id = id;
+  for (const [field, max] of [['name', 80], ['address', 160]]) {
+    const result = body[field] === undefined ? undefined : text(body[field], { field, max });
+    if (!result || result.error) {
+      errors.push(result?.error ?? { field, message: 'is required' });
+    } else {
+      value[field] = result.value;
+    }
+  }
+  const rating = optionalRating(body, errors);
+  if (rating !== undefined) value.rating = rating;
+  const ratingCount = optionalInt(body, errors, 'ratingCount');
+  if (ratingCount !== undefined) value.ratingCount = ratingCount;
+  const deliveryFee = optionalInt(body, errors, 'deliveryFeeEgp');
+  if (deliveryFee !== undefined) value.deliveryFeeEgp = deliveryFee;
+  if (body.deliveryMinutes !== undefined) {
+    if (!isPositiveInt(body.deliveryMinutes) || body.deliveryMinutes > 240) {
+      errors.push({ field: 'deliveryMinutes', message: 'must be a positive integer up to 240' });
+    } else {
+      value.deliveryMinutes = body.deliveryMinutes;
+    }
+  }
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  const isOpen = optionalBoolean(body, errors, 'isOpen');
+  if (isOpen !== undefined) value.isOpen = isOpen;
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+function updateRestaurant(body) {
+  const errors = [];
+  const value = {};
+  if (body.id !== undefined) {
+    errors.push({ field: 'id', message: 'cannot be changed' });
+  }
+  for (const [field, max] of [['name', 80], ['address', 160]]) {
+    const result = optionalText(body, errors, field, { max });
+    if (result !== undefined) value[field] = result;
+  }
+  const rating = optionalRating(body, errors);
+  if (rating !== undefined) value.rating = rating;
+  const ratingCount = optionalInt(body, errors, 'ratingCount');
+  if (ratingCount !== undefined) value.ratingCount = ratingCount;
+  const deliveryFee = optionalInt(body, errors, 'deliveryFeeEgp');
+  if (deliveryFee !== undefined) value.deliveryFeeEgp = deliveryFee;
+  if (body.deliveryMinutes !== undefined) {
+    if (!isPositiveInt(body.deliveryMinutes) || body.deliveryMinutes > 240) {
+      errors.push({ field: 'deliveryMinutes', message: 'must be a positive integer up to 240' });
+    } else {
+      value.deliveryMinutes = body.deliveryMinutes;
+    }
+  }
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  const isOpen = optionalBoolean(body, errors, 'isOpen');
+  if (isOpen !== undefined) value.isOpen = isOpen;
+  const sortOrder = optionalInt(body, errors, 'sortOrder');
+  if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  return { value, errors };
+}
+
+/** Body of POST /admin/offers. */
+function createOffer(body) {
+  const errors = [];
+  const value = {};
+  const id = idField(body, errors, true);
+  if (id) value.id = id;
+  for (const [field, max] of [['title', 80], ['subtitle', 160]]) {
+    const result = body[field] === undefined ? undefined : text(body[field], { field, max });
+    if (!result || result.error) {
+      errors.push(result?.error ?? { field, message: 'is required' });
+    } else {
+      value[field] = result.value;
+    }
+  }
+  const dishId = body.dishId === undefined ? undefined : text(body.dishId, { field: 'dishId', max: 60 });
+  if (!dishId || dishId.error) {
+    errors.push(dishId?.error ?? { field: 'dishId', message: 'is required' });
+  } else {
+    value.dishId = dishId.value;
+  }
+  if (body.discountPercent !== undefined) {
+    if (!Number.isInteger(body.discountPercent) || body.discountPercent < 0 || body.discountPercent > 100) {
+      errors.push({ field: 'discountPercent', message: 'must be an integer between 0 and 100' });
+    } else {
+      value.discountPercent = body.discountPercent;
+    }
+  }
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  return { value, errors };
+}
+
+function updateOffer(body) {
+  const errors = [];
+  const value = {};
+  if (body.id !== undefined) {
+    errors.push({ field: 'id', message: 'cannot be changed' });
+  }
+  for (const [field, max] of [['title', 80], ['subtitle', 160]]) {
+    const result = optionalText(body, errors, field, { max });
+    if (result !== undefined) value[field] = result;
+  }
+  const dishId = optionalText(body, errors, 'dishId', { max: 60 });
+  if (dishId !== undefined) value.dishId = dishId;
+  if (body.discountPercent !== undefined) {
+    if (!Number.isInteger(body.discountPercent) || body.discountPercent < 0 || body.discountPercent > 100) {
+      errors.push({ field: 'discountPercent', message: 'must be an integer between 0 and 100' });
+    } else {
+      value.discountPercent = body.discountPercent;
+    }
+  }
+  const image = optionalUrl(body, errors, 'image');
+  if (image !== undefined) value.image = image;
+  return { value, errors };
+}
+
+/** Query of the admin list endpoints. */
+function adminListQuery(query) {
+  const errors = [];
+  const value = {};
+  if (query.includeHidden !== undefined) {
+    if (!['true', 'false'].includes(query.includeHidden)) {
+      errors.push({ field: 'includeHidden', message: 'must be true or false' });
+    } else {
+      value.includeHidden = query.includeHidden === 'true';
+    }
+  }
+  return { value, errors };
+}
+
+module.exports = {
+  createDish,
+  updateDish,
+  createCategory,
+  updateCategory,
+  createRestaurant,
+  updateRestaurant,
+  createOffer,
+  updateOffer,
+  adminListQuery,
+  isEmail,
+  isNonEmptyString,
+};

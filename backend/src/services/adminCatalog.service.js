@@ -1,0 +1,213 @@
+'use strict';
+
+const config = require('../config');
+const catalogRepository = require('../repositories/catalog.repository');
+const adminRepository = require('../repositories/adminCatalog.repository');
+const ApiError = require('../errors/ApiError');
+
+const imageUrl = (folder, id) => `${config.publicBaseUrl}/images/${folder}/${id}.jpg`;
+
+/**
+ * Rules for writing the catalog. Every field the app reads keeps its name and
+ * type; anything new gets a safe default so an older app never breaks.
+ */
+const adminCatalogService = {
+  dishes({ includeHidden }) {
+    const dishes = catalogRepository.dishes();
+    return includeHidden ? dishes : dishes.filter((dish) => dish.isAvailable !== false);
+  },
+
+  createDish(input) {
+    if (catalogRepository.dishById(input.id)) {
+      throw ApiError.conflict('dish_exists', `A dish with id ${input.id} already exists`);
+    }
+    this.assertRestaurant(input.restaurantId);
+    this.assertCategory(input.categoryId);
+    const dish = {
+      id: input.id,
+      restaurantId: input.restaurantId,
+      name: input.name,
+      categoryId: input.categoryId,
+      priceEgp: input.priceEgp,
+      oldPriceEgp: input.oldPriceEgp ?? null,
+      rating: input.rating ?? 0,
+      ratingCount: input.ratingCount ?? 0,
+      description: input.description ?? '',
+      image: input.image ?? imageUrl('dishes', input.id),
+      isAvailable: input.isAvailable ?? true,
+      discountPercent: input.discountPercent ?? 0,
+      sortOrder: input.sortOrder ?? this.nextSortOrder(),
+    };
+    this.assertPricePair(dish);
+    return adminRepository.insertDish(dish);
+  },
+
+  updateDish(id, patch) {
+    const existing = catalogRepository.dishById(id);
+    if (!existing) {
+      throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
+    }
+    if (patch.restaurantId !== undefined) this.assertRestaurant(patch.restaurantId);
+    if (patch.categoryId !== undefined) this.assertCategory(patch.categoryId);
+    this.assertPricePair({ ...existing, ...patch });
+    return adminRepository.updateDish(id, patch);
+  },
+
+  deleteDish(id) {
+    if (!adminRepository.deleteDish(id)) {
+      throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
+    }
+  },
+
+  categories({ includeHidden }) {
+    const categories = catalogRepository.categories();
+    return includeHidden ? categories : categories;
+  },
+
+  createCategory(input) {
+    if (catalogRepository.categories().some((category) => category.id === input.id)) {
+      throw ApiError.conflict('category_exists', `A category with id ${input.id} already exists`);
+    }
+    return adminRepository.insertCategory({
+      id: input.id,
+      name: input.name,
+      icon: input.icon,
+      sortOrder: input.sortOrder ?? this.nextSortOrder(),
+    });
+  },
+
+  updateCategory(id, patch) {
+    if (!catalogRepository.categories().some((category) => category.id === id)) {
+      throw ApiError.notFound('category_not_found', `No category with id ${id}`);
+    }
+    return adminRepository.updateCategory(id, patch);
+  },
+
+  deleteCategory(id) {
+    const used = catalogRepository.dishes().filter((dish) => dish.categoryId === id);
+    if (used.length > 0) {
+      throw ApiError.conflict(
+        'category_in_use',
+        `Category ${id} still has ${used.length} dishes; move or delete them first`,
+      );
+    }
+    if (!adminRepository.deleteCategory(id)) {
+      throw ApiError.notFound('category_not_found', `No category with id ${id}`);
+    }
+  },
+
+  restaurants({ includeHidden }) {
+    const restaurants = catalogRepository.restaurants();
+    return includeHidden ? restaurants : restaurants.filter((item) => item.isOpen !== false);
+  },
+
+  createRestaurant(input) {
+    if (catalogRepository.restaurantById(input.id)) {
+      throw ApiError.conflict('restaurant_exists', `A restaurant with id ${input.id} already exists`);
+    }
+    return adminRepository.insertRestaurant({
+      id: input.id,
+      name: input.name,
+      address: input.address,
+      rating: input.rating ?? 0,
+      ratingCount: input.ratingCount ?? 0,
+      deliveryFeeEgp: input.deliveryFeeEgp ?? 0,
+      deliveryMinutes: input.deliveryMinutes ?? 30,
+      image: input.image ?? imageUrl('restaurants', input.id),
+      isOpen: input.isOpen ?? true,
+      deliveryTimeLabel: `${input.deliveryMinutes ?? 30} min`,
+      dishIds: [],
+      sortOrder: input.sortOrder ?? this.nextSortOrder(),
+    });
+  },
+
+  updateRestaurant(id, patch) {
+    const existing = catalogRepository.restaurantById(id);
+    if (!existing) {
+      throw ApiError.notFound('restaurant_not_found', `No restaurant with id ${id}`);
+    }
+    const next = { ...patch };
+    if (patch.deliveryMinutes !== undefined) {
+      next.deliveryTimeLabel = `${patch.deliveryMinutes} min`;
+    }
+    return adminRepository.updateRestaurant(id, next);
+  },
+
+  deleteRestaurant(id) {
+    const dishes = catalogRepository.dishes().filter((dish) => dish.restaurantId === id);
+    if (dishes.length > 0) {
+      throw ApiError.conflict(
+        'restaurant_in_use',
+        `Restaurant ${id} still has ${dishes.length} dishes; move or delete them first`,
+      );
+    }
+    if (!adminRepository.deleteRestaurant(id)) {
+      throw ApiError.notFound('restaurant_not_found', `No restaurant with id ${id}`);
+    }
+  },
+
+  offers({ includeHidden }) {
+    return catalogRepository.offers();
+  },
+
+  createOffer(input) {
+    if (catalogRepository.offers().some((offer) => offer.id === input.id)) {
+      throw ApiError.conflict('offer_exists', `An offer with id ${input.id} already exists`);
+    }
+    if (!catalogRepository.dishById(input.dishId)) {
+      throw ApiError.badRequest('dish_not_found', `No dish with id ${input.dishId}`);
+    }
+    return adminRepository.insertOffer({
+      id: input.id,
+      title: input.title,
+      subtitle: input.subtitle,
+      dishId: input.dishId,
+      discountPercent: input.discountPercent ?? 0,
+      image: input.image ?? imageUrl('offers', input.id),
+    });
+  },
+
+  updateOffer(id, patch) {
+    if (!catalogRepository.offers().some((offer) => offer.id === id)) {
+      throw ApiError.notFound('offer_not_found', `No offer with id ${id}`);
+    }
+    if (patch.dishId !== undefined && !catalogRepository.dishById(patch.dishId)) {
+      throw ApiError.badRequest('dish_not_found', `No dish with id ${patch.dishId}`);
+    }
+    return adminRepository.updateOffer(id, patch);
+  },
+
+  deleteOffer(id) {
+    if (!adminRepository.deleteOffer(id)) {
+      throw ApiError.notFound('offer_not_found', `No offer with id ${id}`);
+    }
+  },
+
+  assertRestaurant(id) {
+    if (!catalogRepository.restaurantById(id)) {
+      throw ApiError.badRequest('restaurant_not_found', `No restaurant with id ${id}`);
+    }
+  },
+
+  assertCategory(id) {
+    if (!catalogRepository.categories().some((category) => category.id === id)) {
+      throw ApiError.badRequest('category_not_found', `No category with id ${id}`);
+    }
+  },
+
+  assertPricePair(dish) {
+    if (dish.oldPriceEgp !== null && dish.oldPriceEgp !== undefined && dish.oldPriceEgp <= dish.priceEgp) {
+      throw ApiError.badRequest(
+        'invalid_price_pair',
+        'oldPriceEgp must be higher than priceEgp',
+      );
+    }
+  },
+
+  nextSortOrder() {
+    const orders = catalogRepository.dishes().map((dish) => dish.sortOrder ?? 0);
+    return orders.length === 0 ? 0 : Math.max(...orders) + 1;
+  },
+};
+
+module.exports = adminCatalogService;

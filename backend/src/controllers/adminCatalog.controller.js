@@ -1,0 +1,64 @@
+'use strict';
+
+const adminCatalogService = require('../services/adminCatalog.service');
+
+/** Request in, service call out. No rules here. */
+const adminCatalogController = {
+  dishes(req, res) {
+    res.json({ data: adminCatalogService.dishes(req.query) });
+  },
+  createDish(req, res) {
+    res.status(201).json({ data: adminCatalogService.createDish(req.body) });
+  },
+  updateDish(req, res) {
+    res.json({ data: adminCatalogService.updateDish(req.params.id, req.body) });
+  },
+  deleteDish(req, res) {
+    adminCatalogService.deleteDish(req.params.id);
+    res.status(204).send();
+  },
+
+  categories(req, res) {
+    res.json({ data: adminCatalogService.categories(req.query) });
+  },
+  createCategory(req, res) {
+    res.status(201).json({ data: adminCatalogService.createCategory(req.body) });
+  },
+  updateCategory(req, res) {
+    res.json({ data: adminCatalogService.updateCategory(req.params.id, req.body) });
+  },
+  deleteCategory(req, res) {
+    adminCatalogService.deleteCategory(req.params.id);
+    res.status(204).send();
+  },
+
+  restaurants(req, res) {
+    res.json({ data: adminCatalogService.restaurants(req.query) });
+  },
+  createRestaurant(req, res) {
+    res.status(201).json({ data: adminCatalogService.createRestaurant(req.body) });
+  },
+  updateRestaurant(req, res) {
+    res.json({ data: adminCatalogService.updateRestaurant(req.params.id, req.body) });
+  },
+  deleteRestaurant(req, res) {
+    adminCatalogService.deleteRestaurant(req.params.id);
+    res.status(204).send();
+  },
+
+  offers(req, res) {
+    res.json({ data: adminCatalogService.offers(req.query) });
+  },
+  createOffer(req, res) {
+    res.status(201).json({ data: adminCatalogService.createOffer(req.body) });
+  },
+  updateOffer(req, res) {
+    res.json({ data: adminCatalogService.updateOffer(req.params.id, req.body) });
+  },
+  deleteOffer(req, res) {
+    adminCatalogService.deleteOffer(req.params.id);
+    res.status(204).send();
+  },
+};
+
+module.exports = adminCatalogController;

@@ -104,7 +104,9 @@ class ApiCatalogRepository implements CatalogRepository {
               id: dish['id'] as String? ?? '',
               name: dish['name'] as String? ?? '',
               image: CatalogImageMap.dish(dish['id'] as String? ?? ''),
-              priceEgp: (dish['priceEgp'] as num?)?.toInt() ?? 0,
+              priceEgp: (dish['finalPriceEgp'] as num?)?.toInt() ??
+                  (dish['priceEgp'] as num?)?.toInt() ??
+                  0,
             ),
           )
           .toList(),
@@ -135,17 +137,18 @@ class ApiCatalogRepository implements CatalogRepository {
   Dish _dish(Map<String, dynamic> json) {
     final String id = json['id'] as String? ?? '';
     final int price = (json['priceEgp'] as num?)?.toInt() ?? 0;
-    final int? oldPrice = (json['oldPriceEgp'] as num?)?.toInt();
+    final int finalPrice = (json['finalPriceEgp'] as num?)?.toInt() ?? price;
+    final int percent = (json['discountPercent'] as num?)?.toInt() ?? 0;
     return Dish(
       id: id,
       name: json['name'] as String? ?? '',
       image: CatalogImageMap.dish(id),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       priceEgp: price,
+      finalPriceEgp: finalPrice,
+      discountPercent: percent,
       reviewCount: (json['ratingCount'] as num?)?.toInt(),
-      discountLabel: oldPrice == null || oldPrice <= price
-          ? null
-          : '${(((oldPrice - price) / oldPrice) * 100).round()}% OFF',
+      discountLabel: percent <= 0 || finalPrice >= price ? null : '$percent% OFF',
     );
   }
 
@@ -154,13 +157,20 @@ class ApiCatalogRepository implements CatalogRepository {
     Map<String, dynamic> restaurant,
   ) {
     final int base = (dish['priceEgp'] as num?)?.toInt() ?? 0;
+    final int baseFinal = (dish['finalPriceEgp'] as num?)?.toInt() ?? base;
     final List<dynamic> sizes = dish['sizes'] as List<dynamic>? ?? <dynamic>[];
     if (sizes.isEmpty) {
-      return <DishSize>[DishSize(label: 'Regular', priceEgp: base)];
+      return <DishSize>[
+        DishSize(label: 'Regular', priceEgp: base, finalPriceEgp: baseFinal),
+      ];
     }
     return sizes.whereType<Map<String, dynamic>>().map((Map<String, dynamic> size) {
       final int extra = (size['extraEgp'] as num?)?.toInt() ?? 0;
-      return DishSize(label: size['label'] as String? ?? 'Regular', priceEgp: base + extra);
+      return DishSize(
+        label: size['label'] as String? ?? 'Regular',
+        priceEgp: base + extra,
+        finalPriceEgp: (size['finalPriceEgp'] as num?)?.toInt() ?? baseFinal + extra,
+      );
     }).toList();
   }
 
@@ -190,11 +200,12 @@ class ApiCatalogRepository implements CatalogRepository {
 
   ExploreItem _exploreDish(Map<String, dynamic> json) {
     final String id = json['id'] as String? ?? '';
+    final int price = (json['priceEgp'] as num?)?.toInt() ?? 0;
     return ExploreDish(
       id: id,
       name: json['name'] as String? ?? '',
       image: CatalogImageMap.dish(id),
-      priceEgp: (json['priceEgp'] as num?)?.toInt() ?? 0,
+      priceEgp: (json['finalPriceEgp'] as num?)?.toInt() ?? price,
     );
   }
 

@@ -1,0 +1,239 @@
+'use strict';
+
+process.env.ADMIN_API_KEY = 'test-admin-key';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+
+const createApp = require('../src/app');
+const adminAuth = require('../src/middleware/adminAuth');
+const { reset } = require('../src/repositories/store');
+
+let server;
+let base;
+
+test.before(async () => {
+  server = http.createServer(createApp());
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(() => new Promise((resolve) => server.close(resolve)));
+
+test.beforeEach(() => reset());
+
+const KEY = { 'x-admin-key': 'test-admin-key', 'content-type': 'application/json' };
+const PLAIN = { 'content-type': 'application/json' };
+
+const call = async (method, path, { body, headers } = {}) => {
+  const response = await fetch(`${base}${path}`, {
+    method,
+    headers: headers ?? KEY,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+};
+
+const dish = (over = {}) => ({
+  id: 'test-dish',
+  name: 'Test dish',
+  restaurantId: 'pizza-31',
+  categoryId: 'cat-pizza',
+  priceEgp: 500,
+  ...over,
+});
+
+test('the admin guard refuses a missing key with 401', () => {
+  let caught;
+  adminAuth({ get: () => undefined }, {}, (error) => {
+    caught = error;
+  });
+  assert.equal(caught.status, 401);
+  assert.equal(caught.code, 'admin_key_invalid');
+});
+
+test('the admin guard refuses a wrong key with 401', () => {
+  let caught;
+  adminAuth({ get: () => 'nope' }, {}, (error) => {
+    caught = error;
+  });
+  assert.equal(caught.status, 401);
+  assert.equal(caught.code, 'admin_key_invalid');
+});
+
+test('the admin guard lets the configured key through', () => {
+  let called = false;
+  adminAuth({ get: () => 'test-admin-key' }, {}, () => {
+    called = true;
+  });
+  assert.equal(called, true);
+});
+
+test('every admin route answers 401 without the header', async () => {
+  const routes = [
+    ['GET', '/api/admin/dishes'],
+    ['POST', '/api/admin/dishes'],
+    ['PATCH', '/api/admin/dishes/margherita'],
+    ['DELETE', '/api/admin/dishes/margherita'],
+    ['GET', '/api/admin/categories'],
+    ['GET', '/api/admin/restaurants'],
+    ['GET', '/api/admin/offers'],
+  ];
+  for (const [method, path] of routes) {
+    const res = await call(method, path, { headers: PLAIN });
+    assert.equal(res.status, 401, `${method} ${path}`);
+    assert.equal(res.body.error.code, 'admin_key_invalid');
+  }
+});
+
+test('creating a dish keeps the field names the app reads', async () => {
+  const res = await call('POST', '/api/admin/dishes', { body: dish() });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.data.id, 'test-dish');
+  assert.equal(res.body.data.priceEgp, 500);
+  assert.equal(res.body.data.oldPriceEgp, null);
+  assert.equal(res.body.data.isAvailable, true);
+  assert.equal(typeof res.body.data.sortOrder, 'number');
+  assert.match(res.body.data.image, /\/images\/dishes\/test-dish\.jpg$/);
+
+  const publicList = await call('GET', '/api/dishes', { headers: PLAIN });
+  assert.ok(publicList.body.data.some((item) => item.id === 'test-dish'));
+});
+
+test('a created dish shows up in the home feed for the app', async () => {
+  await call('POST', '/api/admin/dishes', { body: dish() });
+  const home = await call('GET', '/api/home', { headers: PLAIN });
+  assert.ok(home.body.data.popularDishes.some((item) => item.id === 'test-dish'));
+});
+
+test('creating a dish validates price, name, references and image', async () => {
+  const res = await call('POST', '/api/admin/dishes', {
+    body: dish({
+      name: '',
+      priceEgp: -5,
+      restaurantId: 'nope',
+      categoryId: 'nope',
+      image: 'not-a-url',
+    }),
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error.code, 'validation_failed');
+  const fields = res.body.error.details.map((detail) => detail.field).sort();
+  assert.deepEqual(fields, ['image', 'name', 'priceEgp']);
+});
+
+test('a restaurant or category that does not exist is refused with a clear code', async () => {
+  const restaurant = await call('POST', '/api/admin/dishes', { body: dish({ restaurantId: 'ghost' }) });
+  assert.equal(restaurant.status, 400);
+  assert.equal(restaurant.body.error.code, 'restaurant_not_found');
+  const category = await call('POST', '/api/admin/dishes', { body: dish({ categoryId: 'ghost' }) });
+  assert.equal(category.status, 400);
+  assert.equal(category.body.error.code, 'category_not_found');
+});
+
+test('a dish id that already exists is a 409', async () => {
+  await call('POST', '/api/admin/dishes', { body: dish() });
+  const again = await call('POST', '/api/admin/dishes', { body: dish() });
+  assert.equal(again.status, 409);
+  assert.equal(again.body.error.code, 'dish_exists');
+});
+
+test('patching hides an unavailable dish from the app but keeps it for the admin', async () => {
+  const patched = await call('PATCH', '/api/admin/dishes/margherita', {
+    body: { priceEgp: 700, isAvailable: false },
+  });
+  assert.equal(patched.status, 200);
+  assert.equal(patched.body.data.priceEgp, 700);
+  assert.equal(patched.body.data.name, 'Margherita');
+
+  const publicList = await call('GET', '/api/dishes', { headers: PLAIN });
+  assert.ok(!publicList.body.data.some((item) => item.id === 'margherita'));
+
+  const adminList = await call('GET', '/api/admin/dishes?includeHidden=true');
+  assert.ok(adminList.body.data.some((item) => item.id === 'margherita'));
+});
+
+test('an old price that is not above the price is refused', async () => {
+  const res = await call('PATCH', '/api/admin/dishes/margherita', { body: { oldPriceEgp: 100 } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error.code, 'invalid_price_pair');
+});
+
+test('deleting a dish takes it out of the catalog and its restaurant', async () => {
+  const removed = await call('DELETE', '/api/admin/dishes/margherita');
+  assert.equal(removed.status, 204);
+  const dishAfter = await call('GET', '/api/dishes/margherita', { headers: PLAIN });
+  assert.equal(dishAfter.status, 404);
+  const restaurant = await call('GET', '/api/restaurants/pizza-31', { headers: PLAIN });
+  assert.ok(!restaurant.body.data.dishIds.includes('margherita'));
+});
+
+test('categories, restaurants and offers can be created, patched and deleted', async () => {
+  const category = await call('POST', '/api/admin/categories', {
+    body: { id: 'cat-sushi', name: 'Sushi', icon: 'burger' },
+  });
+  assert.equal(category.status, 201);
+  const patchedCategory = await call('PATCH', '/api/admin/categories/cat-sushi', {
+    body: { name: 'Sushi bar' },
+  });
+  assert.equal(patchedCategory.body.data.name, 'Sushi bar');
+  assert.equal((await call('DELETE', '/api/admin/categories/cat-sushi')).status, 204);
+
+  const restaurant = await call('POST', '/api/admin/restaurants', {
+    body: {
+      id: 'test-kitchen',
+      name: 'Test Kitchen',
+      address: 'Kouba, Algiers',
+      deliveryMinutes: 25,
+    },
+  });
+  assert.equal(restaurant.status, 201);
+  assert.equal(restaurant.body.data.deliveryTimeLabel, '25 min');
+  assert.deepEqual(restaurant.body.data.dishIds, []);
+  const patchedRestaurant = await call('PATCH', '/api/admin/restaurants/test-kitchen', {
+    body: { deliveryMinutes: 40 },
+  });
+  assert.equal(patchedRestaurant.body.data.deliveryTimeLabel, '40 min');
+  assert.equal((await call('DELETE', '/api/admin/restaurants/test-kitchen')).status, 204);
+
+  const offer = await call('POST', '/api/admin/offers', {
+    body: {
+      id: 'offer-test',
+      title: 'Test offer',
+      subtitle: 'On everything',
+      dishId: 'margherita',
+      discountPercent: 10,
+    },
+  });
+  assert.equal(offer.status, 201);
+  const patchedOffer = await call('PATCH', '/api/admin/offers/offer-test', {
+    body: { discountPercent: 20 },
+  });
+  assert.equal(patchedOffer.body.data.discountPercent, 20);
+  assert.equal((await call('DELETE', '/api/admin/offers/offer-test')).status, 204);
+});
+
+test('a category or restaurant that still has dishes is refused with 409', async () => {
+  const category = await call('DELETE', '/api/admin/categories/cat-pizza');
+  assert.equal(category.status, 409);
+  assert.equal(category.body.error.code, 'category_in_use');
+  const restaurant = await call('DELETE', '/api/admin/restaurants/pizza-31');
+  assert.equal(restaurant.status, 409);
+  assert.equal(restaurant.body.error.code, 'restaurant_in_use');
+});
+
+test('an offer that points at a missing dish is refused', async () => {
+  const res = await call('POST', '/api/admin/offers', {
+    body: { id: 'offer-ghost', title: 'Ghost', subtitle: 'Nope', dishId: 'ghost-dish' },
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error.code, 'dish_not_found');
+});
+
+test('deleting something that does not exist is a 404', async () => {
+  const res = await call('DELETE', '/api/admin/dishes/ghost-dish');
+  assert.equal(res.status, 404);
+  assert.equal(res.body.error.code, 'dish_not_found');
+});

@@ -8,6 +8,8 @@ class CartLine {
     required this.variantLabel,
     required this.unitPriceEgp,
     required this.quantity,
+    this.originalUnitPriceEgp,
+    this.discountPercent = 0,
   });
 
   final String dishId;
@@ -16,6 +18,13 @@ class CartLine {
   final String sizeLabel;
   final String variantLabel;
   final int unitPriceEgp;
+
+  /// The price before the dish discount, when the line has one.
+  final int? originalUnitPriceEgp;
+
+  /// The discount the line was priced with, 0 when it has none.
+  final int discountPercent;
+
   final int quantity;
 
   int get totalEgp => unitPriceEgp * quantity;
@@ -32,6 +41,8 @@ class CartLine {
         sizeLabel: sizeLabel,
         variantLabel: variantLabel,
         unitPriceEgp: unitPriceEgp,
+        originalUnitPriceEgp: originalUnitPriceEgp,
+        discountPercent: discountPercent,
         quantity: quantity ?? this.quantity,
       );
 }

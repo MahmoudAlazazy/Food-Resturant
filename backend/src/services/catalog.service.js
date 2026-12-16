@@ -2,6 +2,7 @@
 
 const catalogRepository = require('../repositories/catalog.repository');
 const ApiError = require('../errors/ApiError');
+const { withDiscount, applyDiscount } = require('../domain/pricing');
 
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
@@ -42,12 +43,17 @@ const catalogService = {
       ...restaurant,
       menu: restaurant.dishIds
         .map((dishId) => catalogRepository.dishById(dishId))
-        .filter(Boolean),
+        .filter((dish) => Boolean(dish) && dish.isAvailable !== false)
+        .map(withDiscount),
     };
   },
 
   dishes({ restaurantId, categoryId, q }) {
-    let list = catalogRepository.dishes();
+    // A dish the admin marked unavailable never reaches the app.
+    let list = catalogRepository
+      .dishes()
+      .filter((dish) => dish.isAvailable !== false)
+      .map(withDiscount);
     if (restaurantId) {
       list = list.filter((dish) => dish.restaurantId === restaurantId);
     }
@@ -66,7 +72,7 @@ const catalogService = {
     if (!dish) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }
-    return dish;
+    return withDiscount(dish);
   },
 
   offers() {
@@ -77,7 +83,11 @@ const catalogService = {
     return {
       categories: this.categories(),
       offers: this.offers(),
-      popularDishes: catalogRepository.dishes().slice(0, 6),
+      popularDishes: catalogRepository
+        .dishes()
+        .filter((dish) => dish.isAvailable !== false)
+        .slice(0, 6)
+        .map(withDiscount),
       nearbyRestaurants: catalogRepository.restaurants().slice(0, 4),
     };
   },

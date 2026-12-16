@@ -3,6 +3,7 @@
 const ordersRepository = require('../repositories/orders.repository');
 const catalogRepository = require('../repositories/catalog.repository');
 const ApiError = require('../errors/ApiError');
+const { applyDiscount } = require('../domain/pricing');
 
 const DELIVERY_FEE_EGP = 200;
 
@@ -66,7 +67,9 @@ const ordersService = {
       size: line.size ?? '',
       variant: line.variant ?? '',
       quantity: line.quantity,
-      unitPriceEgp: dish.priceEgp,
+      unitPriceEgp: applyDiscount(dish.priceEgp, dish.discountPercent),
+      originalUnitPriceEgp: dish.priceEgp,
+      discountPercent: dish.discountPercent ?? 0,
     };
   },
 
@@ -110,7 +113,9 @@ const ordersService = {
         name: dish.name,
         size: item.size,
         quantity: item.quantity,
-        unitPriceEgp: dish.priceEgp,
+        unitPriceEgp: applyDiscount(dish.priceEgp, dish.discountPercent),
+        originalUnitPriceEgp: dish.priceEgp,
+        discountPercent: dish.discountPercent ?? 0,
       };
     });
     const nextNumber = 1833 + ordersRepository.all().length;

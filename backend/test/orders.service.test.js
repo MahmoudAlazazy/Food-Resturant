@@ -84,6 +84,8 @@ test('cart starts from the seeded picks and prices them from the catalog', () =>
     variant: 'Classic',
     quantity: 1,
     unitPriceEgp: 640,
+    originalUnitPriceEgp: 640,
+    discountPercent: 0,
   });
 });
 
@@ -116,4 +118,31 @@ test('a line whose dish left the catalog is dropped instead of breaking the cart
   ordersService.setCart([{ dishId: 'margherita', quantity: 1 }]);
   store.cart = [{ dishId: 'gone-dish', size: 'Small', variant: '', quantity: 1 }];
   assert.deepEqual(ordersService.cart().lines, []);
+});
+
+test('a 20% discount on 640 is 512 in the cart, the total and the order', () => {
+  const { store } = require('../src/repositories/store');
+  store.dishes = store.dishes.map((dish) =>
+    dish.id === 'margherita' ? { ...dish, discountPercent: 20 } : dish,
+  );
+
+  const cart = ordersService.setCart([{ dishId: 'margherita', size: 'Small', quantity: 1 }]);
+  assert.equal(cart.lines[0].unitPriceEgp, 512);
+  assert.equal(cart.lines[0].originalUnitPriceEgp, 640);
+  assert.equal(cart.lines[0].discountPercent, 20);
+  assert.equal(cart.subtotalEgp, 512);
+  assert.equal(cart.totalEgp, 712);
+
+  const order = ordersService.place({ items: [{ dishId: 'margherita', quantity: 2 }] });
+  assert.equal(order.items[0].unitPriceEgp, 512);
+  assert.equal(order.items[0].originalUnitPriceEgp, 640);
+  assert.equal(order.items[0].discountPercent, 20);
+  assert.equal(order.subtotalEgp, 1024);
+  assert.equal(order.totalEgp, 1224);
+});
+
+test('a dish without a discount keeps its catalog price everywhere', () => {
+  const dish = require('../src/services/catalog.service').dish('margherita');
+  assert.equal(dish.discountPercent, 0);
+  assert.equal(dish.finalPriceEgp, 640);
 });

@@ -23,6 +23,10 @@ const store = {
 };
 
 function reset() {
+  store.categories = [...seed.categories];
+  store.restaurants = [...seed.restaurants];
+  store.dishes = [...seed.dishes];
+  store.offers = [...seed.offers];
   store.cart = seedCart();
   store.orders = [...seed.orders];
 }

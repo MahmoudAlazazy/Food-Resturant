@@ -49,6 +49,9 @@ class ApiCartRepository implements CartRepository {
             sizeLabel: json['size'] as String? ?? '',
             variantLabel: json['variant'] as String? ?? '',
             unitPriceEgp: (json['unitPriceEgp'] as num?)?.toInt() ?? 0,
+            originalUnitPriceEgp:
+                (json['originalUnitPriceEgp'] as num?)?.toInt(),
+            discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
             quantity: (json['quantity'] as num?)?.toInt() ?? 1,
           );
         })

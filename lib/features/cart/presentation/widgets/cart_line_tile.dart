@@ -56,9 +56,34 @@ class CartLineTile extends StatelessWidget {
                   style: AppTypography.caption.copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  formatEgp(line.unitPriceEgp),
-                  style: AppTypography.price.copyWith(color: AppColors.primary),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      formatEgp(line.unitPriceEgp),
+                      style: AppTypography.price.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    if (line.discountPercent > 0 &&
+                        line.originalUnitPriceEgp != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Text(
+                        formatEgp(line.originalUnitPriceEgp!),
+                        style: AppTypography.caption.copyWith(
+                          decoration: TextDecoration.lineThrough,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${line.discountPercent}% OFF',
+                        style: AppTypography.captionStrong.copyWith(
+                          fontSize: 11,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

@@ -77,6 +77,202 @@ const openapi = {
     '/api/auth/forgot-password': { post: { summary: 'Send a code', responses: { 200: { description: 'ok' } } } },
     '/api/auth/verify-code': { post: { summary: 'Check a code', responses: { 200: { description: 'ok' } } } },
     '/api/auth/reset-password': { post: { summary: 'Set a new password', responses: { 200: { description: 'ok' } } } },
+    '/api/admin/dishes': {
+      get: {
+        summary: 'Every dish, including the hidden ones',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'includeHidden', in: 'query', schema: { type: 'boolean' } }],
+        responses: {
+          200: { description: 'ok', content: { 'application/json': { example: { data: [{ id: 'margherita', name: 'Margherita', priceEgp: 640, isAvailable: true }] } } } },
+          401: { description: 'missing or wrong X-Admin-Key' },
+        },
+      },
+      post: {
+        summary: 'Create a dish',
+        security: [{ AdminKey: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: {
+                id: 'chicken-tikka',
+                name: 'Chicken Tikka',
+                restaurantId: 'maison-grill',
+                categoryId: 'cat-burger',
+                priceEgp: 1200,
+                description: 'Grilled chicken skewers',
+                image: 'https://madar-food-api.onrender.com/images/dishes/chicken-tikka.jpg',
+                isAvailable: true,
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'created' },
+          400: { description: 'validation_failed, restaurant_not_found, category_not_found, invalid_price_pair' },
+          401: { description: 'missing or wrong X-Admin-Key' },
+          409: { description: 'dish_exists' },
+        },
+      },
+    },
+    '/api/admin/dishes/{id}': {
+      patch: {
+        summary: 'Change one dish (only the fields you send)',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { example: { priceEgp: 700, isAvailable: false } } },
+        },
+        responses: {
+          200: { description: 'ok' },
+          400: { description: 'validation_failed, restaurant_not_found, category_not_found, invalid_price_pair' },
+          401: { description: 'missing or wrong X-Admin-Key' },
+          404: { description: 'dish_not_found' },
+        },
+      },
+      delete: {
+        summary: 'Delete a dish',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'dish_not_found' } },
+      },
+    },
+    '/api/admin/categories': {
+      get: { summary: 'Categories (admin)', security: [{ AdminKey: [] }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+      post: {
+        summary: 'Create a category',
+        security: [{ AdminKey: [] }],
+        requestBody: { required: true, content: { 'application/json': { example: { id: 'cat-sushi', name: 'Sushi', icon: 'noodles' } } } },
+        responses: { 201: { description: 'created' }, 400: { description: 'validation_failed' }, 401: { description: 'missing or wrong X-Admin-Key' }, 409: { description: 'category_exists' } },
+      },
+    },
+    '/api/admin/categories/{id}': {
+      patch: {
+        summary: 'Change one category',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: { required: true, content: { 'application/json': { example: { name: 'Sushi bar' } } } },
+        responses: { 200: { description: 'ok' }, 400: { description: 'validation_failed' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'category_not_found' } },
+      },
+      delete: {
+        summary: 'Delete a category that has no dishes',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'category_not_found' }, 409: { description: 'category_in_use' } },
+      },
+    },
+    '/api/admin/restaurants': {
+      get: { summary: 'Restaurants (admin)', security: [{ AdminKey: [] }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+      post: {
+        summary: 'Create a restaurant',
+        security: [{ AdminKey: [] }],
+        requestBody: { required: true, content: { 'application/json': { example: { id: 'test-kitchen', name: 'Test Kitchen', address: 'Kouba, Algiers', deliveryMinutes: 30, deliveryFeeEgp: 200 } } } },
+        responses: { 201: { description: 'created' }, 400: { description: 'validation_failed' }, 401: { description: 'missing or wrong X-Admin-Key' }, 409: { description: 'restaurant_exists' } },
+      },
+    },
+    '/api/admin/restaurants/{id}': {
+      patch: {
+        summary: 'Change one restaurant',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: { required: true, content: { 'application/json': { example: { deliveryMinutes: 40, isOpen: false } } } },
+        responses: { 200: { description: 'ok' }, 400: { description: 'validation_failed' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'restaurant_not_found' } },
+      },
+      delete: {
+        summary: 'Delete a restaurant that has no dishes',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'restaurant_not_found' }, 409: { description: 'restaurant_in_use' } },
+      },
+    },
+    '/api/admin/offers': {
+      get: { summary: 'Offers (admin)', security: [{ AdminKey: [] }], responses: { 200: { description: 'ok' }, 401: { description: 'missing or wrong X-Admin-Key' } } },
+      post: {
+        summary: 'Create an offer',
+        security: [{ AdminKey: [] }],
+        requestBody: { required: true, content: { 'application/json': { example: { id: 'offer-tikka', title: 'Tikka week', subtitle: '15% off all grills', dishId: 'grilled-chicken', discountPercent: 15 } } } },
+        responses: { 201: { description: 'created' }, 400: { description: 'validation_failed, dish_not_found' }, 401: { description: 'missing or wrong X-Admin-Key' }, 409: { description: 'offer_exists' } },
+      },
+    },
+    '/api/admin/offers/{id}': {
+      patch: {
+        summary: 'Change one offer',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: { required: true, content: { 'application/json': { example: { discountPercent: 20 } } } },
+        responses: { 200: { description: 'ok' }, 400: { description: 'validation_failed, dish_not_found' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'offer_not_found' } },
+      },
+      delete: {
+        summary: 'Delete an offer',
+        security: [{ AdminKey: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 204: { description: 'deleted' }, 401: { description: 'missing or wrong X-Admin-Key' }, 404: { description: 'offer_not_found' } },
+      },
+    },
+  },
+  components: {
+    securitySchemes: {
+      AdminKey: { type: 'apiKey', in: 'header', name: 'X-Admin-Key' },
+    },
+    schemas: {
+      AdminDish: {
+        type: 'object',
+        required: ['id', 'name', 'restaurantId', 'categoryId', 'priceEgp'],
+        properties: {
+          id: { type: 'string', example: 'chicken-tikka' },
+          name: { type: 'string', example: 'Chicken Tikka' },
+          restaurantId: { type: 'string', example: 'maison-grill' },
+          categoryId: { type: 'string', example: 'cat-burger' },
+          priceEgp: { type: 'integer', example: 1200 },
+          oldPriceEgp: { type: 'integer', nullable: true, example: null },
+          rating: { type: 'number', example: 4.6 },
+          ratingCount: { type: 'integer', example: 0 },
+          description: { type: 'string', example: 'Grilled chicken skewers' },
+          image: { type: 'string', example: 'https://madar-food-api.onrender.com/images/dishes/chicken-tikka.jpg' },
+          isAvailable: { type: 'boolean', example: true },
+          sortOrder: { type: 'integer', example: 18 },
+        },
+      },
+      AdminCategory: {
+        type: 'object',
+        required: ['id', 'name', 'icon'],
+        properties: {
+          id: { type: 'string', example: 'cat-sushi' },
+          name: { type: 'string', example: 'Sushi' },
+          icon: { type: 'string', example: 'noodles' },
+          sortOrder: { type: 'integer', example: 4 },
+        },
+      },
+      AdminRestaurant: {
+        type: 'object',
+        required: ['id', 'name', 'address'],
+        properties: {
+          id: { type: 'string', example: 'test-kitchen' },
+          name: { type: 'string', example: 'Test Kitchen' },
+          address: { type: 'string', example: 'Kouba, Algiers' },
+          rating: { type: 'number', example: 0 },
+          ratingCount: { type: 'integer', example: 0 },
+          deliveryFeeEgp: { type: 'integer', example: 200 },
+          deliveryMinutes: { type: 'integer', example: 30 },
+          image: { type: 'string', example: 'https://madar-food-api.onrender.com/images/restaurants/test-kitchen.jpg' },
+          isOpen: { type: 'boolean', example: true },
+          sortOrder: { type: 'integer', example: 8 },
+        },
+      },
+      AdminOffer: {
+        type: 'object',
+        required: ['id', 'title', 'subtitle', 'dishId'],
+        properties: {
+          id: { type: 'string', example: 'offer-tikka' },
+          title: { type: 'string', example: 'Tikka week' },
+          subtitle: { type: 'string', example: '15% off all grills' },
+          dishId: { type: 'string', example: 'grilled-chicken' },
+          discountPercent: { type: 'integer', example: 15 },
+          image: { type: 'string', example: 'https://madar-food-api.onrender.com/images/offers/offer-tikka.jpg' },
+        },
+      },
+    },
   },
 };
 

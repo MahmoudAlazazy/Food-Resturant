@@ -78,7 +78,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             image: detail.dish.image,
             sizeLabel: size?.label ?? '',
             variantLabel: '',
-            unitPriceEgp: size?.priceEgp ?? detail.dish.priceEgp,
+            unitPriceEgp: size?.finalPriceEgp ?? detail.dish.finalPriceEgp,
             quantity: _quantity,
           ),
         );
@@ -112,8 +112,8 @@ class _ProductBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int price = detail.sizes.isEmpty
-        ? detail.dish.priceEgp
-        : detail.sizes[sizeIndex].priceEgp;
+        ? detail.dish.finalPriceEgp
+        : detail.sizes[sizeIndex].finalPriceEgp;
     return Column(
       children: <Widget>[
         Expanded(
@@ -185,6 +185,10 @@ class _ProductBody extends StatelessWidget {
           onIncrement: onIncrement,
           onDecrement: onDecrement,
           onAdd: onAdd,
+          originalPrice: detail.sizes.isEmpty
+              ? detail.dish.priceEgp
+              : detail.sizes[sizeIndex].priceEgp,
+          discountPercent: detail.dish.discountPercent,
         ),
       ],
     );
@@ -423,9 +427,16 @@ class _AddToCartBar extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onAdd,
+    this.originalPrice,
+    this.discountPercent = 0,
   });
 
   final int price;
+
+  /// The price before the dish discount; only shown when there is one.
+  final int? originalPrice;
+  final int discountPercent;
+
   final int quantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
@@ -447,11 +458,40 @@ class _AddToCartBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: PrimaryButton(
-                label: AppStrings.add,
-                trailingLabel: '\u00b7 ${formatEgp(price)}',
-                height: 48,
-                onTap: onAdd,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (discountPercent > 0 && originalPrice != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 4),
+                      child: Row(
+                        children: <Widget>[
+                          Text(
+                            formatEgp(originalPrice!),
+                            style: AppTypography.caption.copyWith(
+                              decoration: TextDecoration.lineThrough,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '$discountPercent% OFF',
+                            style: AppTypography.captionStrong.copyWith(
+                              fontSize: 11,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  PrimaryButton(
+                    label: AppStrings.add,
+                    trailingLabel: '\u00b7 ${formatEgp(price)}',
+                    height: 48,
+                    onTap: onAdd,
+                  ),
+                ],
               ),
             ),
           ],
