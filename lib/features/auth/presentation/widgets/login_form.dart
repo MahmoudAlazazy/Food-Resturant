@@ -31,6 +31,15 @@ class _LoginFormState extends ConsumerState<LoginForm> {
   bool _remember = true;
 
   @override
+  void initState() {
+    super.initState();
+    // A failure from another screen must not greet the shopper here.
+    Future<void>.microtask(
+      () => ref.read(authControllerProvider.notifier).clearError(),
+    );
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();

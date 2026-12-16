@@ -38,6 +38,15 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
   bool _termsError = false;
 
   @override
+  void initState() {
+    super.initState();
+    // A failure from another screen must not greet the shopper here.
+    Future<void>.microtask(
+      () => ref.read(authControllerProvider.notifier).clearError(),
+    );
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _email.dispose();

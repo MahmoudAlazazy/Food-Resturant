@@ -164,6 +164,14 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
+  /// Clears a failure left over from another screen, so the sign in and sign
+  /// up screens open clean.
+  void clearError() {
+    if (state.error != null) {
+      state = state.copyWith(clearError: true);
+    }
+  }
+
   /// Drops the session and everything saved with it.
   void signOut() {
     ref.read(authTokenHolderProvider).set(null);
