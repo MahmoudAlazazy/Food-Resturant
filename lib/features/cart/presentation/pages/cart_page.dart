@@ -75,44 +75,65 @@ class CartPage extends ConsumerWidget {
                       message:
                           'Add a dish from the menu and it will show up here.',
                     )
-                  : ListView(
-                      // The checkout button must clear the bottom navigation,
-                      // otherwise a fourth line hides it under the bar.
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenHorizontal,
-                        0,
-                        AppSpacing.screenHorizontal,
-                        AppSpacing.xxxl + AppSizes.bottomNavHeight,
-                      ),
+                  : Column(
                       children: <Widget>[
-                        for (final CartLine line in cart.lines)
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(bottom: AppSpacing.md),
-                            child: CartLineTile(
-                              line: line,
-                              onRemove: () => ref
-                                  .read(cartProvider.notifier)
-                                  .remove(line.dishId, line.sizeLabel),
-                              onIncrement: () => ref
-                                  .read(cartProvider.notifier)
-                                  .increment(line.dishId, line.sizeLabel),
-                              onDecrement: () => ref
-                                  .read(cartProvider.notifier)
-                                  .decrement(line.dishId, line.sizeLabel),
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.screenHorizontal,
+                              0,
+                              AppSpacing.screenHorizontal,
+                              AppSpacing.lg,
+                            ),
+                            children: <Widget>[
+                              for (final CartLine line in cart.lines)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.md,
+                                  ),
+                                  child: CartLineTile(
+                                    line: line,
+                                    onRemove: () => ref
+                                        .read(cartProvider.notifier)
+                                        .remove(line.dishId, line.sizeLabel),
+                                    onIncrement: () => ref
+                                        .read(cartProvider.notifier)
+                                        .increment(line.dishId, line.sizeLabel),
+                                    onDecrement: () => ref
+                                        .read(cartProvider.notifier)
+                                        .decrement(line.dishId, line.sizeLabel),
+                                  ),
+                                ),
+                              const PromoField(),
+                            ],
+                          ),
+                        ),
+                        // Pinned under the list so the totals and the checkout
+                        // button stay reachable however many lines the cart has.
+                        ColoredBox(
+                          color: AppColors.background,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.screenHorizontal,
+                              AppSpacing.md,
+                              AppSpacing.screenHorizontal,
+                              AppSpacing.lg,
+                            ),
+                            child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              CartSummary(cart: cart),
+                              const SizedBox(height: AppSpacing.lg),
+                              PrimaryButton(
+                                label: AppStrings.checkout,
+                                icon: Icons.shopping_cart_outlined,
+                                height: 56,
+                                onTap: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.checkout),
+                              ),
+                              ],
                             ),
                           ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        const PromoField(),
-                        const SizedBox(height: AppSpacing.lg),
-                        CartSummary(cart: cart),
-                        const SizedBox(height: AppSpacing.lg),
-                        PrimaryButton(
-                          label: AppStrings.checkout,
-                          icon: Icons.shopping_cart_outlined,
-                          height: 56,
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(AppRoutes.checkout),
                         ),
                       ],
                     ),
