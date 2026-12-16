@@ -96,10 +96,18 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   Future<void> openDetails(PosOrder order) async {
+    // The list carries the summary; the dialog needs the item lines too.
+    var detail = order;
+    try {
+      detail = await repo.loadOrder(order.id);
+    } on CatalogFailure {
+      /* Fall back to the summary rather than blocking the dialog. */
+    }
+    if (!mounted) return;
     final updated = await showDialog<PosOrder>(
       context: context,
       barrierColor: const Color(0x6113192A),
-      builder: (_) => OrderDetailsDialog(order: order, repo: repo),
+      builder: (_) => OrderDetailsDialog(order: detail, repo: repo),
     );
     if (updated != null) load();
   }
@@ -913,7 +921,7 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
                         ),
                       ),
                     ),
-                  if (order.status == 'on_the_way')
+                  if (order.status != 'delivered')
                     FilledButton.icon(
                       onPressed: busy ? null : () => move('delivered'),
                       icon: const Icon(Icons.check, size: 16),
