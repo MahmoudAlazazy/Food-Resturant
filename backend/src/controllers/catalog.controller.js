@@ -8,7 +8,7 @@ const catalogController = {
     res.json({ data: catalogService.categories() });
   },
   home(req, res) {
-    res.json({ data: catalogService.home() });
+    res.json({ data: catalogService.home(req.query) });
   },
   restaurants(req, res) {
     res.json({ data: catalogService.restaurants(req.query) });
@@ -23,7 +23,7 @@ const catalogController = {
     res.json({ data: catalogService.dish(req.params.id) });
   },
   offers(req, res) {
-    res.json({ data: catalogService.offers() });
+    res.json({ data: catalogService.offers(req.query) });
   },
 };
 

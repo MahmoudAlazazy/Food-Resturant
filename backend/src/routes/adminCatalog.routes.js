@@ -5,6 +5,8 @@ const controller = require('../controllers/adminCatalog.controller');
 const validate = require('../middleware/validate');
 const adminAuth = require('../middleware/adminAuth');
 const dto = require('../dtos/adminCatalog.dto');
+const locationsDto = require('../dtos/locationsAdmin.dto');
+const locationsController = require('../controllers/locationsAdmin.controller');
 
 const router = Router();
 
@@ -30,5 +32,14 @@ router.get('/admin/offers', validate(dto.adminListQuery, 'query'), controller.of
 router.post('/admin/offers', validate(dto.createOffer), controller.createOffer);
 router.patch('/admin/offers/:id', validate(dto.updateOffer), controller.updateOffer);
 router.delete('/admin/offers/:id', controller.deleteOffer);
+
+router.get('/admin/governorates', locationsController.tree);
+router.post('/admin/governorates', validate(locationsDto.createGovernorate), locationsController.createGovernorate);
+router.patch('/admin/governorates/:id', validate(locationsDto.updateGovernorate), locationsController.updateGovernorate);
+router.delete('/admin/governorates/:id', locationsController.deleteGovernorate);
+
+router.post('/admin/centers', validate(locationsDto.createCenter), locationsController.createCenter);
+router.patch('/admin/centers/:id', validate(locationsDto.updateCenter), locationsController.updateCenter);
+router.delete('/admin/centers/:id', locationsController.deleteCenter);
 
 module.exports = router;

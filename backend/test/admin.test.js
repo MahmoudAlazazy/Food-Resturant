@@ -185,7 +185,9 @@ test('categories, restaurants and offers can be created, patched and deleted', a
     body: {
       id: 'test-kitchen',
       name: 'Test Kitchen',
-      address: 'Kouba, Algiers',
+      address: 'Kouba, Cairo',
+      governorateId: 'gov-1',
+      centerId: 'gov-1-c-1',
       deliveryMinutes: 25,
     },
   });

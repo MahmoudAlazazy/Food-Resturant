@@ -4,6 +4,7 @@ const config = require('../config');
 const catalogRepository = require('../repositories/catalog.repository');
 const adminRepository = require('../repositories/adminCatalog.repository');
 const ApiError = require('../errors/ApiError');
+const locationsService = require('./locations.service');
 
 const imageUrl = (folder, id) => `${config.publicBaseUrl}/images/${folder}/${id}.jpg`;
 
@@ -101,10 +102,20 @@ const adminCatalogService = {
     return includeHidden ? restaurants : restaurants.filter((item) => item.isOpen !== false);
   },
 
+  /** A restaurant always sits in a real center, and that center in the governorate. */
+  assertPlace({ governorateId, centerId }) {
+    if (!governorateId || !centerId) {
+      throw ApiError.badRequest('location_required', 'governorateId and centerId are required');
+    }
+    const owner = locationsService.assertPair({ governorateId, centerId });
+    return { governorateId: owner, centerId };
+  },
+
   createRestaurant(input) {
     if (catalogRepository.restaurantById(input.id)) {
       throw ApiError.conflict('restaurant_exists', `A restaurant with id ${input.id} already exists`);
     }
+    const place = this.assertPlace(input);
     return adminRepository.insertRestaurant({
       id: input.id,
       name: input.name,
@@ -115,6 +126,7 @@ const adminCatalogService = {
       deliveryMinutes: input.deliveryMinutes ?? 30,
       image: input.image ?? imageUrl('restaurants', input.id),
       isOpen: input.isOpen ?? true,
+      ...place,
       deliveryTimeLabel: `${input.deliveryMinutes ?? 30} min`,
       dishIds: [],
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
@@ -127,6 +139,14 @@ const adminCatalogService = {
       throw ApiError.notFound('restaurant_not_found', `No restaurant with id ${id}`);
     }
     const next = { ...patch };
+    if (patch.governorateId !== undefined || patch.centerId !== undefined) {
+      const place = this.assertPlace({
+        governorateId: patch.governorateId ?? existing.governorateId,
+        centerId: patch.centerId ?? existing.centerId,
+      });
+      next.governorateId = place.governorateId;
+      next.centerId = place.centerId;
+    }
     if (patch.deliveryMinutes !== undefined) {
       next.deliveryTimeLabel = `${patch.deliveryMinutes} min`;
     }

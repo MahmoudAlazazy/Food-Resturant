@@ -1,6 +1,7 @@
 'use strict';
 
 const catalogRepository = require('../repositories/catalog.repository');
+const locationsService = require('./locations.service');
 const ApiError = require('../errors/ApiError');
 const { withDiscount, applyDiscount } = require('../domain/pricing');
 
@@ -10,8 +11,12 @@ const catalogService = {
     return catalogRepository.categories();
   },
 
-  restaurants({ q, categoryId }) {
+  restaurants({ q, categoryId, governorateId, centerId }) {
     let list = catalogRepository.restaurants();
+    const area = locationsService.restaurantIds({ governorateId, centerId });
+    if (area) {
+      list = list.filter((restaurant) => area.has(restaurant.id));
+    }
     if (q) {
       const needle = q.toLowerCase();
       list = list.filter(
@@ -75,20 +80,33 @@ const catalogService = {
     return withDiscount(dish);
   },
 
-  offers() {
-    return catalogRepository.offers();
+  offers({ governorateId, centerId } = {}) {
+    const area = locationsService.restaurantIds({ governorateId, centerId });
+    const offers = catalogRepository.offers();
+    if (!area) {
+      return offers;
+    }
+    return offers.filter((offer) => {
+      const dish = offer.dishId ? catalogRepository.dishById(offer.dishId) : null;
+      return dish ? area.has(dish.restaurantId) : false;
+    });
   },
 
-  home() {
+  home({ governorateId, centerId } = {}) {
+    const area = locationsService.restaurantIds({ governorateId, centerId });
+    const inArea = (restaurantId) => (area ? area.has(restaurantId) : true);
     return {
       categories: this.categories(),
-      offers: this.offers(),
+      offers: this.offers({ governorateId, centerId }),
       popularDishes: catalogRepository
         .dishes()
-        .filter((dish) => dish.isAvailable !== false)
+        .filter((dish) => dish.isAvailable !== false && inArea(dish.restaurantId))
         .slice(0, 6)
         .map(withDiscount),
-      nearbyRestaurants: catalogRepository.restaurants().slice(0, 4),
+      nearbyRestaurants: catalogRepository
+        .restaurants()
+        .filter((restaurant) => inArea(restaurant.id))
+        .slice(0, 4),
     };
   },
 };

@@ -11,7 +11,7 @@ function listQuery(query) {
     if (result.error) errors.push(result.error);
     else value.q = result.value;
   }
-  for (const key of ['categoryId', 'restaurantId']) {
+  for (const key of ['categoryId', 'restaurantId', 'governorateId', 'centerId']) {
     if (query[key] !== undefined) {
       if (typeof query[key] !== 'string' || query[key].length > 60) {
         errors.push({ field: key, message: 'must be a short string' });

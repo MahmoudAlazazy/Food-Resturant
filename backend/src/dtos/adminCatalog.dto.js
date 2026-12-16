@@ -261,6 +261,10 @@ function createRestaurant(body) {
   if (isOpen !== undefined) value.isOpen = isOpen;
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  const governorateId = optionalText(body, errors, 'governorateId', { max: 40 });
+  if (governorateId !== undefined) value.governorateId = governorateId;
+  const centerId = optionalText(body, errors, 'centerId', { max: 40 });
+  if (centerId !== undefined) value.centerId = centerId;
   return { value, errors };
 }
 

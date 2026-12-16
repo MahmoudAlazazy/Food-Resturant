@@ -1,6 +1,7 @@
 'use strict';
 
 const seed = require('../seed/data');
+const locations = require('../seed/locations');
 const passwordService = require('../services/password.service');
 
 /** The seeded account's password, overridable so production sets its own. */
@@ -62,6 +63,8 @@ const store = {
   restaurants: [...seed.restaurants],
   dishes: [...seed.dishes],
   offers: [...seed.offers],
+  governorates: [...locations.governorates],
+  centers: [...locations.centers],
   users: [fresh.user],
   accounts: { [fresh.user.id]: fresh.account },
   nextUserId: 2,
@@ -73,6 +76,8 @@ function reset() {
   store.restaurants = [...seed.restaurants];
   store.dishes = [...seed.dishes];
   store.offers = [...seed.offers];
+  store.governorates = [...locations.governorates];
+  store.centers = [...locations.centers];
   store.users = [demo.user];
   store.accounts = { [demo.user.id]: demo.account };
   store.nextUserId = 2;

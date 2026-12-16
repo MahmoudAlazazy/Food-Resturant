@@ -1,6 +1,18 @@
 'use strict';
 
 const config = require('../config');
+const locations = require('./locations');
+
+/** Resolves a governorate and center by name so the seed can never drift. */
+function place(governorateName, centerName) {
+  const governorate = locations.governorates.find((row) => row.name === governorateName);
+  if (!governorate) throw new Error(`Unknown governorate ${governorateName}`);
+  const center = locations.centers.find(
+    (row) => row.governorateId === governorate.id && row.name === centerName,
+  );
+  if (!center) throw new Error(`Unknown center ${centerName} in ${governorateName}`);
+  return { governorateId: governorate.id, centerId: center.id };
+}
 
 /**
  * Deterministic generated data. The same seed always produces the same rows,
@@ -15,14 +27,14 @@ const categories = [
 ];
 
 const restaurantSeed = [
-  { id: 'pizza-31', name: 'Pizza 31', address: 'Place Audin, Algiers', rating: 4.8, ratingCount: 2300, deliveryFeeEgp: 200, deliveryMinutes: 30 },
-  { id: 'maison-grill', name: 'Maison Grill', address: 'Rue Didouche, Algiers', rating: 4.7, ratingCount: 1600, deliveryFeeEgp: 250, deliveryMinutes: 35 },
-  { id: 'kasbah-kitchen', name: 'Kasbah Kitchen', address: 'Casbah, Algiers', rating: 4.6, ratingCount: 980, deliveryFeeEgp: 180, deliveryMinutes: 40 },
-  { id: 'dar-pasta', name: 'Dar Pasta', address: 'Hydra, Algiers', rating: 4.5, ratingCount: 720, deliveryFeeEgp: 300, deliveryMinutes: 45 },
-  { id: 'le-patio', name: 'Le Patio', address: 'El Biar, Algiers', rating: 4.9, ratingCount: 3100, deliveryFeeEgp: 350, deliveryMinutes: 50 },
-  { id: 'shawarma-house', name: 'Shawarma House', address: 'Bab Ezzouar, Algiers', rating: 4.4, ratingCount: 540, deliveryFeeEgp: 150, deliveryMinutes: 25 },
-  { id: 'salad-bar', name: 'Salad Bar', address: 'Kouba, Algiers', rating: 4.3, ratingCount: 410, deliveryFeeEgp: 200, deliveryMinutes: 30 },
-  { id: 'noodle-corner', name: 'Noodle Corner Algiers', address: 'Gardeel, Algiers', rating: 4.2, ratingCount: 260, deliveryFeeEgp: 250, deliveryMinutes: 35 },
+  { id: 'pizza-31', name: 'Pizza 31', address: 'El Bahr Street, Mansoura', rating: 4.8, ratingCount: 2300, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('الدقهلية', 'المنصورة') },
+  { id: 'maison-grill', name: 'Maison Grill', address: 'Talaat Harb Street, Cairo', rating: 4.7, ratingCount: 1600, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('القاهرة', 'القاهرة') },
+  { id: 'kasbah-kitchen', name: 'Kasbah Kitchen', address: 'Borg El Arab Road, Alexandria', rating: 4.6, ratingCount: 980, deliveryFeeEgp: 180, deliveryMinutes: 40, ...place('الإسكندرية', 'برج العرب') },
+  { id: 'dar-pasta', name: 'Dar Pasta', address: 'Gameat El Dewal Street, Zagazig', rating: 4.5, ratingCount: 720, deliveryFeeEgp: 300, deliveryMinutes: 45, ...place('الشرقية', 'الزقازيق') },
+  { id: 'le-patio', name: 'Le Patio', address: 'Sheraton Road, Hurghada', rating: 4.9, ratingCount: 3100, deliveryFeeEgp: 350, deliveryMinutes: 50, ...place('البحر الأحمر', 'الغردقة') },
+  { id: 'shawarma-house', name: 'Shawarma House', address: 'El Walidia Street, Assiut', rating: 4.4, ratingCount: 540, deliveryFeeEgp: 150, deliveryMinutes: 25, ...place('أسيوط', 'أسيوط') },
+  { id: 'salad-bar', name: 'Salad Bar', address: 'Corniche El Nil, Aswan', rating: 4.3, ratingCount: 410, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('أسوان', 'أسوان') },
+  { id: 'noodle-corner', name: 'Noodle Corner', address: 'Faisal Street, Giza', rating: 4.2, ratingCount: 260, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('الجيزة', 'أوسيم') },
 ];
 
 const dishSeed = [
