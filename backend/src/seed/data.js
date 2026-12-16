@@ -1,5 +1,7 @@
 'use strict';
 
+const config = require('../config');
+
 /**
  * Deterministic generated data. The same seed always produces the same rows,
  * so running the seed twice never duplicates anything.
@@ -47,7 +49,7 @@ const dishSeed = [
 const dishes = dishSeed.map((dish) => ({
   ...dish,
   description: `${dish.name} from ${restaurantSeed.find((r) => r.id === dish.restaurantId).name}.`,
-  image: `https://images.madar.food/dishes/${dish.id}.jpg`,
+  image: `${config.publicBaseUrl}/images/dishes/${dish.id}.jpg`,
   sizes: [
     { label: 'Small', extraDzd: 0 },
     { label: 'Regular', extraDzd: 200 },
@@ -57,7 +59,7 @@ const dishes = dishSeed.map((dish) => ({
 
 const restaurants = restaurantSeed.map((restaurant) => ({
   ...restaurant,
-  image: `https://images.madar.food/restaurants/${restaurant.id}.jpg`,
+  image: `${config.publicBaseUrl}/images/restaurants/${restaurant.id}.jpg`,
   isOpen: true,
   deliveryTimeLabel: `${restaurant.deliveryMinutes} min`,
   dishIds: dishes.filter((dish) => dish.restaurantId === restaurant.id).map((dish) => dish.id),
@@ -69,7 +71,7 @@ const offers = [
   { id: 'offer-3', title: '15% off grills', subtitle: 'Every evening after 7pm', dishId: 'grilled-chicken', discountPercent: 15 },
   { id: 'offer-4', title: 'Combo for two', subtitle: 'Two mains, one dessert', dishId: 'patio-burger', discountPercent: 10 },
   { id: 'offer-5', title: 'Salad week', subtitle: 'Fresh bowls from 600 DZD', dishId: 'caesar-salad', discountPercent: 12 },
-].map((offer) => ({ ...offer, image: `https://images.madar.food/offers/${offer.id}.jpg` }));
+].map((offer) => ({ ...offer, image: `${config.publicBaseUrl}/images/offers/${offer.id}.jpg` }));
 
 const profile = {
   id: 'user-1',
@@ -77,7 +79,7 @@ const profile = {
   email: 'amine@madar.food',
   phone: '+213 550 12 34 56',
   city: 'Algiers',
-  avatar: 'https://images.madar.food/users/amine.jpg',
+  avatar: `${config.publicBaseUrl}/images/users/amine.jpg`,
 };
 
 const addresses = [

@@ -19,6 +19,9 @@ const config = Object.freeze({
   env: required('NODE_ENV', 'development'),
   apiPrefix: required('API_PREFIX', '/api'),
   corsOrigin: required('CORS_ORIGIN', '*'),
+  // Absolute base the seed uses to build its image urls, so the same seed can
+  // serve localhost, a preview and production without a code change.
+  publicBaseUrl: required('PUBLIC_BASE_URL', 'http://localhost:8080').replace(/\/+$/, ''),
   isProduction: required('NODE_ENV', 'development') === 'production',
 });
 
