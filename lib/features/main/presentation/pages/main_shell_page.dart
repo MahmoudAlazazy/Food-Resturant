@@ -30,18 +30,28 @@ class _MainShellPageState extends ConsumerState<MainShellPage> {
   @override
   void initState() {
     super.initState();
-    // Nothing inside the tabs opens without a session.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      if (!ref.read(authControllerProvider).isSignedIn) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          AppRoutes.login,
-          (Route<dynamic> route) => false,
-        );
-      }
-    });
+    // Nothing inside the tabs opens without a session. The saved session is
+    // read asynchronously at launch, so the check waits for that read instead
+    // of bouncing a signed in shopper back to the sign in screen.
+    ref.listenManual<AuthState>(
+      authControllerProvider,
+      (AuthState? previous, AuthState next) {
+        if (!next.restoring && !next.isSignedIn) {
+          _toLogin();
+        }
+      },
+      fireImmediately: true,
+    );
+  }
+
+  void _toLogin() {
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (Route<dynamic> route) => false,
+    );
   }
 
   void _goHome() => setState(() => _index = MainTab.home.index);
