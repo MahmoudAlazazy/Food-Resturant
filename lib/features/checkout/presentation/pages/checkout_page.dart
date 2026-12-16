@@ -112,6 +112,7 @@ class CheckoutPage extends ConsumerWidget {
                           CheckoutEmptyRow(
                             message: AppStrings.noAddressYet,
                             actionLabel: AppStrings.addAddress,
+                            icon: Icons.add_location_alt_outlined,
                             onAction: () => showAddAddressSheet(context),
                           ),
                         for (final DeliveryAddress address in options.addresses)
@@ -141,6 +142,7 @@ class CheckoutPage extends ConsumerWidget {
                           CheckoutEmptyRow(
                             message: AppStrings.noPaymentYet,
                             actionLabel: AppStrings.addCash,
+                            icon: Icons.payments_outlined,
                             onAction: () => ref
                                 .read(checkoutSetupProvider.notifier)
                                 .addCashOnDelivery(AppStrings.cashOnDelivery),
