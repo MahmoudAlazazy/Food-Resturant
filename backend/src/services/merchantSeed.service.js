@@ -17,6 +17,7 @@ const slug = (text) =>
     .replace(/^-+|-+$/g, '');
 
 const dishImage = (file) => `${config.publicBaseUrl}/images/dishes/${file}`;
+const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}`;
 
 /**
  * Creates the four demo merchants and their menus. Idempotent: an account that
@@ -36,7 +37,7 @@ function seed() {
       created.merchants += 1;
       // The cover is part of the restaurant record the customer app reads.
       adminRepository.updateRestaurant(account.restaurantId, {
-        image: dishImage(merchant.cover),
+        image: coverImage(merchant.cover),
       });
     } else {
       account = store.restaurantAccounts.find((row) => row.email === merchant.email);
