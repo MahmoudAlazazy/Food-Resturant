@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formatting/price_formatter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -70,6 +71,25 @@ class RestaurantListTile extends StatelessWidget {
                             maxMinutes: restaurant.deliveryMax,
                             iconSize: 13,
                           ),
+                          if (restaurant.deliveryFeeEgp > 0) ...<Widget>[
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 1,
+                              height: 14,
+                              color: AppColors.divider,
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.delivery_dining,
+                              size: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              formatEgp(restaurant.deliveryFeeEgp),
+                              style: AppTypography.caption,
+                            ),
+                          ],
                         ],
                       ),
                     ],
