@@ -40,12 +40,19 @@ test('the tree carries all 27 governorates with their centers', async () => {
   assert.equal(status, 200);
   assert.equal(body.data.length, 27);
   const total = body.data.reduce((sum, gov) => sum + gov.centers.length, 0);
-  assert.equal(total, 208);
+  assert.equal(total, 382);
   const dakahlia = body.data.find((gov) => gov.name === 'الدقهلية');
-  assert.equal(dakahlia.centers.length, 17);
+  assert.equal(dakahlia.centers.filter((unit) => unit.unitType === 'markaz').length, 17);
+  assert.equal(dakahlia.centers.length, 22);
   assert.ok(dakahlia.centers.some((center) => center.name === 'المنصورة'));
   const giza = body.data.find((gov) => gov.name === 'الجيزة');
   assert.equal(giza.needsReview, true);
+  const sohag = body.data.find((gov) => gov.name === 'سوهاج');
+  assert.equal(sohag.centers.length, 19);
+  assert.ok(sohag.centers.some((unit) => unit.name === 'قسم أول سوهاج' && unit.unitType === 'qism'));
+  assert.ok(sohag.centers.some((unit) => unit.name === 'سوهاج' && unit.unitType === 'markaz'));
+  const cairo = body.data.find((gov) => gov.name === 'القاهرة');
+  assert.ok(cairo.centers.every((unit) => unit.unitType === 'qism'));
 });
 
 test('every restaurant sits in a real center inside its governorate', async () => {
@@ -89,6 +96,43 @@ test('filtering by center narrows it further', async () => {
   assert.deepEqual(empty.body.data, []);
 });
 
+test('a governorate alone returns every restaurant in it, a unit narrows it', async () => {
+  const governorate = (await call('GET', '/api/restaurants?governorateId=gov-24')).body.data;
+  assert.equal(governorate.length, 2, 'Sohag has two restaurants');
+
+  const markaz = governorate.find((row) => row.centerId === 'gov-24-c-1');
+  const qism = governorate.find((row) => row.centerId === 'gov-24-c-14');
+  assert.ok(markaz && qism, 'one restaurant in markaz Sohag and one in qism awwal Sohag');
+
+  const inMarkaz = await call('GET', '/api/restaurants?governorateId=gov-24&centerId=gov-24-c-1');
+  assert.equal(inMarkaz.body.data.length, 1);
+  assert.equal(inMarkaz.body.data[0].id, markaz.id);
+
+  const inQism = await call('GET', '/api/restaurants?governorateId=gov-24&centerId=gov-24-c-14');
+  assert.equal(inQism.body.data.length, 1);
+  assert.equal(inQism.body.data[0].id, qism.id);
+
+  const homeGovernorate = await call('GET', '/api/home?governorateId=gov-24');
+  const homeUnit = await call('GET', '/api/home?governorateId=gov-24&centerId=gov-24-c-1');
+  assert.ok(
+    homeGovernorate.body.data.nearbyRestaurants.length > homeUnit.body.data.nearbyRestaurants.length,
+    'home: governorate alone shows more than governorate plus unit',
+  );
+
+  const emptyGovernorate = await call('GET', '/api/restaurants?governorateId=gov-27');
+  assert.deepEqual(emptyGovernorate.body.data, [], 'Aswan has no restaurants left');
+});
+
+test('a unit without its governorate answers 400', async () => {
+  const { status, body } = await call('GET', '/api/restaurants?centerId=gov-24-c-1');
+  assert.equal(status, 400);
+  assert.equal(body.error.code, 'governorate_required');
+
+  const home = await call('GET', '/api/home?centerId=gov-24-c-1');
+  assert.equal(home.status, 400);
+  assert.equal(home.body.error.code, 'governorate_required');
+});
+
 test('a center that is not inside the governorate answers 400', async () => {
   const { status, body } = await call(
     'GET',
@@ -108,6 +152,17 @@ test('the home feed and the offers follow the same area', async () => {
   const all = await call('GET', '/api/offers');
   assert.equal(offers.status, 200);
   assert.ok(offers.body.data.length <= all.body.data.length);
+});
+
+test('the dish list follows the picked area too', async () => {
+  const all = (await call('GET', '/api/dishes')).body.data;
+  const sohag = (await call('GET', '/api/dishes?governorateId=gov-24')).body.data;
+  assert.ok(sohag.length > 0);
+  assert.ok(sohag.length < all.length);
+  const restaurantIds = new Set(
+    (await call('GET', '/api/restaurants?governorateId=gov-24')).body.data.map((row) => row.id),
+  );
+  assert.ok(sohag.every((dish) => restaurantIds.has(dish.restaurantId)));
 });
 
 test('no filter still returns the whole catalog', async () => {

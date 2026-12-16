@@ -15,7 +15,6 @@ const locationsAdminService = {
     return locationsRepository.insertGovernorate({
       id,
       name: input.name,
-      centerKind: input.centerKind ?? 'markaz',
       needsReview: false,
     });
   },
@@ -49,7 +48,7 @@ const locationsAdminService = {
       id,
       governorateId: input.governorateId,
       name: input.name,
-      kind: input.kind ?? 'markaz',
+      unitType: input.unitType ?? 'markaz',
     });
   },
 

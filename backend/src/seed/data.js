@@ -28,13 +28,13 @@ const categories = [
 
 const restaurantSeed = [
   { id: 'pizza-31', name: 'Pizza 31', address: 'El Bahr Street, Mansoura', rating: 4.8, ratingCount: 2300, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('الدقهلية', 'المنصورة') },
-  { id: 'maison-grill', name: 'Maison Grill', address: 'Talaat Harb Street, Cairo', rating: 4.7, ratingCount: 1600, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('القاهرة', 'القاهرة') },
+  { id: 'maison-grill', name: 'Maison Grill', address: 'Road 9, Maadi, Cairo', rating: 4.7, ratingCount: 1600, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('القاهرة', 'قسم المعادي') },
   { id: 'kasbah-kitchen', name: 'Kasbah Kitchen', address: 'Borg El Arab Road, Alexandria', rating: 4.6, ratingCount: 980, deliveryFeeEgp: 180, deliveryMinutes: 40, ...place('الإسكندرية', 'برج العرب') },
   { id: 'dar-pasta', name: 'Dar Pasta', address: 'Gameat El Dewal Street, Zagazig', rating: 4.5, ratingCount: 720, deliveryFeeEgp: 300, deliveryMinutes: 45, ...place('الشرقية', 'الزقازيق') },
-  { id: 'le-patio', name: 'Le Patio', address: 'Sheraton Road, Hurghada', rating: 4.9, ratingCount: 3100, deliveryFeeEgp: 350, deliveryMinutes: 50, ...place('البحر الأحمر', 'الغردقة') },
+  { id: 'le-patio', name: 'Le Patio', address: 'Sheraton Road, Hurghada', rating: 4.9, ratingCount: 3100, deliveryFeeEgp: 350, deliveryMinutes: 50, ...place('البحر الأحمر', 'قسم أول الغردقة') },
   { id: 'shawarma-house', name: 'Shawarma House', address: 'El Walidia Street, Assiut', rating: 4.4, ratingCount: 540, deliveryFeeEgp: 150, deliveryMinutes: 25, ...place('أسيوط', 'أسيوط') },
-  { id: 'salad-bar', name: 'Salad Bar', address: 'Corniche El Nil, Aswan', rating: 4.3, ratingCount: 410, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('أسوان', 'أسوان') },
-  { id: 'noodle-corner', name: 'Noodle Corner', address: 'Faisal Street, Giza', rating: 4.2, ratingCount: 260, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('الجيزة', 'أوسيم') },
+  { id: 'salad-bar', name: 'Salad Bar', address: 'El Mahatta Street, Sohag', rating: 4.3, ratingCount: 410, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('سوهاج', 'سوهاج') },
+  { id: 'noodle-corner', name: 'Noodle Corner', address: '15th Street, Sohag', rating: 4.2, ratingCount: 260, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('سوهاج', 'قسم أول سوهاج') },
 ];
 
 const dishSeed = [

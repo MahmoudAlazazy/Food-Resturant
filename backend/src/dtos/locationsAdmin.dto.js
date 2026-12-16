@@ -2,7 +2,7 @@
 
 const { text } = require('./validators');
 
-const CENTER_KINDS = ['markaz', 'city'];
+const UNIT_TYPES = ['markaz', 'qism', 'city'];
 
 function optionalName(body, errors, field = 'name', max = 80) {
   if (body[field] === undefined) return undefined;
@@ -25,13 +25,6 @@ function createGovernorate(body) {
     const id = text(body.id, { field: 'id', max: 40 });
     if (id.error) errors.push(id.error);
     else value.id = id.value;
-  }
-  if (body.centerKind !== undefined) {
-    if (!CENTER_KINDS.includes(body.centerKind)) {
-      errors.push({ field: 'centerKind', message: `must be one of ${CENTER_KINDS.join(', ')}` });
-    } else {
-      value.centerKind = body.centerKind;
-    }
   }
   return { value, errors };
 }
@@ -66,11 +59,11 @@ function createCenter(body) {
     if (id.error) errors.push(id.error);
     else value.id = id.value;
   }
-  if (body.kind !== undefined) {
-    if (!CENTER_KINDS.includes(body.kind)) {
-      errors.push({ field: 'kind', message: `must be one of ${CENTER_KINDS.join(', ')}` });
+  if (body.unitType !== undefined) {
+    if (!UNIT_TYPES.includes(body.unitType)) {
+      errors.push({ field: 'unitType', message: `must be one of ${UNIT_TYPES.join(', ')}` });
     } else {
-      value.kind = body.kind;
+      value.unitType = body.unitType;
     }
   }
   return { value, errors };
@@ -85,6 +78,13 @@ function updateCenter(body) {
     const governorateId = text(body.governorateId, { field: 'governorateId', max: 40 });
     if (governorateId.error) errors.push(governorateId.error);
     else value.governorateId = governorateId.value;
+  }
+  if (body.unitType !== undefined) {
+    if (!UNIT_TYPES.includes(body.unitType)) {
+      errors.push({ field: 'unitType', message: `must be one of ${UNIT_TYPES.join(', ')}` });
+    } else {
+      value.unitType = body.unitType;
+    }
   }
   return { value, errors };
 }

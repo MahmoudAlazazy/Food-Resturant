@@ -34,6 +34,12 @@ const locationsService = {
    * does not match is refused instead of quietly returning nothing.
    */
   assertPair({ governorateId, centerId }) {
+    if (centerId && !governorateId) {
+      throw ApiError.badRequest(
+        'governorate_required',
+        'A center is always inside a governorate, so send governorateId with centerId',
+      );
+    }
     if (governorateId) {
       this.governorate(governorateId);
     }

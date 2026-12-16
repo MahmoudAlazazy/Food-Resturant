@@ -53,12 +53,16 @@ const catalogService = {
     };
   },
 
-  dishes({ restaurantId, categoryId, q }) {
+  dishes({ restaurantId, categoryId, q, governorateId, centerId }) {
     // A dish the admin marked unavailable never reaches the app.
     let list = catalogRepository
       .dishes()
       .filter((dish) => dish.isAvailable !== false)
       .map(withDiscount);
+    const area = locationsService.restaurantIds({ governorateId, centerId });
+    if (area) {
+      list = list.filter((dish) => area.has(dish.restaurantId));
+    }
     if (restaurantId) {
       list = list.filter((dish) => dish.restaurantId === restaurantId);
     }
