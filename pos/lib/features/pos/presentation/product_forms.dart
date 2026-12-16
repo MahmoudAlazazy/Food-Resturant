@@ -8,6 +8,7 @@ import '../domain/catalog.dart';
 import '../domain/catalog_actions.dart';
 import '../domain/product_validation.dart';
 import 'catalog_model.dart';
+import 'products_page.dart' show ProductImage;
 import 'pos_style.dart';
 import 'products_page.dart' show PageHeading;
 
@@ -519,7 +520,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       style: TextStyle(fontSize: 12.5, color: _hintInk),
                     ),
                   )
-                : Image(
+                : picked != null
+                ? Image(
                     image: provider,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const Center(
@@ -528,7 +530,10 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         style: TextStyle(fontSize: 12, color: _hintInk),
                       ),
                     ),
-                  ),
+                  )
+                // A saved URL renders through the same widget the cards use,
+                // which falls back to an <img> element instead of needing CORS.
+                : ProductImage(imageUrl.trim()),
           ),
         ),
         if (provider != null)

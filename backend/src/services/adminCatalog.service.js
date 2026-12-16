@@ -83,14 +83,17 @@ const adminCatalogService = {
     }
   },
 
-  categories({ includeHidden }) {
-    const categories = catalogRepository.categories().map((category) => ({
-      ...category, image: category.image ?? null, description: category.description ?? '', isActive: category.isActive !== false,
-    }));
+  categories({ includeHidden, restaurantId }) {
+    const categories = catalogRepository
+      .categories()
+      .filter((category) => !restaurantId || category.restaurantId === restaurantId)
+      .map((category) => ({
+        ...category, image: category.image ?? null, description: category.description ?? '', isActive: category.isActive !== false,
+      }));
     return includeHidden ? categories : categories.filter((category) => category.isActive);
   },
 
-  createCategory(input) {
+  createCategory(input, owner) {
     if (catalogRepository.categories().some((category) => category.id === input.id)) {
       throw ApiError.conflict('category_exists', `A category with id ${input.id} already exists`);
     }
@@ -101,18 +104,25 @@ const adminCatalogService = {
       image: input.image ?? null,
       description: input.description ?? '',
       isActive: input.isActive ?? true,
+      restaurantId: owner?.restaurantId ?? input.restaurantId ?? null,
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     });
   },
 
-  updateCategory(id, patch) {
-    if (!catalogRepository.categories().some((category) => category.id === id)) {
+  updateCategory(id, patch, owner) {
+    const existing = catalogRepository.categories().find((category) => category.id === id);
+    if (!existing || (owner?.restaurantId && existing.restaurantId !== owner.restaurantId)) {
       throw ApiError.notFound('category_not_found', `No category with id ${id}`);
     }
+    delete patch.restaurantId;
     return adminRepository.updateCategory(id, patch);
   },
 
-  deleteCategory(id) {
+  deleteCategory(id, owner) {
+    const existing = catalogRepository.categories().find((category) => category.id === id);
+    if (owner?.restaurantId && existing && existing.restaurantId !== owner.restaurantId) {
+      throw ApiError.notFound('category_not_found', `No category with id ${id}`);
+    }
     const used = catalogRepository.dishes().filter((dish) => dish.categoryId === id);
     if (used.length > 0) {
       throw ApiError.conflict(
