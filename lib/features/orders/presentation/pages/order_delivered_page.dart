@@ -57,7 +57,7 @@ class OrderDeliveredPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(height: 36),
                 const _DeliveredBadge(),
                 const SizedBox(height: 22),
                 Text(

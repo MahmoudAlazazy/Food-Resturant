@@ -34,7 +34,7 @@ class OfferCarousel extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: FractionallySizedBox(
-                  widthFactor: 0.66,
+                  widthFactor: 0.62,
                   heightFactor: 1,
                   child: AppImage(asset: offer.image),
                 ),
@@ -42,7 +42,7 @@ class OfferCarousel extends StatelessWidget {
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    stops: <double>[0, 0.42, 0.72],
+                    stops: <double>[0, 0.36, 0.62],
                     colors: <Color>[
                       AppColors.primaryDark,
                       Color(0xE60B7D44),
