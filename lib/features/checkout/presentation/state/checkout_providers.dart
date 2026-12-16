@@ -44,6 +44,55 @@ class CheckoutState {
   final String? error;
 }
 
+/// Adds the first address or payment method, then refreshes the options.
+final checkoutSetupProvider =
+    NotifierProvider<CheckoutSetupController, CheckoutSetupState>(
+      CheckoutSetupController.new,
+    );
+
+class CheckoutSetupState {
+  const CheckoutSetupState({this.busy = false, this.error});
+
+  final bool busy;
+  final String? error;
+}
+
+class CheckoutSetupController extends Notifier<CheckoutSetupState> {
+  @override
+  CheckoutSetupState build() => const CheckoutSetupState();
+
+  Future<bool> addAddress({
+    required String label,
+    required String line,
+    required String city,
+  }) {
+    return _run(
+      () => ref
+          .read(checkoutRepositoryProvider)
+          .addAddress(label: label, line: line, city: city),
+    );
+  }
+
+  Future<bool> addCashOnDelivery(String brand) {
+    return _run(
+      () => ref.read(checkoutRepositoryProvider).addPaymentMethod(brand: brand),
+    );
+  }
+
+  Future<bool> _run(Future<void> Function() action) async {
+    state = const CheckoutSetupState(busy: true);
+    try {
+      await action();
+      ref.invalidate(checkoutOptionsProvider);
+      state = const CheckoutSetupState();
+      return true;
+    } on AppFailure catch (failure) {
+      state = CheckoutSetupState(error: failure.message);
+      return false;
+    }
+  }
+}
+
 final checkoutControllerProvider =
     NotifierProvider<CheckoutController, CheckoutState>(CheckoutController.new);
 

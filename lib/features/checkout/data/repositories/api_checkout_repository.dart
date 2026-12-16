@@ -52,4 +52,28 @@ class ApiCheckoutRepository implements CheckoutRepository {
     return (json['id'] as String? ?? '').replaceFirst('order-', '');
   }
 
+  @override
+  Future<void> addAddress({
+    required String label,
+    required String line,
+    required String city,
+  }) async {
+    await _client.post('/me/addresses', <String, dynamic>{
+      'label': label,
+      'line': line,
+      'city': city,
+    });
+  }
+
+  @override
+  Future<void> addPaymentMethod({
+    required String brand,
+    String last4 = '',
+  }) async {
+    await _client.post('/me/payment-methods', <String, dynamic>{
+      'brand': brand,
+      'last4': last4,
+    });
+  }
+
 }

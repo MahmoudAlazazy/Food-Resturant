@@ -19,6 +19,14 @@ const accountService = {
   paymentMethods(userId) {
     return accountRepository.paymentMethods(userId);
   },
+
+  addAddress(userId, body) {
+    return accountRepository.addAddress(userId, body);
+  },
+
+  addPaymentMethod(userId, body) {
+    return accountRepository.addPaymentMethod(userId, body);
+  },
 };
 
 module.exports = accountService;

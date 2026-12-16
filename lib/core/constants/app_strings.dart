@@ -114,6 +114,15 @@ abstract final class AppStrings {
   static const String paymentMethodsTitle = 'Payment Methods';
   static const String orderSummary = 'Order summary';
   static const String payOnDelivery = 'Pay when the order arrives';
+  static const String noAddressYet = 'No delivery address saved yet';
+  static const String noPaymentYet = 'No payment method saved yet';
+  static const String addAddress = 'Add address';
+  static const String addCash = 'Add cash on delivery';
+  static const String cashOnDelivery = 'Cash on delivery';
+  static const String addressLabel = 'Label';
+  static const String addressLine = 'Street address';
+  static const String addressCity = 'City';
+  static const String save = 'Save';
   static const String placeOrder = 'Place order';
   static const String placingOrder = 'Placing order...';
   static const String orderPlacedTitle = 'Order placed!';

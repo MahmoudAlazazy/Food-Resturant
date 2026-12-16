@@ -15,6 +15,12 @@ const accountController = {
   paymentMethods(req, res) {
     res.json({ data: accountService.paymentMethods(req.userId) });
   },
+  addAddress(req, res) {
+    res.status(201).json({ data: accountService.addAddress(req.userId, req.body) });
+  },
+  addPaymentMethod(req, res) {
+    res.status(201).json({ data: accountService.addPaymentMethod(req.userId, req.body) });
+  },
 };
 
 module.exports = accountController;

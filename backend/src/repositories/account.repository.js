@@ -26,6 +26,31 @@ const accountRepository = {
   paymentMethods(userId) {
     return this.account(userId).paymentMethods;
   },
+  addAddress(userId, { label, line, city }) {
+    const account = this.account(userId);
+    const address = {
+      id: `address-${account.addresses.length + 1}`,
+      userId,
+      label,
+      line,
+      city,
+      isDefault: account.addresses.length === 0,
+    };
+    account.addresses.push(address);
+    return address;
+  },
+  addPaymentMethod(userId, { brand, last4 = '' }) {
+    const account = this.account(userId);
+    const paymentMethod = {
+      id: `card-${account.paymentMethods.length + 1}`,
+      userId,
+      brand,
+      last4,
+      isDefault: account.paymentMethods.length === 0,
+    };
+    account.paymentMethods.push(paymentMethod);
+    return paymentMethod;
+  },
 };
 
 module.exports = accountRepository;

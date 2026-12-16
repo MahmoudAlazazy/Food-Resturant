@@ -18,7 +18,9 @@ import '../../domain/entities/delivery_address.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/place_order_line.dart';
 import '../state/checkout_providers.dart';
+import '../widgets/add_address_sheet.dart';
 import '../widgets/checkout_choice_row.dart';
+import '../widgets/checkout_empty_row.dart';
 import '../widgets/checkout_section.dart';
 
 /// Confirms the address, the payment and the totals, then places the order.
@@ -106,6 +108,12 @@ class CheckoutPage extends ConsumerWidget {
                     title: AppStrings.deliverTo,
                     child: Column(
                       children: <Widget>[
+                        if (options.addresses.isEmpty)
+                          CheckoutEmptyRow(
+                            message: AppStrings.noAddressYet,
+                            actionLabel: AppStrings.addAddress,
+                            onAction: () => showAddAddressSheet(context),
+                          ),
                         for (final DeliveryAddress address in options.addresses)
                           Padding(
                             padding: const EdgeInsets.only(
@@ -129,6 +137,14 @@ class CheckoutPage extends ConsumerWidget {
                     title: AppStrings.paymentMethods,
                     child: Column(
                       children: <Widget>[
+                        if (options.payments.isEmpty)
+                          CheckoutEmptyRow(
+                            message: AppStrings.noPaymentYet,
+                            actionLabel: AppStrings.addCash,
+                            onAction: () => ref
+                                .read(checkoutSetupProvider.notifier)
+                                .addCashOnDelivery(AppStrings.cashOnDelivery),
+                          ),
                         for (final PaymentMethod payment in options.payments)
                           Padding(
                             padding: const EdgeInsets.only(
@@ -183,7 +199,9 @@ class CheckoutPage extends ConsumerWidget {
                         : AppStrings.placeOrder,
                     height: 56,
                     labelColor: AppColors.white,
-                    onTap: state.busy ? () {} : place,
+                    onTap: state.busy || addressId.isEmpty || paymentId.isEmpty
+                        ? () {}
+                        : place,
                   ),
                 ],
               );

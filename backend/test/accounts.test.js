@@ -130,3 +130,37 @@ test('the seeded demo account still signs in', async () => {
   assert.equal(me.status, 200);
   assert.equal(me.body.data.email, 'amine@madar.food');
 });
+
+test('a new account can add its first address and payment method', async () => {
+  const token = await second();
+
+  const created = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 Nile Street', city: 'Sohag' },
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.label, 'Home');
+  assert.equal(created.body.data.isDefault, true);
+
+  const card = await call('POST', '/api/me/payment-methods', {
+    token,
+    body: { brand: 'Cash on delivery' },
+  });
+  assert.equal(card.status, 201);
+  assert.equal(card.body.data.last4, '');
+
+  const addresses = await call('GET', '/api/me/addresses', { token });
+  const cards = await call('GET', '/api/me/payment-methods', { token });
+  assert.equal(addresses.body.data.length, 1);
+  assert.equal(cards.body.data.length, 1);
+});
+
+test('an address without a city is refused', async () => {
+  const token = await second();
+  const refused = await call('POST', '/api/me/addresses', {
+    token,
+    body: { label: 'Home', line: '12 Nile Street' },
+  });
+  assert.equal(refused.status, 400);
+  assert.equal(refused.body.error.code, 'validation_failed');
+});
