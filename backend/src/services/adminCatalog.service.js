@@ -58,7 +58,16 @@ const adminCatalogService = {
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     };
     this.assertPricePair(dish);
-    return adminRepository.insertDish(dish);
+    const saved = adminRepository.insertDish(dish);
+    // Keep the restaurant's menu list in step, since that is what the app reads.
+    const restaurant = catalogRepository.restaurantById(dish.restaurantId);
+    if (restaurant) {
+      const dishIds = Array.isArray(restaurant.dishIds) ? restaurant.dishIds : [];
+      if (!dishIds.includes(dish.id)) {
+        adminRepository.updateRestaurant(dish.restaurantId, { dishIds: [...dishIds, dish.id] });
+      }
+    }
+    return saved;
   },
 
   updateDish(id, patch, owner) {
@@ -80,6 +89,15 @@ const adminCatalogService = {
     }
     if (!adminRepository.deleteDish(id)) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
+    }
+    if (existing) {
+      const restaurant = catalogRepository.restaurantById(existing.restaurantId);
+      const dishIds = Array.isArray(restaurant?.dishIds) ? restaurant.dishIds : [];
+      if (dishIds.includes(id)) {
+        adminRepository.updateRestaurant(existing.restaurantId, {
+          dishIds: dishIds.filter((row) => row !== id),
+        });
+      }
     }
   },
 
