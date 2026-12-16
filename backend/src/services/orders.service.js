@@ -25,9 +25,9 @@ const ordersService = {
   },
 
   /** Moves an order to another status; the admin API calls this. */
-  setStatus(id, status) {
+  setStatus(id, status, restaurantId) {
     const found = ordersRepository.findAny(id);
-    if (!found) {
+    if (!found || (restaurantId && found.order.restaurantId !== restaurantId)) {
       throw ApiError.notFound('order_not_found', `No order with id ${id}`);
     }
     ordersRepository.setStatus(found.userId, id, status);

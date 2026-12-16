@@ -16,7 +16,9 @@ const ordersController = {
     res.json({ data: ordersService.setCart(req.userId, req.body.lines) });
   },
   setStatus(req, res) {
-    res.json({ data: ordersService.setStatus(req.params.id, req.body.status) });
+    res.json({
+      data: ordersService.setStatus(req.params.id, req.body.status, req.restaurant?.restaurantId),
+    });
   },
   cancel(req, res) {
     res.json({ data: ordersService.cancel(req.userId, req.params.id) });
