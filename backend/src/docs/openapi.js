@@ -219,6 +219,68 @@ const openapi = {
     '/api/auth/forgot-password': { post: { summary: 'Send a code', responses: { 200: { description: 'ok' } } } },
     '/api/auth/verify-code': { post: { summary: 'Check a code', responses: { 200: { description: 'ok' } } } },
     '/api/auth/reset-password': { post: { summary: 'Set a new password', responses: { 200: { description: 'ok' } } } },
+    '/api/restaurant/auth/register': {
+      post: {
+        summary: 'Create the restaurant account that manages the catalog',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: { restaurantName: 'Madar Kitchen', email: 'owner@madar.food', password: 'at-least-8-chars' },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'account created, returns a session token' },
+          409: { description: 'an account with this email already exists' },
+        },
+      },
+    },
+    '/api/restaurant/auth/login': {
+      post: {
+        summary: 'Sign a restaurant account in',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': { example: { email: 'owner@madar.food', password: 'at-least-8-chars' } },
+          },
+        },
+        responses: { 200: { description: 'session token' }, 401: { description: 'email or password is not correct' } },
+      },
+    },
+    '/api/restaurant/auth/me': {
+      get: {
+        summary: 'The signed-in restaurant account',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'ok' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/uploads': {
+      post: {
+        summary: 'Upload a product image (JPG, PNG or WEBP up to 5MB)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'the stored image url' },
+          400: { description: 'missing file, wrong type, or larger than 5MB' },
+          401: UNAUTHORIZED,
+        },
+      },
+    },
+    '/api/uploads/{file}': {
+      get: {
+        summary: 'One uploaded image',
+        parameters: [{ name: 'file', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'the image bytes' }, 404: { description: 'not found' } },
+      },
+    },
     '/api/admin/dishes': {
       get: {
         summary: 'Every dish, including the hidden ones',
