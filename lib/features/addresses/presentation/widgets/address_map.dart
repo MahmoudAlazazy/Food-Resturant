@@ -48,8 +48,13 @@ class AddressMap extends StatelessWidget {
                 },
               ),
               children: <Widget>[
+                // OpenStreetMap's data in the dark style the rest of the app
+                // is drawn in; this raster style is served without a key.
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate:
+                      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                  retinaMode: true,
                   userAgentPackageName: 'com.madar.food',
                 ),
               ],
