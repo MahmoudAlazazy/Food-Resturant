@@ -7,7 +7,7 @@ class Dish {
     required this.name,
     required this.image,
     required this.rating,
-    required this.priceDzd,
+    required this.priceEgp,
     this.reviewCount,
     this.discountLabel,
     this.sizes = const <DishSize>[],
@@ -17,7 +17,7 @@ class Dish {
   final String name;
   final String image;
   final double rating;
-  final int priceDzd;
+  final int priceEgp;
   final int? reviewCount;
   final String? discountLabel;
   final List<DishSize> sizes;

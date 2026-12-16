@@ -6,14 +6,14 @@ class MenuItem {
     required this.id,
     required this.name,
     required this.image,
-    required this.priceDzd,
+    required this.priceEgp,
     this.priceStartsFrom = false,
   });
 
   final String id;
   final String name;
   final String image;
-  final int priceDzd;
+  final int priceEgp;
   final bool priceStartsFrom;
 }
 

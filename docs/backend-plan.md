@@ -20,7 +20,7 @@
 | `favorites` | user_id, target_type (dish/restaurant), target_id |
 | `cart_items` | user_id, dish_id, qty, variant |
 
-الأسعار كلها `int` بالدينار الجزائري (DZD) زي الواجهة، مفيش floats.
+الأسعار كلها `int` بالدينار الجزائري (EGP) زي الواجهة، مفيش floats.
 
 ## الـendpoints
 - `GET /categories`, `GET /restaurants?category=&q=`, `GET /restaurants/{id}`

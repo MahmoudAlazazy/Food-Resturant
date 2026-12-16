@@ -39,7 +39,7 @@ class ApiOrdersRepository implements OrdersRepository {
       number: number,
       restaurantName: restaurant?['name'] as String? ?? '',
       image: CatalogImageMap.restaurant(restaurantId),
-      totalDzd: (json['totalDzd'] as num?)?.toInt() ?? 0,
+      totalEgp: (json['totalEgp'] as num?)?.toInt() ?? 0,
       isDelivered: json['status'] == 'delivered',
     );
   }

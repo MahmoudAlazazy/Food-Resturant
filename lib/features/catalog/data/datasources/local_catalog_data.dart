@@ -36,11 +36,11 @@ abstract final class LocalCatalogData {
     rating: 4.8,
     reviewCount: 1200,
     discountLabel: '20% OFF',
-    priceDzd: 640,
+    priceEgp: 640,
     sizes: <DishSize>[
-      DishSize(label: AppStrings.sizeSmall, priceDzd: 640),
-      DishSize(label: AppStrings.sizeRegular, priceDzd: 840),
-      DishSize(label: AppStrings.sizeLarge, priceDzd: 1200),
+      DishSize(label: AppStrings.sizeSmall, priceEgp: 640),
+      DishSize(label: AppStrings.sizeRegular, priceEgp: 840),
+      DishSize(label: AppStrings.sizeLarge, priceEgp: 1200),
     ],
   );
 
@@ -50,7 +50,7 @@ abstract final class LocalCatalogData {
     image: AppAssets.dishGrilledChicken,
     rating: 4.7,
     discountLabel: '10% OFF',
-    priceDzd: 1350,
+    priceEgp: 1350,
   );
 
   static const HomeFeed homeFeed = HomeFeed(
@@ -65,25 +65,25 @@ abstract final class LocalCatalogData {
         id: 'burger-combo',
         name: 'Burger Combo',
         image: AppAssets.comboBurger,
-        priceDzd: 1050,
+        priceEgp: 1050,
       ),
       ExploreDish(
         id: 'pizza-combo',
         name: 'Pizza Combo',
         image: AppAssets.comboPizza,
-        priceDzd: 1300,
+        priceEgp: 1300,
       ),
       ExploreDish(
         id: 'grill-combo',
         name: 'Grill Combo',
         image: AppAssets.comboGrill,
-        priceDzd: 1450,
+        priceEgp: 1450,
       ),
       ExploreDish(
         id: 'shawarma-combo',
         name: 'Shawarma Combo',
         image: AppAssets.comboShawarma,
-        priceDzd: 950,
+        priceEgp: 950,
       ),
     ],
     specials: <ExploreItem>[
@@ -91,25 +91,25 @@ abstract final class LocalCatalogData {
         id: 'grilled-steak',
         name: 'Grilled Steak',
         image: AppAssets.specialSteak,
-        priceDzd: 1800,
+        priceEgp: 1800,
       ),
       ExploreDish(
         id: 'creamy-pasta',
         name: 'Creamy Pasta',
         image: AppAssets.specialPasta,
-        priceDzd: 990,
+        priceEgp: 990,
       ),
       ExploreDish(
         id: 'salmon-grill',
         name: 'Salmon Grill',
         image: AppAssets.specialSalmon,
-        priceDzd: 1750,
+        priceEgp: 1750,
       ),
       ExploreDish(
         id: 'couscous',
         name: 'Couscous',
         image: AppAssets.specialCouscous,
-        priceDzd: 1200,
+        priceEgp: 1200,
       ),
     ],
     nearbyRestaurants: <ExploreItem>[
@@ -251,9 +251,9 @@ abstract final class LocalCatalogData {
     preparationMinutes: 10,
     cuisine: 'Italian',
     sizes: <DishSize>[
-      DishSize(label: AppStrings.sizeSmall, priceDzd: 640),
-      DishSize(label: AppStrings.sizeRegular, priceDzd: 840),
-      DishSize(label: AppStrings.sizeLarge, priceDzd: 1200),
+      DishSize(label: AppStrings.sizeSmall, priceEgp: 640),
+      DishSize(label: AppStrings.sizeRegular, priceEgp: 840),
+      DishSize(label: AppStrings.sizeLarge, priceEgp: 1200),
     ],
   );
 
@@ -292,20 +292,20 @@ abstract final class LocalCatalogData {
         id: 'menu-margherita',
         name: 'Margherita',
         image: AppAssets.menuMargherita,
-        priceDzd: 640,
+        priceEgp: 640,
         priceStartsFrom: true,
       ),
       MenuItem(
         id: 'menu-garlic-bread',
         name: 'Garlic bread',
         image: AppAssets.menuGarlicBread,
-        priceDzd: 250,
+        priceEgp: 250,
       ),
       MenuItem(
         id: 'menu-mushroom-pizza',
         name: 'Mushroom pizza',
         image: AppAssets.menuMushroomPizza,
-        priceDzd: 850,
+        priceEgp: 850,
       ),
     ],
   );

@@ -78,7 +78,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             image: detail.dish.image,
             sizeLabel: size?.label ?? '',
             variantLabel: '',
-            unitPriceDzd: size?.priceDzd ?? detail.dish.priceDzd,
+            unitPriceEgp: size?.priceEgp ?? detail.dish.priceEgp,
             quantity: _quantity,
           ),
         );
@@ -112,8 +112,8 @@ class _ProductBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int price = detail.sizes.isEmpty
-        ? detail.dish.priceDzd
-        : detail.sizes[sizeIndex].priceDzd;
+        ? detail.dish.priceEgp
+        : detail.sizes[sizeIndex].priceEgp;
     return Column(
       children: <Widget>[
         Expanded(
@@ -449,7 +449,7 @@ class _AddToCartBar extends StatelessWidget {
             Expanded(
               child: PrimaryButton(
                 label: AppStrings.add,
-                trailingLabel: '\u00b7 ${formatDzd(price)}',
+                trailingLabel: '\u00b7 ${formatEgp(price)}',
                 height: 48,
                 onTap: onAdd,
               ),

@@ -28,7 +28,7 @@ const CartLine margherita = CartLine(
   image: 'margherita',
   sizeLabel: 'Small',
   variantLabel: 'Classic',
-  unitPriceDzd: 640,
+  unitPriceEgp: 640,
   quantity: 1,
 );
 
@@ -38,7 +38,7 @@ const CartLine shawarma = CartLine(
   image: 'chicken-shawarma',
   sizeLabel: '',
   variantLabel: 'Classic',
-  unitPriceDzd: 820,
+  unitPriceEgp: 820,
   quantity: 1,
 );
 
@@ -57,7 +57,7 @@ void main() {
     final FakeCartRepository repository = FakeCartRepository(
       stored: const CartState(
         lines: <CartLine>[margherita, shawarma],
-        deliveryFeeDzd: 200,
+        deliveryFeeEgp: 200,
       ),
     );
     final ProviderContainer container = containerWith(repository);
@@ -65,8 +65,8 @@ void main() {
     final CartState cart = await container.read(cartProvider.future);
 
     expect(cart.lines.length, 2);
-    expect(cart.subtotalDzd, 1460);
-    expect(cart.totalDzd, 1660);
+    expect(cart.subtotalEgp, 1460);
+    expect(cart.totalEgp, 1660);
   });
 
   test('a server with an empty cart opens an empty cart', () async {
@@ -102,14 +102,14 @@ void main() {
     final CartState cart = container.read(cartValueProvider);
     expect(cart.lines.length, 1);
     expect(cart.lines.single.quantity, 2);
-    expect(cart.subtotalDzd, 1280);
+    expect(cart.subtotalEgp, 1280);
   });
 
   test('the last decrement removes the line and stores the smaller cart', () async {
     final FakeCartRepository repository = FakeCartRepository(
       stored: const CartState(
         lines: <CartLine>[margherita, shawarma],
-        deliveryFeeDzd: 200,
+        deliveryFeeEgp: 200,
       ),
     );
     final ProviderContainer container = containerWith(repository);
@@ -126,7 +126,7 @@ void main() {
     final FakeCartRepository repository = FakeCartRepository(
       stored: const CartState(
         lines: <CartLine>[margherita],
-        deliveryFeeDzd: 200,
+        deliveryFeeEgp: 200,
       ),
     );
     final ProviderContainer container = containerWith(repository);
@@ -136,7 +136,7 @@ void main() {
 
     final CartState cart = container.read(cartValueProvider);
     expect(cart.isEmpty, isTrue);
-    expect(cart.deliveryFeeDzd, 200);
+    expect(cart.deliveryFeeEgp, 200);
     await pumpEventQueue();
     expect(repository.writes.last, isEmpty);
   });

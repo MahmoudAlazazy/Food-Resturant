@@ -4,7 +4,7 @@ abstract final class AppStrings {
   static const String appNameFirstLine = 'Madar';
   static const String appNameSecondLine = 'Food';
 
-  static const String currency = 'DZD';
+  static const String currency = 'EGP';
 
   // Onboarding
   static const String onboardingBadge = '#Algiers';

@@ -55,7 +55,7 @@ class CheckoutPage extends ConsumerWidget {
       ref.read(cartProvider.notifier).clear();
       Navigator.of(context).pushReplacementNamed(
         AppRoutes.orderPlaced,
-        arguments: OrderPlacedArgs(number: number, totalDzd: cart.totalDzd),
+        arguments: OrderPlacedArgs(number: number, totalEgp: cart.totalEgp),
       );
     }
 
@@ -156,17 +156,17 @@ class CheckoutPage extends ConsumerWidget {
                       children: <Widget>[
                         _TotalRow(
                           label: AppStrings.subtotal,
-                          value: formatDzd(cart.subtotalDzd),
+                          value: formatEgp(cart.subtotalEgp),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         _TotalRow(
                           label: AppStrings.deliveryFee,
-                          value: formatDzd(cart.deliveryFeeDzd),
+                          value: formatEgp(cart.deliveryFeeEgp),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         _TotalRow(
                           label: AppStrings.total,
-                          value: formatDzd(cart.totalDzd),
+                          value: formatEgp(cart.totalEgp),
                           strong: true,
                         ),
                       ],

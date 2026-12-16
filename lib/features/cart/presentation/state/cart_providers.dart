@@ -36,7 +36,7 @@ class CartNotifier extends AsyncNotifier<CartState> {
         quantity: lines[index].quantity + line.quantity,
       );
     }
-    _commit(CartState(lines: lines, deliveryFeeDzd: _current.deliveryFeeDzd));
+    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
   }
 
   void increment(String dishId, String sizeLabel) {
@@ -56,12 +56,12 @@ class CartNotifier extends AsyncNotifier<CartState> {
                   line.dishId != dishId || line.sizeLabel != sizeLabel,
             )
             .toList(),
-        deliveryFeeDzd: _current.deliveryFeeDzd,
+        deliveryFeeEgp: _current.deliveryFeeEgp,
       ),
     );
   }
 
-  void clear() => _commit(CartState(deliveryFeeDzd: _current.deliveryFeeDzd));
+  void clear() => _commit(CartState(deliveryFeeEgp: _current.deliveryFeeEgp));
 
   CartState get _current => state.value ?? const CartState();
 
@@ -79,7 +79,7 @@ class CartNotifier extends AsyncNotifier<CartState> {
     } else {
       lines[index] = lines[index].copyWith(quantity: quantity);
     }
-    _commit(CartState(lines: lines, deliveryFeeDzd: _current.deliveryFeeDzd));
+    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
   }
 
   /// Shows the change at once and writes it back without blocking the tap.

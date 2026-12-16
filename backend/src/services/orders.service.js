@@ -4,7 +4,7 @@ const ordersRepository = require('../repositories/orders.repository');
 const catalogRepository = require('../repositories/catalog.repository');
 const ApiError = require('../errors/ApiError');
 
-const DELIVERY_FEE_DZD = 200;
+const DELIVERY_FEE_EGP = 200;
 
 /** Cart and order rules: totals, status buckets and placing an order. */
 const ordersService = {
@@ -29,15 +29,15 @@ const ordersService = {
   },
 
   withTotals(order) {
-    const subtotalDzd = order.items.reduce(
-      (total, item) => total + item.unitPriceDzd * item.quantity,
+    const subtotalEgp = order.items.reduce(
+      (total, item) => total + item.unitPriceEgp * item.quantity,
       0,
     );
     return {
       ...order,
-      subtotalDzd,
-      deliveryFeeDzd: DELIVERY_FEE_DZD,
-      totalDzd: subtotalDzd + DELIVERY_FEE_DZD,
+      subtotalEgp,
+      deliveryFeeEgp: DELIVERY_FEE_EGP,
+      totalEgp: subtotalEgp + DELIVERY_FEE_EGP,
       restaurant: catalogRepository.restaurantById(order.restaurantId),
     };
   },
@@ -47,11 +47,11 @@ const ordersService = {
       .cart()
       .map((line) => this.pricedLine(line))
       .filter(Boolean);
-    const subtotalDzd = lines.reduce(
-      (total, line) => total + line.unitPriceDzd * line.quantity,
+    const subtotalEgp = lines.reduce(
+      (total, line) => total + line.unitPriceEgp * line.quantity,
       0,
     );
-    return { lines, subtotalDzd, deliveryFeeDzd: DELIVERY_FEE_DZD, totalDzd: subtotalDzd + DELIVERY_FEE_DZD };
+    return { lines, subtotalEgp, deliveryFeeEgp: DELIVERY_FEE_EGP, totalEgp: subtotalEgp + DELIVERY_FEE_EGP };
   },
 
   /** A stored cart line with the catalog's name and price; null when the dish is gone. */
@@ -66,7 +66,7 @@ const ordersService = {
       size: line.size ?? '',
       variant: line.variant ?? '',
       quantity: line.quantity,
-      unitPriceDzd: dish.priceDzd,
+      unitPriceEgp: dish.priceEgp,
     };
   },
 
@@ -110,7 +110,7 @@ const ordersService = {
         name: dish.name,
         size: item.size,
         quantity: item.quantity,
-        unitPriceDzd: dish.priceDzd,
+        unitPriceEgp: dish.priceEgp,
       };
     });
     const nextNumber = 1833 + ordersRepository.all().length;

@@ -17,10 +17,10 @@ final class ExploreDish extends ExploreItem {
     required super.id,
     required super.name,
     required super.image,
-    required this.priceDzd,
+    required this.priceEgp,
   });
 
-  final int priceDzd;
+  final int priceEgp;
 }
 
 final class ExploreRestaurant extends ExploreItem {

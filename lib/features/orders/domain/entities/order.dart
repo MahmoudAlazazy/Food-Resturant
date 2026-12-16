@@ -5,7 +5,7 @@ class Order {
     required this.number,
     required this.restaurantName,
     required this.image,
-    required this.totalDzd,
+    required this.totalEgp,
     required this.isDelivered,
   });
 
@@ -13,6 +13,6 @@ class Order {
   final String number;
   final String restaurantName;
   final String image;
-  final int totalDzd;
+  final int totalEgp;
   final bool isDelivered;
 }

@@ -23,7 +23,7 @@ class ExploreItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String subtitle = switch (item) {
-      final ExploreDish dish => formatDzd(dish.priceDzd),
+      final ExploreDish dish => formatEgp(dish.priceEgp),
       final ExploreRestaurant restaurant =>
         formatDeliveryWindow(restaurant.deliveryMin, restaurant.deliveryMax),
     };

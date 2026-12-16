@@ -1,7 +1,7 @@
 import '../constants/app_strings.dart';
 
 /// Formats an amount of Algerian dinars the way the reference design does.
-String formatDzd(int amount) {
+String formatEgp(int amount) {
   final String digits = amount.toString();
   final StringBuffer buffer = StringBuffer();
   for (int i = 0; i < digits.length; i++) {

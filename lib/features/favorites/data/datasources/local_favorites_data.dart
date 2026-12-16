@@ -18,7 +18,7 @@ abstract final class LocalFavoritesData {
     FavoriteItem(
       id: 'grilled-chicken',
       title: 'Grilled Chicken',
-      subtitle: '1,350 DZD',
+      subtitle: '1,350 EGP',
       image: AppAssets.orderChicken,
       rating: 4.7,
       reviewCount: 1600,
@@ -29,7 +29,7 @@ abstract final class LocalFavoritesData {
     FavoriteItem(
       id: 'chicken-shawarma',
       title: 'Chicken Shawarma',
-      subtitle: '820 DZD',
+      subtitle: '820 EGP',
       image: AppAssets.orderShawarma,
       rating: 4.8,
       reviewCount: 820,
@@ -40,7 +40,7 @@ abstract final class LocalFavoritesData {
     FavoriteItem(
       id: 'margherita',
       title: 'Margherita',
-      subtitle: 'From 640 DZD',
+      subtitle: 'From 640 EGP',
       image: AppAssets.dishMargherita,
       rating: 4.7,
       reviewCount: 1200,
@@ -52,7 +52,7 @@ abstract final class LocalFavoritesData {
     FavoriteItem(
       id: 'mushroom-pizza',
       title: 'Mushroom pizza',
-      subtitle: '850 DZD',
+      subtitle: '850 EGP',
       image: AppAssets.menuMushroomPizza,
       rating: 4.6,
       reviewCount: 640,

@@ -22,8 +22,8 @@ class MenuItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String price = item.priceStartsFrom
-        ? '${AppStrings.from} ${formatDzd(item.priceDzd)}'
-        : formatDzd(item.priceDzd);
+        ? '${AppStrings.from} ${formatEgp(item.priceEgp)}'
+        : formatEgp(item.priceEgp);
     return Row(
       children: <Widget>[
         SizedBox(

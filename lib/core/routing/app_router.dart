@@ -157,7 +157,7 @@ abstract final class AppRouter {
     if (arguments is OrderPlacedArgs) {
       return arguments;
     }
-    return const OrderPlacedArgs(number: '1833', totalDzd: 0);
+    return const OrderPlacedArgs(number: '1833', totalEgp: 0);
   }
 
   static Order _orderArgument(RouteSettings settings) {
@@ -170,7 +170,7 @@ abstract final class AppRouter {
       number: '1832',
       restaurantName: 'Pizza 31',
       image: 'assets/images/order_pizza.jpg',
-      totalDzd: 1040,
+      totalEgp: 1040,
       isDelivered: true,
     );
   }

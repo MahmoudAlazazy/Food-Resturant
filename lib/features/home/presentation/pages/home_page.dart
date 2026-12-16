@@ -184,7 +184,7 @@ class _PopularDishRow extends ConsumerWidget {
                     image: dish.image,
                     rating: dish.rating,
                     reviewCount: dish.reviewCount ?? 0,
-                    priceLabel: 'From ${formatDzd(dish.priceDzd)}',
+                    priceLabel: 'From ${formatEgp(dish.priceEgp)}',
                   ),
               onTap: () =>
                   Navigator.of(context)

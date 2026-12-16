@@ -20,7 +20,7 @@ void main() {
       switch (item.kind) {
         case FavoriteKind.dish:
           expect(
-            item.subtitle.endsWith('DZD'),
+            item.subtitle.endsWith('EGP'),
             isTrue,
             reason: '${item.title} shows "${item.subtitle}"',
           );
@@ -39,9 +39,9 @@ void main() {
       (FavoriteItem item) => item.title == 'Chicken Shawarma',
     );
 
-    expect(chicken.subtitle, '1,350 DZD');
+    expect(chicken.subtitle, '1,350 EGP');
     expect(chicken.dishId, 'grilled-chicken');
-    expect(shawarma.subtitle, '820 DZD');
+    expect(shawarma.subtitle, '820 EGP');
     expect(shawarma.dishId, 'chicken-shawarma');
   });
 }

@@ -57,7 +57,7 @@ class CartLineTile extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  formatDzd(line.unitPriceDzd),
+                  formatEgp(line.unitPriceEgp),
                   style: AppTypography.price.copyWith(color: AppColors.primary),
                 ),
               ],

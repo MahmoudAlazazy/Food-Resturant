@@ -88,7 +88,7 @@ class OrderDetailPage extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          formatDzd(order.totalDzd),
+                          formatEgp(order.totalEgp),
                           style: AppTypography.cardTitle,
                         ),
                       ],

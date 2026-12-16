@@ -59,7 +59,7 @@ class OrderCard extends StatelessWidget {
                         const StatusPill(label: AppStrings.delivered),
                       const Spacer(),
                       Text(
-                        formatDzd(order.totalDzd),
+                        formatEgp(order.totalEgp),
                         style: AppTypography.price,
                       ),
                     ],

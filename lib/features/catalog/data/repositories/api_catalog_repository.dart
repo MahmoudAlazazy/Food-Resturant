@@ -104,7 +104,7 @@ class ApiCatalogRepository implements CatalogRepository {
               id: dish['id'] as String? ?? '',
               name: dish['name'] as String? ?? '',
               image: CatalogImageMap.dish(dish['id'] as String? ?? ''),
-              priceDzd: (dish['priceDzd'] as num?)?.toInt() ?? 0,
+              priceEgp: (dish['priceEgp'] as num?)?.toInt() ?? 0,
             ),
           )
           .toList(),
@@ -134,14 +134,14 @@ class ApiCatalogRepository implements CatalogRepository {
 
   Dish _dish(Map<String, dynamic> json) {
     final String id = json['id'] as String? ?? '';
-    final int price = (json['priceDzd'] as num?)?.toInt() ?? 0;
-    final int? oldPrice = (json['oldPriceDzd'] as num?)?.toInt();
+    final int price = (json['priceEgp'] as num?)?.toInt() ?? 0;
+    final int? oldPrice = (json['oldPriceEgp'] as num?)?.toInt();
     return Dish(
       id: id,
       name: json['name'] as String? ?? '',
       image: CatalogImageMap.dish(id),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
-      priceDzd: price,
+      priceEgp: price,
       reviewCount: (json['ratingCount'] as num?)?.toInt(),
       discountLabel: oldPrice == null || oldPrice <= price
           ? null
@@ -153,14 +153,14 @@ class ApiCatalogRepository implements CatalogRepository {
     Map<String, dynamic> dish,
     Map<String, dynamic> restaurant,
   ) {
-    final int base = (dish['priceDzd'] as num?)?.toInt() ?? 0;
+    final int base = (dish['priceEgp'] as num?)?.toInt() ?? 0;
     final List<dynamic> sizes = dish['sizes'] as List<dynamic>? ?? <dynamic>[];
     if (sizes.isEmpty) {
-      return <DishSize>[DishSize(label: 'Regular', priceDzd: base)];
+      return <DishSize>[DishSize(label: 'Regular', priceEgp: base)];
     }
     return sizes.whereType<Map<String, dynamic>>().map((Map<String, dynamic> size) {
-      final int extra = (size['extraDzd'] as num?)?.toInt() ?? 0;
-      return DishSize(label: size['label'] as String? ?? 'Regular', priceDzd: base + extra);
+      final int extra = (size['extraEgp'] as num?)?.toInt() ?? 0;
+      return DishSize(label: size['label'] as String? ?? 'Regular', priceEgp: base + extra);
     }).toList();
   }
 
@@ -194,7 +194,7 @@ class ApiCatalogRepository implements CatalogRepository {
       id: id,
       name: json['name'] as String? ?? '',
       image: CatalogImageMap.dish(id),
-      priceDzd: (json['priceDzd'] as num?)?.toInt() ?? 0,
+      priceEgp: (json['priceEgp'] as num?)?.toInt() ?? 0,
     );
   }
 

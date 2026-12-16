@@ -2,9 +2,9 @@
 class DishSize {
   const DishSize({
     required this.label,
-    required this.priceDzd,
+    required this.priceEgp,
   });
 
   final String label;
-  final int priceDzd;
+  final int priceEgp;
 }

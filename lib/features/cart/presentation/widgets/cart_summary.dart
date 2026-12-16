@@ -25,12 +25,12 @@ class CartSummary extends StatelessWidget {
         children: <Widget>[
           _SummaryRow(
             label: AppStrings.subtotal,
-            value: formatDzd(cart.subtotalDzd),
+            value: formatEgp(cart.subtotalEgp),
           ),
           const SizedBox(height: AppSpacing.md),
           _SummaryRow(
             label: AppStrings.deliveryFee,
-            value: formatDzd(cart.deliveryFeeDzd),
+            value: formatEgp(cart.deliveryFeeEgp),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -38,7 +38,7 @@ class CartSummary extends StatelessWidget {
           ),
           _SummaryRow(
             label: AppStrings.total,
-            value: formatDzd(cart.totalDzd),
+            value: formatEgp(cart.totalEgp),
             emphasised: true,
           ),
         ],

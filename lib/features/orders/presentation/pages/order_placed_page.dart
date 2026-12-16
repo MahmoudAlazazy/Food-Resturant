@@ -11,10 +11,10 @@ import '../../../../core/widgets/secondary_button.dart';
 
 /// What the confirmation screen shows.
 class OrderPlacedArgs {
-  const OrderPlacedArgs({required this.number, required this.totalDzd});
+  const OrderPlacedArgs({required this.number, required this.totalEgp});
 
   final String number;
-  final int totalDzd;
+  final int totalEgp;
 }
 
 /// Confirmation shown right after the order is placed.
@@ -54,7 +54,7 @@ class OrderPlacedPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Order #${args.number} · ${formatDzd(args.totalDzd)}',
+                'Order #${args.number} · ${formatEgp(args.totalEgp)}',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyStrong,
               ),

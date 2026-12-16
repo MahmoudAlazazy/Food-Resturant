@@ -27,7 +27,7 @@ class FakeCatalogRepository implements CatalogRepository {
           id: 'margherita',
           name: 'Margherita $exploreCalls',
           image: 'margherita',
-          priceDzd: 640,
+          priceEgp: 640,
         ),
       ],
       specials: const <ExploreItem>[],

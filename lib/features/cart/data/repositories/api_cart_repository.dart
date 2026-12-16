@@ -15,7 +15,7 @@ class ApiCartRepository implements CartRepository {
     final Map<String, dynamic> json = await _client.get('/me/cart');
     return CartState(
       lines: _lines(json['lines']),
-      deliveryFeeDzd: (json['deliveryFeeDzd'] as num?)?.toInt() ?? 0,
+      deliveryFeeEgp: (json['deliveryFeeEgp'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -48,7 +48,7 @@ class ApiCartRepository implements CartRepository {
             image: CatalogImageMap.dish(dishId),
             sizeLabel: json['size'] as String? ?? '',
             variantLabel: json['variant'] as String? ?? '',
-            unitPriceDzd: (json['unitPriceDzd'] as num?)?.toInt() ?? 0,
+            unitPriceEgp: (json['unitPriceEgp'] as num?)?.toInt() ?? 0,
             quantity: (json['quantity'] as num?)?.toInt() ?? 1,
           );
         })
