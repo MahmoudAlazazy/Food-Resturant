@@ -39,3 +39,19 @@ npm test
 
 Runs the DTO rules, the order totals and the error envelope with `node:test`.
 No server and no network needed; the store resets between tests.
+
+## Seeding merchant menus
+
+The API keeps its store in memory, so a restart empties it. To rebuild four
+merchant restaurants with their own accounts, categories, menus and uploaded
+photos on a running API:
+
+```bash
+python3 backend/scripts/seed-merchants.py
+```
+
+It registers Trattoria Napoli, Shawarma & Grill House, Crispy Chicken Co. and
+Sweet & Sip (password `strongpass123`), fetches free-licence photos from the
+Pexels CDN, uploads them through `POST /api/uploads`, and creates each
+merchant's categories and products. It is safe to re-run: existing accounts are
+reused and duplicate categories or dishes are skipped.
