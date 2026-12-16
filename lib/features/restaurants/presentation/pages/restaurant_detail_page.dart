@@ -41,6 +41,8 @@ class _RestaurantDetailPageState extends ConsumerState<RestaurantDetailPage> {
       backgroundColor: AppColors.background,
       body: AsyncView<RestaurantDetail>(
         value: ref.watch(restaurantDetailProvider(widget.restaurantId)),
+        onRetry: () =>
+            ref.invalidate(restaurantDetailProvider(widget.restaurantId)),
         builder: (RestaurantDetail detail) => ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[

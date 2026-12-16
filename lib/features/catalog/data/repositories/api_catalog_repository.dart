@@ -1,0 +1,230 @@
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/entities/dish.dart';
+import '../../domain/entities/dish_size.dart';
+import '../../domain/entities/explore_feed.dart';
+import '../../domain/entities/home_feed.dart';
+import '../../domain/entities/offer.dart';
+import '../../domain/entities/product_detail.dart';
+import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/restaurant_detail.dart';
+import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/repositories/catalog_repository.dart';
+import '../datasources/catalog_image_map.dart';
+
+/// Reads the catalogue from the API and maps the payload onto the entities.
+class ApiCatalogRepository implements CatalogRepository {
+  const ApiCatalogRepository(this._client);
+
+  final ApiClient _client;
+
+  @override
+  Future<HomeFeed> fetchHomeFeed() async {
+    final Map<String, dynamic> home = await _client.get('/home');
+    return HomeFeed(
+      offers: _offers(_list(home['offers'])),
+      categories: _list(home['categories']).map(_category).toList(),
+      popularDishes: _list(home['popularDishes']).map(_dish).toList(),
+    );
+  }
+
+  @override
+  Future<ExploreFeed> fetchExploreFeed() async {
+    final List<Map<String, dynamic>> dishes = _list(
+      (await _client.get('/dishes')).putIfAbsent('items', () => <dynamic>[]),
+    );
+    final List<Map<String, dynamic>> restaurants = _list(
+      (await _client.get('/restaurants')).putIfAbsent(
+        'items',
+        () => <dynamic>[],
+      ),
+    );
+    return ExploreFeed(
+      combos: dishes.take(4).map(_exploreDish).toList(),
+      specials: dishes.skip(4).take(4).map(_exploreDish).toList(),
+      nearbyRestaurants: restaurants.map(_exploreRestaurant).toList(),
+      popularRestaurants: restaurants.reversed.map(_exploreRestaurant).toList(),
+    );
+  }
+
+  @override
+  Future<ProductDetail> fetchProductDetail(String dishId) async {
+    final Map<String, dynamic> json = await _client.get('/dishes/$dishId');
+    final Map<String, dynamic> restaurant = await _client.get(
+      '/restaurants/${json['restaurantId']}',
+    );
+    final List<DishSize> sizes = _sizes(json, restaurant);
+    return ProductDetail(
+      dish: _dish(json),
+      heroImage: CatalogImageMap.dish(dishId),
+      gallery: <String>[
+        CatalogImageMap.dish(dishId),
+        CatalogImageMap.restaurant(json['restaurantId'] as String? ?? ''),
+      ],
+      restaurantId: json['restaurantId'] as String? ?? '',
+      restaurantName: restaurant['name'] as String? ?? '',
+      restaurantImage: CatalogImageMap.restaurant(
+        json['restaurantId'] as String? ?? '',
+      ),
+      address: restaurant['address'] as String? ?? '',
+      preparationMinutes: (restaurant['deliveryMinutes'] as num?)?.toInt() ?? 30,
+      cuisine: _cuisine(json['categoryId'] as String?),
+      sizes: sizes,
+    );
+  }
+
+  @override
+  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) async {
+    final List<Map<String, dynamic>> json = _list(
+      (await _client.get('/restaurants')).putIfAbsent('items', () => <dynamic>[]),
+    );
+    final List<Restaurant> restaurants = json.map(_restaurant).toList();
+    return switch (filter) {
+      RestaurantFilter.all => restaurants,
+      RestaurantFilter.topRated =>
+        restaurants.where((Restaurant item) => item.rating >= 4.6).toList(),
+      RestaurantFilter.offers =>
+        restaurants.where((Restaurant item) => item.hasOffers).toList(),
+    };
+  }
+
+  @override
+  Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId) async {
+    final Map<String, dynamic> json = await _client.get(
+      '/restaurants/$restaurantId',
+    );
+    final List<dynamic> menu = json['menu'] as List<dynamic>? ?? <dynamic>[];
+    return RestaurantDetail(
+      restaurant: _restaurant(json),
+      address: json['address'] as String? ?? '',
+      menu: menu
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (Map<String, dynamic> dish) => MenuItem(
+              id: dish['id'] as String? ?? '',
+              name: dish['name'] as String? ?? '',
+              image: CatalogImageMap.dish(dish['id'] as String? ?? ''),
+              priceDzd: (dish['priceDzd'] as num?)?.toInt() ?? 0,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  List<Map<String, dynamic>> _list(Object? value) {
+    if (value is List) {
+      return value.whereType<Map<String, dynamic>>().toList();
+    }
+    return <Map<String, dynamic>>[];
+  }
+
+  Category _category(Map<String, dynamic> json) {
+    final String icon = json['icon'] as String? ?? 'burger';
+    return Category(
+      id: json['id'] as String? ?? '',
+      label: json['name'] as String? ?? '',
+      icon: switch (icon) {
+        'pizza' => CategoryIcon.pizza,
+        'noodles' => CategoryIcon.noodles,
+        'salads' => CategoryIcon.salad,
+        _ => CategoryIcon.burger,
+      },
+    );
+  }
+
+  Dish _dish(Map<String, dynamic> json) {
+    final String id = json['id'] as String? ?? '';
+    final int price = (json['priceDzd'] as num?)?.toInt() ?? 0;
+    final int? oldPrice = (json['oldPriceDzd'] as num?)?.toInt();
+    return Dish(
+      id: id,
+      name: json['name'] as String? ?? '',
+      image: CatalogImageMap.dish(id),
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      priceDzd: price,
+      reviewCount: (json['ratingCount'] as num?)?.toInt(),
+      discountLabel: oldPrice == null || oldPrice <= price
+          ? null
+          : '${(((oldPrice - price) / oldPrice) * 100).round()}% OFF',
+    );
+  }
+
+  List<DishSize> _sizes(
+    Map<String, dynamic> dish,
+    Map<String, dynamic> restaurant,
+  ) {
+    final int base = (dish['priceDzd'] as num?)?.toInt() ?? 0;
+    final List<dynamic> sizes = dish['sizes'] as List<dynamic>? ?? <dynamic>[];
+    if (sizes.isEmpty) {
+      return <DishSize>[DishSize(label: 'Regular', priceDzd: base)];
+    }
+    return sizes.whereType<Map<String, dynamic>>().map((Map<String, dynamic> size) {
+      final int extra = (size['extraDzd'] as num?)?.toInt() ?? 0;
+      return DishSize(label: size['label'] as String? ?? 'Regular', priceDzd: base + extra);
+    }).toList();
+  }
+
+  String _cuisine(String? categoryId) {
+    return switch (categoryId) {
+      'cat-pizza' => 'Pizza',
+      'cat-burger' => 'Grill',
+      'cat-noodles' => 'Pasta',
+      'cat-salads' => 'Salads',
+      _ => 'Algerian',
+    };
+  }
+
+  List<Offer> _offers(List<Map<String, dynamic>> json) {
+    return json
+        .map(
+          (Map<String, dynamic> offer) => Offer(
+            id: offer['id'] as String? ?? '',
+            title: offer['title'] as String? ?? '',
+            subtitle: offer['subtitle'] as String? ?? '',
+            ctaLabel: 'Order now',
+            image: CatalogImageMap.dish(offer['dishId'] as String? ?? ''),
+          ),
+        )
+        .toList();
+  }
+
+  ExploreItem _exploreDish(Map<String, dynamic> json) {
+    final String id = json['id'] as String? ?? '';
+    return ExploreDish(
+      id: id,
+      name: json['name'] as String? ?? '',
+      image: CatalogImageMap.dish(id),
+      priceDzd: (json['priceDzd'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  ExploreItem _exploreRestaurant(Map<String, dynamic> json) {
+    final String id = json['id'] as String? ?? '';
+    final int minutes = (json['deliveryMinutes'] as num?)?.toInt() ?? 30;
+    return ExploreRestaurant(
+      id: id,
+      name: json['name'] as String? ?? '',
+      image: CatalogImageMap.restaurant(id),
+      deliveryMin: minutes,
+      deliveryMax: minutes + 10,
+    );
+  }
+
+  Restaurant _restaurant(Map<String, dynamic> json) {
+    final String id = json['id'] as String? ?? '';
+    final int minutes = (json['deliveryMinutes'] as num?)?.toInt() ?? 30;
+    final num rating = (json['rating'] as num?) ?? 0;
+    return Restaurant(
+      id: id,
+      name: json['name'] as String? ?? '',
+      cuisine: _cuisine(json['categoryId'] as String?),
+      image: CatalogImageMap.restaurant(id),
+      rating: rating.toDouble(),
+      reviewCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
+      deliveryMin: minutes,
+      deliveryMax: minutes + 10,
+      isTopRated: rating >= 4.6,
+      hasOffers: true,
+    );
+  }
+}

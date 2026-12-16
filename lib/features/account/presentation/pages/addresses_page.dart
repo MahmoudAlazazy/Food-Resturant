@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/async_view.dart';
+import '../../../checkout/domain/entities/checkout_options.dart';
 import '../../../checkout/domain/entities/delivery_address.dart';
 import '../../../checkout/presentation/state/checkout_providers.dart';
 import '../../../checkout/presentation/widgets/checkout_choice_row.dart';
@@ -16,10 +18,10 @@ class AddressesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<DeliveryAddress> addresses = ref
-        .watch(checkoutOptionsProvider)
-        .addresses;
-    final String selected = ref.watch(selectedAddressProvider);
+    final AsyncValue<CheckoutOptions> optionsValue = ref.watch(
+      checkoutOptionsProvider,
+    );
+    final String selection = ref.watch(selectedAddressProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -43,7 +45,12 @@ class AddressesPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView(
+              child: AsyncView<CheckoutOptions>(
+                value: optionsValue,
+                onRetry: () => ref.invalidate(checkoutOptionsProvider),
+                builder: (CheckoutOptions options) {
+                  final String selected = resolveAddressId(options, selection);
+                  return ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screenHorizontal,
                   AppSpacing.xl,
@@ -51,7 +58,7 @@ class AddressesPage extends ConsumerWidget {
                   AppSpacing.xxl,
                 ),
                 children: <Widget>[
-                  for (final DeliveryAddress address in addresses)
+                  for (final DeliveryAddress address in options.addresses)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
                       child: Container(
@@ -72,6 +79,8 @@ class AddressesPage extends ConsumerWidget {
                       ),
                     ),
                 ],
+                  );
+                },
               ),
             ),
           ],

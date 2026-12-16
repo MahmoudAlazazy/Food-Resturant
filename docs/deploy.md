@@ -31,19 +31,21 @@ Environment variables:
 | --- | --- |
 | Root Directory | `.` (جذر الريبو) |
 | Environment | Static Site |
-| Build Command | `git clone https://github.com/flutter/flutter.git -b stable --depth 1 /opt/flutter && export PATH="$PATH:/opt/flutter/bin" && flutter config --enable-web && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL` |
+| Build Command | `git clone https://github.com/flutter/flutter.git -b stable --depth 1 /opt/flutter && export PATH="$PATH:/opt/flutter/bin" && flutter config --enable-web && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=https://madar-food-api.onrender.com/api` |
 | Publish Directory | `build/web` |
 
 Environment variables:
 | المتغير | القيمة |
 | --- | --- |
-| `API_BASE_URL` | `https://madar-food-api.onrender.com/api` |
+| `API_BASE_URL` | `https://madar-food-api.onrender.com/api` (العنوان النهائي الشغال) |
 
 عنوان الـAPI بيتقرأ في التطبيق من `--dart-define=API_BASE_URL`، والقيمة الافتراضية `http://localhost:8080/api` للتطوير المحلي فقط — مفيش عنوان مكتوب جوه الكود.
 
 ## ٣) بعد أول نشر
-1. افتح `https://<api-service>.onrender.com/health` للتأكد إنه شغال.
-2. افتح `https://<api-service>.onrender.com/docs` لمراجعة الـendpoints.
+1. افتح `https://madar-food-api.onrender.com/health` للتأكد إنه شغال.
+2. افتح `https://madar-food-api.onrender.com/docs` لمراجعة الـendpoints.
+
+> ملاحظة: الـAPI مستضاف على `https://madar-food-api.onrender.com`، فالعنوان اللي بيتحط في `API_BASE_URL` هو `https://madar-food-api.onrender.com/api` (بإضافة `/api` لأن كل الـendpoints تحت البادئة دي).
 3. حدّث `API_BASE_URL` في الـstatic site لو الدومين اتغير وأعد النشر.
 4. لو CORS اتقفل على دومين الـstatic site، أضفه في `CORS_ORIGIN` (مفصول بفاصلة لو أكتر من واحد).
 

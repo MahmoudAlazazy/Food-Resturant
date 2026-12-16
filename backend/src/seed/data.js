@@ -20,7 +20,7 @@ const restaurantSeed = [
   { id: 'le-patio', name: 'Le Patio', address: 'El Biar, Algiers', rating: 4.9, ratingCount: 3100, deliveryFeeDzd: 350, deliveryMinutes: 50 },
   { id: 'shawarma-house', name: 'Shawarma House', address: 'Bab Ezzouar, Algiers', rating: 4.4, ratingCount: 540, deliveryFeeDzd: 150, deliveryMinutes: 25 },
   { id: 'salad-bar', name: 'Salad Bar', address: 'Kouba, Algiers', rating: 4.3, ratingCount: 410, deliveryFeeDzd: 200, deliveryMinutes: 30 },
-  { id: 'noodle-corner', name: 'Noodle Corner', address: 'Gardeel, Algiers', rating: 4.2, ratingCount: 260, deliveryFeeDzd: 250, deliveryMinutes: 35 },
+  { id: 'noodle-corner', name: 'Noodle Corner Algiers', address: 'Gardeel, Algiers', rating: 4.2, ratingCount: 260, deliveryFeeDzd: 250, deliveryMinutes: 35 },
 ];
 
 const dishSeed = [

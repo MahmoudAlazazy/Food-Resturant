@@ -70,9 +70,17 @@ const ordersService = {
   },
 
   place({ restaurantId, addressId, paymentMethodId, items }) {
-    const restaurant = catalogRepository.restaurantById(restaurantId);
+    const firstDish = catalogRepository.dishById(items[0].dishId);
+    if (!firstDish) {
+      throw ApiError.badRequest('dish_not_found', `No dish with id ${items[0].dishId}`);
+    }
+    const resolvedRestaurantId = restaurantId ?? firstDish.restaurantId;
+    const restaurant = catalogRepository.restaurantById(resolvedRestaurantId);
     if (!restaurant) {
-      throw ApiError.badRequest('restaurant_not_found', `No restaurant with id ${restaurantId}`);
+      throw ApiError.badRequest(
+        'restaurant_not_found',
+        `No restaurant with id ${resolvedRestaurantId}`,
+      );
     }
     const priced = items.map((item) => {
       const dish = catalogRepository.dishById(item.dishId);
@@ -91,9 +99,9 @@ const ordersService = {
     const order = {
       id: `order-${nextNumber}`,
       userId: 'user-1',
-      restaurantId,
-      addressId,
-      paymentMethodId,
+      restaurantId: resolvedRestaurantId,
+      addressId: addressId ?? 'home',
+      paymentMethodId: paymentMethodId ?? 'card-1',
       status: 'preparing',
       placedAt: new Date().toISOString(),
       items: priced,

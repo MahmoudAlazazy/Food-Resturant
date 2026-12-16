@@ -7,17 +7,25 @@ function placeOrder(body) {
   const errors = [];
   const value = {};
 
-  const restaurant = text(body.restaurantId, { field: 'restaurantId', max: 60 });
-  if (restaurant.error) errors.push(restaurant.error);
-  else value.restaurantId = restaurant.value;
+  // The restaurant is optional: when the app sends only the dishes, the
+  // service takes it from the first dish.
+  if (body.restaurantId !== undefined) {
+    const restaurant = text(body.restaurantId, { field: 'restaurantId', max: 60 });
+    if (restaurant.error) errors.push(restaurant.error);
+    else value.restaurantId = restaurant.value;
+  }
 
-  const address = text(body.addressId, { field: 'addressId', max: 60 });
-  if (address.error) errors.push(address.error);
-  else value.addressId = address.value;
+  if (body.addressId !== undefined) {
+    const address = text(body.addressId, { field: 'addressId', max: 60 });
+    if (address.error) errors.push(address.error);
+    else value.addressId = address.value;
+  }
 
-  const payment = text(body.paymentMethodId, { field: 'paymentMethodId', max: 60 });
-  if (payment.error) errors.push(payment.error);
-  else value.paymentMethodId = payment.value;
+  if (body.paymentMethodId !== undefined) {
+    const payment = text(body.paymentMethodId, { field: 'paymentMethodId', max: 60 });
+    if (payment.error) errors.push(payment.error);
+    else value.paymentMethodId = payment.value;
+  }
 
   if (!Array.isArray(body.items) || body.items.length === 0) {
     errors.push({ field: 'items', message: 'must contain at least one item' });

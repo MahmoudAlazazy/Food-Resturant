@@ -37,6 +37,7 @@ class ProfilePage extends ConsumerWidget {
         bottom: false,
         child: AsyncView<UserProfile>(
           value: ref.watch(profileProvider),
+          onRetry: () => ref.invalidate(profileProvider),
           builder: (UserProfile profile) => ListView(
             padding: const EdgeInsets.only(top: 12, bottom: 24),
             children: <Widget>[

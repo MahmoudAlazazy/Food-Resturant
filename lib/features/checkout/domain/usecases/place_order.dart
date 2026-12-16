@@ -1,3 +1,4 @@
+import '../entities/place_order_line.dart';
 import '../repositories/checkout_repository.dart';
 
 /// Sends the order and returns its number.
@@ -6,6 +7,6 @@ class PlaceOrder {
 
   final CheckoutRepository _repository;
 
-  Future<String> call({required int totalDzd, required int itemCount}) =>
-      _repository.placeOrder(totalDzd: totalDzd, itemCount: itemCount);
+  Future<String> call({required List<PlaceOrderLine> lines}) =>
+      _repository.placeOrder(lines: lines);
 }

@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
-import '../../data/repositories/local_auth_repository.dart';
+import '../../data/repositories/api_auth_repository.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/register_account.dart';
@@ -11,7 +12,7 @@ import '../../domain/usecases/sign_in.dart';
 import '../../domain/usecases/verify_reset_code.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const LocalAuthRepository(),
+  (ref) => ApiAuthRepository(ref.watch(apiClientProvider)),
 );
 
 final signInUseCaseProvider = Provider<SignIn>(

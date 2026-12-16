@@ -84,6 +84,7 @@ class RestaurantsPage extends ConsumerWidget {
             Expanded(
               child: AsyncView<List<Restaurant>>(
                 value: ref.watch(restaurantsProvider),
+                onRetry: () => ref.invalidate(restaurantsProvider),
                 builder: (List<Restaurant> restaurants) => ListView.builder(
                   padding: AppSpacing.screen,
                   itemCount: restaurants.length,

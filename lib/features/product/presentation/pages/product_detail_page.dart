@@ -47,6 +47,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       backgroundColor: AppColors.background,
       body: AsyncView<ProductDetail>(
         value: ref.watch(productDetailProvider(widget.dishId)),
+        onRetry: () => ref.invalidate(productDetailProvider(widget.dishId)),
         builder: (ProductDetail detail) => _ProductBody(
           detail: detail,
           sizeIndex: _sizeIndex,

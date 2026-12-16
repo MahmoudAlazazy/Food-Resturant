@@ -7,5 +7,5 @@ class GetCheckoutOptions {
 
   final CheckoutRepository _repository;
 
-  CheckoutOptions call() => _repository.options();
+  Future<CheckoutOptions> call() => _repository.options();
 }

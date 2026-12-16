@@ -33,6 +33,7 @@ class HomePage extends ConsumerWidget {
         bottom: false,
         child: AsyncView<HomeFeed>(
           value: ref.watch(homeFeedProvider),
+          onRetry: () => ref.invalidate(homeFeedProvider),
           builder: (HomeFeed feed) => ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             children: <Widget>[

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../cart/domain/cart_state.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
@@ -15,6 +16,7 @@ import '../../../orders/presentation/pages/order_placed_page.dart';
 import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/delivery_address.dart';
 import '../../domain/entities/payment_method.dart';
+import '../../domain/entities/place_order_line.dart';
 import '../state/checkout_providers.dart';
 import '../widgets/checkout_choice_row.dart';
 import '../widgets/checkout_section.dart';
@@ -26,15 +28,27 @@ class CheckoutPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final CartState cart = ref.watch(cartProvider);
-    final CheckoutOptions options = ref.watch(checkoutOptionsProvider);
-    final String addressId = ref.watch(selectedAddressProvider);
-    final String paymentId = ref.watch(selectedPaymentProvider);
+    final AsyncValue<CheckoutOptions> optionsValue = ref.watch(
+      checkoutOptionsProvider,
+    );
+    final String addressSelection = ref.watch(selectedAddressProvider);
+    final String paymentSelection = ref.watch(selectedPaymentProvider);
     final CheckoutState state = ref.watch(checkoutControllerProvider);
 
     Future<void> place() async {
       final String? number = await ref
           .read(checkoutControllerProvider.notifier)
-          .place(totalDzd: cart.totalDzd, itemCount: cart.itemCount);
+          .place(
+            lines: cart.lines
+                .map(
+                  (CartLine line) => PlaceOrderLine(
+                    dishId: line.dishId,
+                    size: line.sizeLabel,
+                    quantity: line.quantity,
+                  ),
+                )
+                .toList(),
+          );
       if (number == null || !context.mounted) {
         return;
       }
@@ -68,7 +82,19 @@ class CheckoutPage extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView(
+              child: AsyncView<CheckoutOptions>(
+                value: optionsValue,
+                onRetry: () => ref.invalidate(checkoutOptionsProvider),
+                builder: (CheckoutOptions options) {
+                  final String addressId = resolveAddressId(
+                    options,
+                    addressSelection,
+                  );
+                  final String paymentId = resolvePaymentId(
+                    options,
+                    paymentSelection,
+                  );
+                  return ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screenHorizontal,
                   AppSpacing.xl,
@@ -160,6 +186,8 @@ class CheckoutPage extends ConsumerWidget {
                     onTap: state.busy ? () {} : place,
                   ),
                 ],
+              );
+                },
               ),
             ),
           ],

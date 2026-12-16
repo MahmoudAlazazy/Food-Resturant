@@ -1,8 +1,9 @@
 import '../entities/checkout_options.dart';
+import '../entities/place_order_line.dart';
 
 /// Source of the checkout options and of the placed order.
 abstract interface class CheckoutRepository {
-  CheckoutOptions options();
+  Future<CheckoutOptions> options();
 
-  Future<String> placeOrder({required int totalDzd, required int itemCount});
+  Future<String> placeOrder({required List<PlaceOrderLine> lines});
 }

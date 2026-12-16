@@ -1,16 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
-import '../../data/repositories/local_checkout_repository.dart';
+import '../../data/repositories/api_checkout_repository.dart';
 import '../../domain/entities/checkout_options.dart';
 import '../../domain/entities/delivery_address.dart';
 import '../../domain/entities/payment_method.dart';
+import '../../domain/entities/place_order_line.dart';
 import '../../domain/repositories/checkout_repository.dart';
 import '../../domain/usecases/get_checkout_options.dart';
 import '../../domain/usecases/place_order.dart';
 
 final checkoutRepositoryProvider = Provider<CheckoutRepository>(
-  (ref) => const LocalCheckoutRepository(),
+  (ref) => ApiCheckoutRepository(ref.watch(apiClientProvider)),
 );
 
 final getCheckoutOptionsUseCaseProvider = Provider<GetCheckoutOptions>(
@@ -21,7 +23,7 @@ final placeOrderUseCaseProvider = Provider<PlaceOrder>(
   (ref) => PlaceOrder(ref.watch(checkoutRepositoryProvider)),
 );
 
-final checkoutOptionsProvider = Provider<CheckoutOptions>(
+final checkoutOptionsProvider = FutureProvider<CheckoutOptions>(
   (ref) => ref.watch(getCheckoutOptionsUseCaseProvider)(),
 );
 
@@ -49,12 +51,11 @@ class CheckoutController extends Notifier<CheckoutState> {
   @override
   CheckoutState build() => const CheckoutState();
 
-  Future<String?> place({required int totalDzd, required int itemCount}) async {
+  Future<String?> place({required List<PlaceOrderLine> lines}) async {
     state = const CheckoutState(busy: true);
     try {
       final String number = await ref.read(placeOrderUseCaseProvider)(
-        totalDzd: totalDzd,
-        itemCount: itemCount,
+        lines: lines,
       );
       state = CheckoutState(orderNumber: number);
       return number;
@@ -67,40 +68,46 @@ class CheckoutController extends Notifier<CheckoutState> {
 
 class SelectedAddress extends Notifier<String> {
   @override
-  String build() {
-    final List<DeliveryAddress> addresses = ref
-        .watch(checkoutOptionsProvider)
-        .addresses;
-    if (addresses.isEmpty) {
-      return '';
-    }
-    return addresses
-        .firstWhere(
-          (DeliveryAddress address) => address.isDefault,
-          orElse: () => addresses.first,
-        )
-        .id;
-  }
+  String build() => '';
 
   void select(String id) => state = id;
 }
 
 class SelectedPayment extends Notifier<String> {
   @override
-  String build() {
-    final List<PaymentMethod> payments = ref
-        .watch(checkoutOptionsProvider)
-        .payments;
-    if (payments.isEmpty) {
-      return '';
-    }
-    return payments
-        .firstWhere(
-          (PaymentMethod payment) => payment.isDefault,
-          orElse: () => payments.first,
-        )
-        .id;
-  }
+  String build() => '';
 
   void select(String id) => state = id;
+}
+
+/// The address the user picked, or the default one.
+String resolveAddressId(CheckoutOptions options, String selected) {
+  if (selected.isNotEmpty) {
+    return selected;
+  }
+  if (options.addresses.isEmpty) {
+    return '';
+  }
+  return options.addresses
+      .firstWhere(
+        (DeliveryAddress address) => address.isDefault,
+        orElse: () => options.addresses.first,
+      )
+      .id;
+}
+
+/// The card the user picked, or the default one.
+String resolvePaymentId(CheckoutOptions options, String selected) {
+  if (selected.isNotEmpty) {
+    return selected;
+  }
+  if (options.payments.isEmpty) {
+    return '';
+  }
+  return options.payments
+      .firstWhere(
+        (PaymentMethod payment) => payment.isDefault,
+        orElse: () => options.payments.first,
+      )
+      .id;
 }

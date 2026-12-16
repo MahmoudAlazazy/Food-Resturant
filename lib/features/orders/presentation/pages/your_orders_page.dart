@@ -62,6 +62,7 @@ class YourOrdersPage extends ConsumerWidget {
             Expanded(
               child: AsyncView<OrdersFeed>(
                 value: ref.watch(ordersProvider),
+                onRetry: () => ref.invalidate(ordersProvider),
                 builder: (OrdersFeed feed) {
                   final List<Order> orders =
                       tab == OrdersTab.past ? feed.past : feed.active;

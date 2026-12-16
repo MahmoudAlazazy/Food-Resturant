@@ -27,6 +27,7 @@ class ExplorePage extends ConsumerWidget {
         bottom: false,
         child: AsyncView<ExploreFeed>(
           value: ref.watch(exploreFeedProvider),
+          onRetry: () => ref.invalidate(exploreFeedProvider),
           builder: (ExploreFeed feed) => ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 20),
             children: <Widget>[
