@@ -10,9 +10,12 @@ import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/primary_button.dart';
 
-/// Confirmation screen shown after an order is placed.
+/// Celebration shown once an order has really been delivered.
 class OrderDeliveredPage extends StatelessWidget {
-  const OrderDeliveredPage({super.key});
+  const OrderDeliveredPage({required this.number, super.key});
+
+  /// The number of the delivered order, as the API reports it.
+  final String number;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +70,7 @@ class OrderDeliveredPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  AppStrings.orderDeliveredBody,
+                  AppStrings.orderDeliveredBody(number),
                   textAlign: TextAlign.center,
                   style: AppTypography.body.copyWith(height: 1.5),
                 ),

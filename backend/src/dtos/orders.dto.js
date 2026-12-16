@@ -44,6 +44,16 @@ function placeOrder(body) {
   return { value, errors };
 }
 
+/** Body of PATCH /admin/orders/:id/status. */
+function orderStatus(body) {
+  const allowed = ['preparing', 'on_the_way', 'delivered'];
+  const errors = [];
+  if (!allowed.includes(body.status)) {
+    errors.push({ field: 'status', message: `must be one of ${allowed.join(', ')}` });
+  }
+  return { value: { status: body.status }, errors };
+}
+
 /** A label the app shows next to the dish, such as Small or Spicy. */
 function label(value, { field, max = 40 }) {
   if (value === undefined || value === null) {
@@ -102,4 +112,4 @@ function ordersQuery(query) {
   return { value, errors };
 }
 
-module.exports = { placeOrder, cart, ordersQuery };
+module.exports = { placeOrder, cart, ordersQuery, orderStatus };

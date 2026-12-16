@@ -73,6 +73,13 @@ class CheckoutSetupController extends Notifier<CheckoutSetupState> {
     );
   }
 
+  /// Drops a message the shopper has already acted on.
+  void clearError() {
+    if (state.error != null) {
+      state = CheckoutSetupState(busy: state.busy);
+    }
+  }
+
   Future<bool> addCashOnDelivery(String brand) {
     return _run(
       () => ref.read(checkoutRepositoryProvider).addPaymentMethod(brand: brand),

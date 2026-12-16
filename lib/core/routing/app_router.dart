@@ -106,7 +106,10 @@ abstract final class AppRouter {
       case AppRoutes.settings:
         return _page(const SettingsPage(), settings);
       case AppRoutes.orderDelivered:
-        return _page(const OrderDeliveredPage(), settings);
+        return _page(
+          OrderDeliveredPage(number: _stringArgument(settings, '')),
+          settings,
+        );
       case AppRoutes.onboarding:
       default:
         return _page(const OnboardingPage(), settings);
@@ -171,7 +174,7 @@ abstract final class AppRouter {
       restaurantName: 'Pizza 31',
       image: 'assets/images/order_pizza.jpg',
       totalEgp: 1040,
-      isDelivered: true,
+      status: OrderStatus.delivered,
     );
   }
 

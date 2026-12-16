@@ -6,8 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
-import '../../../../core/widgets/status_pill.dart';
 import '../../domain/entities/order.dart';
+import 'order_status_pill.dart';
 
 /// One past order: photo, number, status, total and the repeat action.
 class OrderCard extends StatelessWidget {
@@ -55,8 +55,7 @@ class OrderCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: <Widget>[
-                      if (order.isDelivered)
-                        const StatusPill(label: AppStrings.delivered),
+                      OrderStatusPill(status: order.status),
                       const Spacer(),
                       Text(
                         formatEgp(order.totalEgp),

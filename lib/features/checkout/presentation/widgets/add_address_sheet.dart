@@ -33,6 +33,43 @@ class _AddAddressSheetState extends ConsumerState<_AddAddressSheet> {
   final TextEditingController _line = TextEditingController();
   final TextEditingController _city = TextEditingController();
 
+  String? _fieldError;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final TextEditingController controller in <TextEditingController>[
+      _label,
+      _line,
+      _city,
+    ]) {
+      controller.addListener(_clearErrors);
+    }
+  }
+
+  /// The message goes away as soon as the shopper starts fixing the field.
+  void _clearErrors() {
+    if (_fieldError == null && ref.read(checkoutSetupProvider).error == null) {
+      return;
+    }
+    setState(() => _fieldError = null);
+    ref.read(checkoutSetupProvider.notifier).clearError();
+  }
+
+  /// Names the field that is missing before the request is even sent.
+  String? _missingField() {
+    if (_label.text.trim().isEmpty) {
+      return AppStrings.addressLabelRequired;
+    }
+    if (_line.text.trim().isEmpty) {
+      return AppStrings.addressLineRequired;
+    }
+    if (_city.text.trim().isEmpty) {
+      return AppStrings.addressCityRequired;
+    }
+    return null;
+  }
+
   @override
   void dispose() {
     _label.dispose();
@@ -42,6 +79,11 @@ class _AddAddressSheetState extends ConsumerState<_AddAddressSheet> {
   }
 
   Future<void> _save() async {
+    final String? missing = _missingField();
+    if (missing != null) {
+      setState(() => _fieldError = missing);
+      return;
+    }
     final bool saved = await ref
         .read(checkoutSetupProvider.notifier)
         .addAddress(
@@ -77,9 +119,9 @@ class _AddAddressSheetState extends ConsumerState<_AddAddressSheet> {
             _SheetField(controller: _line, hint: AppStrings.addressLine),
             const SizedBox(height: AppSpacing.md),
             _SheetField(controller: _city, hint: AppStrings.addressCity),
-            if (state.error != null) ...<Widget>[
+            if (_fieldError ?? state.error case final String message) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
-              Text(state.error!, style: AppTypography.authError),
+              Text(message, style: AppTypography.authError),
             ],
             const SizedBox(height: AppSpacing.xl),
             PrimaryButton(

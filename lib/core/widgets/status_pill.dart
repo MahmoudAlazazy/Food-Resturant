@@ -5,9 +5,10 @@ import '../theme/app_typography.dart';
 
 /// Green check plus label, used for a delivered order.
 class StatusPill extends StatelessWidget {
-  const StatusPill({required this.label, super.key});
+  const StatusPill({required this.label, this.icon = Icons.check, super.key});
 
   final String label;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,7 @@ class StatusPill extends StatelessWidget {
             color: AppColors.primary,
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.check, size: 10, color: AppColors.black),
+          child: Icon(icon, size: 10, color: AppColors.black),
         ),
         const SizedBox(width: 6),
         Text(

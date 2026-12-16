@@ -15,6 +15,9 @@ const ordersController = {
   putCart(req, res) {
     res.json({ data: ordersService.setCart(req.userId, req.body.lines) });
   },
+  setStatus(req, res) {
+    res.json({ data: ordersService.setStatus(req.params.id, req.body.status) });
+  },
   place(req, res) {
     res.status(201).json({ data: ordersService.place(req.userId, req.body) });
   },

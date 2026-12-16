@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
@@ -8,6 +9,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
+import '../../domain/entities/order.dart';
+import '../../domain/entities/orders_feed.dart';
+import '../state/orders_providers.dart';
 
 /// What the confirmation screen shows.
 class OrderPlacedArgs {
@@ -18,13 +22,43 @@ class OrderPlacedArgs {
 }
 
 /// Confirmation shown right after the order is placed.
-class OrderPlacedPage extends StatelessWidget {
+class OrderPlacedPage extends ConsumerWidget {
   const OrderPlacedPage({required this.args, super.key});
 
   final OrderPlacedArgs args;
 
+  /// Tracks the order that was just placed: its own screen when the kitchen
+  /// already delivered it, its detail screen with the real status otherwise.
+  Future<void> _track(BuildContext context, WidgetRef ref) async {
+    final OrdersFeed feed = await ref.refresh(ordersProvider.future);
+    Order? order;
+    for (final Order row in <Order>[...feed.active, ...feed.past]) {
+      if (row.number == args.number) {
+        order = row;
+      }
+    }
+    if (!context.mounted) {
+      return;
+    }
+    if (order == null) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.orders);
+      return;
+    }
+    if (order.isDelivered) {
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.orderDelivered,
+        arguments: order.number,
+      );
+      return;
+    }
+    Navigator.of(context).pushReplacementNamed(
+      AppRoutes.orderDetail,
+      arguments: order,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -68,9 +102,7 @@ class OrderPlacedPage extends StatelessWidget {
               PrimaryButton(
                 label: AppStrings.trackOrder,
                 labelColor: AppColors.white,
-                onTap: () => Navigator.of(context).pushReplacementNamed(
-                  AppRoutes.orderDelivered,
-                ),
+                onTap: () => _track(context, ref),
               ),
               const SizedBox(height: AppSpacing.md),
               SecondaryButton(

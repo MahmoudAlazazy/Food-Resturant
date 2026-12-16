@@ -8,6 +8,9 @@ const { applyDiscount } = require('../domain/pricing');
 
 const DELIVERY_FEE_EGP = 200;
 
+/** The three states an order moves through, in order. */
+const ORDER_STATUSES = ['preparing', 'on_the_way', 'delivered'];
+
 /** Cart and order rules: totals, status buckets and placing an order. */
 const ordersService = {
   list(userId, { status }) {
@@ -20,6 +23,16 @@ const ordersService = {
     return withTotals.filter((order) =>
       bucket === 'active' ? order.status !== 'delivered' : order.status === 'delivered',
     );
+  },
+
+  /** Moves an order to another status; the admin API calls this. */
+  setStatus(id, status) {
+    const found = ordersRepository.findAny(id);
+    if (!found) {
+      throw ApiError.notFound('order_not_found', `No order with id ${id}`);
+    }
+    ordersRepository.setStatus(found.userId, id, status);
+    return this.withTotals(ordersRepository.byId(found.userId, id));
   },
 
   byId(userId, id) {
@@ -163,3 +176,4 @@ const ordersService = {
 };
 
 module.exports = ordersService;
+module.exports.ORDER_STATUSES = ORDER_STATUSES;

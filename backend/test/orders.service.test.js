@@ -166,3 +166,18 @@ test('a placed order keeps the address and card the app chose', () => {
   assert.equal(placed.address.id, 'work');
   assert.equal(placed.paymentMethod.id, 'cash');
 });
+
+test('setStatus moves an order to on the way and to delivered', () => {
+  const order = ordersService.list(DEMO, {})[0];
+  const moved = ordersService.setStatus(order.id, 'on_the_way');
+  assert.equal(moved.status, 'on_the_way');
+  assert.equal(ordersService.byId(DEMO, order.id).status, 'on_the_way');
+  assert.equal(ordersService.setStatus(order.id, 'delivered').status, 'delivered');
+});
+
+test('setStatus refuses an order id that does not exist', () => {
+  assert.throws(
+    () => ordersService.setStatus('order-missing', 'delivered'),
+    (error) => error.code === 'order_not_found',
+  );
+});

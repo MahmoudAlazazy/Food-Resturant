@@ -65,6 +65,15 @@ test('placeOrder refuses an empty basket and a bad quantity', () => {
   ]);
 });
 
+test('orderStatus accepts the three order states only', () => {
+  for (const status of ['preparing', 'on_the_way', 'delivered']) {
+    assert.deepEqual(ordersDto.orderStatus({ status }).errors, []);
+  }
+  assert.deepEqual(ordersDto.orderStatus({ status: 'shipped' }).errors, [
+    { field: 'status', message: 'must be one of preparing, on_the_way, delivered' },
+  ]);
+});
+
 test('ordersQuery only accepts the two buckets', () => {
   assert.deepEqual(ordersDto.ordersQuery({ status: 'past' }).value, { status: 'past' });
   assert.deepEqual(ordersDto.ordersQuery({ status: 'all' }).errors, [

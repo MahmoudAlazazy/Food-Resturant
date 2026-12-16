@@ -4,7 +4,8 @@ const { Router } = require('express');
 const controller = require('../controllers/orders.controller');
 const validate = require('../middleware/validate');
 const authenticate = require('../middleware/authenticate');
-const { placeOrder, cart, ordersQuery } = require('../dtos/orders.dto');
+const adminAuth = require('../middleware/adminAuth');
+const { placeOrder, cart, ordersQuery, orderStatus } = require('../dtos/orders.dto');
 
 const router = Router();
 
@@ -13,5 +14,8 @@ router.get('/orders/:id', authenticate, controller.byId);
 router.post('/orders', authenticate, validate(placeOrder), controller.place);
 router.get('/me/cart', authenticate, controller.cart);
 router.put('/me/cart', authenticate, validate(cart), controller.putCart);
+
+// The kitchen moves an order along: preparing -> on_the_way -> delivered.
+router.patch('/admin/orders/:id/status', adminAuth, validate(orderStatus), controller.setStatus);
 
 module.exports = router;

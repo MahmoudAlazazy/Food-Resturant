@@ -21,6 +21,24 @@ class OrderItem {
   final int discountPercent;
 }
 
+/// Where an order is in the kitchen, as the API reports it.
+enum OrderStatus {
+  preparing('preparing'),
+  onTheWay('on_the_way'),
+  delivered('delivered');
+
+  const OrderStatus(this.api);
+
+  final String api;
+
+  static OrderStatus fromApi(Object? raw) {
+    return OrderStatus.values.firstWhere(
+      (OrderStatus status) => status.api == raw,
+      orElse: () => OrderStatus.preparing,
+    );
+  }
+}
+
 /// One past or active order.
 class Order {
   const Order({
@@ -29,7 +47,7 @@ class Order {
     required this.restaurantName,
     required this.image,
     required this.totalEgp,
-    required this.isDelivered,
+    this.status = OrderStatus.preparing,
     this.items = const <OrderItem>[],
     this.placedAt,
     this.addressLabel = '',
@@ -43,7 +61,7 @@ class Order {
   final String restaurantName;
   final String image;
   final int totalEgp;
-  final bool isDelivered;
+  final OrderStatus status;
   final List<OrderItem> items;
 
   /// When the order was placed, as the API stored it.
@@ -53,6 +71,8 @@ class Order {
   final String addressLine;
   final String addressCity;
   final String paymentLabel;
+
+  bool get isDelivered => status == OrderStatus.delivered;
 
   bool get canReorder => items.isNotEmpty;
 

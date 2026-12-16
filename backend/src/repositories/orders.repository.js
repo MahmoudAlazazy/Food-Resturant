@@ -18,6 +18,24 @@ const ordersRepository = {
   byId(userId, id) {
     return this.account(userId).orders.find((order) => order.id === id) ?? null;
   },
+  /** Any account's order with this id, with the account it belongs to. */
+  findAny(id) {
+    for (const [userId, account] of Object.entries(store.accounts)) {
+      const order = account.orders.find((row) => row.id === id);
+      if (order) {
+        return { userId, order };
+      }
+    }
+    return null;
+  },
+  setStatus(userId, id, status) {
+    const order = this.byId(userId, id);
+    if (!order) {
+      return null;
+    }
+    order.status = status;
+    return order;
+  },
   insert(userId, order) {
     const account = this.account(userId);
     account.orders = [order, ...account.orders];

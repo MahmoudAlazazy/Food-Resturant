@@ -12,7 +12,7 @@ abstract final class LocalOrdersData {
         restaurantName: 'Pizza 31',
         image: AppAssets.orderPizza,
         totalEgp: 1040,
-        isDelivered: true,
+        status: OrderStatus.delivered,
       ),
       Order(
         id: 'order-1817',
@@ -20,7 +20,7 @@ abstract final class LocalOrdersData {
         restaurantName: 'Grilled Chicken',
         image: AppAssets.orderChicken,
         totalEgp: 1350,
-        isDelivered: true,
+        status: OrderStatus.delivered,
       ),
       Order(
         id: 'order-1802',
@@ -28,7 +28,7 @@ abstract final class LocalOrdersData {
         restaurantName: 'Chicken Shawarma',
         image: AppAssets.orderShawarma,
         totalEgp: 820,
-        isDelivered: true,
+        status: OrderStatus.delivered,
       ),
     ],
   );

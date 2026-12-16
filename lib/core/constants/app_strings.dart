@@ -67,6 +67,7 @@ abstract final class AppStrings {
   static const String pastTab = 'Past';
   static const String delivered = 'Delivered';
   static const String preparing = 'Preparing';
+  static const String onTheWay = 'On the way';
   static const String items = 'Items';
   static const String deliveryAddress = 'Delivery address';
   static const String paymentMethod = 'Payment method';
@@ -75,8 +76,9 @@ abstract final class AppStrings {
 
   // Order delivered
   static const String orderDeliveredTitle = 'Order Delivered';
-  static const String orderDeliveredBody =
-      'Your order #1832 has been\nsuccessfully delivered.';
+  static String orderDeliveredBody(String number) => number.isEmpty
+      ? 'Your order has been\nsuccessfully delivered.'
+      : 'Your order #$number has been\nsuccessfully delivered.';
   static const String viewReceipt = 'View Receipt';
   static const String rateOrder = 'Rate Order';
 
@@ -123,6 +125,9 @@ abstract final class AppStrings {
   static const String addressLine = 'Street address';
   static const String addressCity = 'City';
   static const String save = 'Save';
+  static const String addressLabelRequired = 'Label is required';
+  static const String addressLineRequired = 'Street address is required';
+  static const String addressCityRequired = 'City is required';
   static const String placeOrder = 'Place order';
   static const String placingOrder = 'Placing order...';
   static const String orderPlacedTitle = 'Order placed!';

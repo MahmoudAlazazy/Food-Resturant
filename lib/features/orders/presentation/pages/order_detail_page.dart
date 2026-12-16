@@ -11,10 +11,10 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/status_pill.dart';
 import '../../domain/entities/order.dart';
 import '../state/reorder.dart';
 import '../widgets/order_item_tile.dart';
+import '../widgets/order_status_pill.dart';
 
 /// One order in detail: what was ordered, where it went, how it was paid.
 class OrderDetailPage extends ConsumerWidget {
@@ -71,11 +71,7 @@ class OrderDetailPage extends ConsumerWidget {
                           style: AppTypography.sectionTitle,
                         ),
                       ),
-                      StatusPill(
-                        label: order.isDelivered
-                            ? AppStrings.delivered
-                            : AppStrings.preparing,
-                      ),
+                      OrderStatusPill(status: order.status),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
