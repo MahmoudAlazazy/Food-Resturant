@@ -900,67 +900,94 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
                 border: Border(top: BorderSide(color: line)),
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
               ),
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 9,
-                runSpacing: 9,
-                children: [
-                  OutlinedButton(
-                    onPressed: busy ? null : () => Navigator.of(context).pop(order),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: ink,
-                      side: const BorderSide(color: line),
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  final gap = compact ? 6.0 : 9.0;
+                  final height = compact ? 38.0 : 40.0;
+                  final fontSize = compact ? 11.5 : 13.5;
+                  Widget label(String text) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: const Text('Close'),
-                  ),
-                  if (nextOrderStatus(order.status) != null)
-                    OutlinedButton.icon(
-                      onPressed: busy ? null : () => move(nextOrderStatus(order.status)!),
-                      icon: const Icon(Icons.arrow_forward, size: 16),
-                      label: Text(
-                        'Mark as ${orderStatusLabel(nextOrderStatus(order.status)!).toLowerCase()}',
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: mint,
-                        foregroundColor: green,
-                        side: const BorderSide(color: mint),
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        textStyle: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  if (order.status != 'delivered')
-                    FilledButton.icon(
-                      onPressed: busy ? null : () => move('delivered'),
-                      icon: const Icon(Icons.check, size: 16),
-                      label: const Text('Mark as delivered'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: green,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        textStyle: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  );
+                  final next = nextOrderStatus(order.status);
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => Navigator.of(context).pop(order),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: ink,
+                            side: const BorderSide(color: line),
+                            minimumSize: Size(0, height),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 6 : 14,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: label('Close'),
                         ),
                       ),
-                    ),
-                ],
+                      if (next != null) ...[
+                        SizedBox(width: gap),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: busy ? null : () => move(next),
+                            icon: Icon(Icons.arrow_forward, size: compact ? 13 : 16),
+                            label: label(
+                              'Mark as ${orderStatusLabel(next).toLowerCase()}',
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: mint,
+                              foregroundColor: green,
+                              side: const BorderSide(color: mint),
+                              minimumSize: Size(0, height),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 6 : 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (order.status != 'delivered') ...[
+                        SizedBox(width: gap),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: busy ? null : () => move('delivered'),
+                            icon: Icon(Icons.check, size: compact ? 13 : 16),
+                            label: label('Mark as delivered'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: green,
+                              foregroundColor: Colors.white,
+                              minimumSize: Size(0, height),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 6 : 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ),
           ],
