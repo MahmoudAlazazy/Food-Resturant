@@ -15,6 +15,10 @@ import 'features/favorites/presentation/state/favorites_providers.dart';
 import 'features/orders/presentation/state/orders_providers.dart';
 import 'features/profile/presentation/state/profile_providers.dart';
 
+/// The app's navigator. A session that ends on any screen has to be able to
+/// leave that screen, and the widgets that notice are not the ones routing.
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+
 class MadarFoodApp extends ConsumerWidget {
   const MadarFoodApp({super.key});
 
@@ -37,7 +41,20 @@ class MadarFoodApp extends ConsumerWidget {
         ref.invalidate(ordersProvider);
       },
     );
+    // The API refused the saved token, or the shopper signed out: either way
+    // there is no session left to show, so the sign in screen replaces whatever
+    // was open instead of leaving a screen waiting on data it will never get.
+    ref.listen<bool>(signedInProvider, (bool? was, bool now) {
+      if (was != true || now) {
+        return;
+      }
+      appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (Route<dynamic> route) => false,
+      );
+    });
     return MaterialApp(
+      navigatorKey: appNavigatorKey,
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,

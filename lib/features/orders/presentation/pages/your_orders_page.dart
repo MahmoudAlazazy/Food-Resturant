@@ -23,6 +23,10 @@ class YourOrdersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final OrdersTab tab = ref.watch(ordersTabProvider);
+    // The count on the Active tab is the number of orders still on their way,
+    // read from the same feed the list below renders.
+    final int activeCount =
+        ref.watch(ordersProvider).value?.active.length ?? 0;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -49,8 +53,8 @@ class YourOrdersPage extends ConsumerWidget {
             Padding(
               padding: AppSpacing.screen,
               child: SegmentedTabs(
-                labels: const <String>[
-                  AppStrings.activeTab,
+                labels: <String>[
+                  AppStrings.activeTabLabel(activeCount),
                   AppStrings.pastTab,
                 ],
                 selectedIndex: tab.index,
@@ -68,7 +72,7 @@ class YourOrdersPage extends ConsumerWidget {
                   final List<Order> orders =
                       tab == OrdersTab.past ? feed.past : feed.active;
                   if (orders.isEmpty) {
-                    return const _NoActiveOrders();
+                    return _NoOrders(past: tab == OrdersTab.past);
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
@@ -105,13 +109,18 @@ class YourOrdersPage extends ConsumerWidget {
   static void _noop(int index) {}
 }
 
-class _NoActiveOrders extends StatelessWidget {
-  const _NoActiveOrders();
+class _NoOrders extends StatelessWidget {
+  const _NoOrders({required this.past});
+
+  final bool past;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('No active orders yet', style: AppTypography.body),
+    return Center(
+      child: Text(
+        past ? AppStrings.noPastOrders : AppStrings.noActiveOrders,
+        style: AppTypography.body,
+      ),
     );
   }
 }

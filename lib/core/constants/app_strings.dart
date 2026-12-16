@@ -63,8 +63,11 @@ abstract final class AppStrings {
 
   // Orders
   static const String yourOrders = 'Your Orders';
-  static const String activeTab = 'Active (0)';
+  static const String activeTab = 'Active';
+  static String activeTabLabel(int count) => '$activeTab ($count)';
   static const String pastTab = 'Past';
+  static const String noActiveOrders = 'No active orders yet';
+  static const String noPastOrders = 'No past orders yet';
   static const String delivered = 'Delivered';
   static const String preparing = 'Preparing';
   static const String onTheWay = 'On the way';
