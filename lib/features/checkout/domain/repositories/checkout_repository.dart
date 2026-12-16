@@ -7,13 +7,6 @@ abstract interface class CheckoutRepository {
 
   Future<String> placeOrder({required List<PlaceOrderLine> lines});
 
-  /// Saves a first delivery address for an account that has none yet.
-  Future<void> addAddress({
-    required String label,
-    required String line,
-    required String city,
-  });
-
   /// Saves a payment method; cash on delivery carries no card digits.
   Future<void> addPaymentMethod({required String brand, String last4});
 }
