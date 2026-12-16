@@ -9,6 +9,7 @@ const locationsRoutes = require('./locations.routes');
 const adminCatalogRoutes = require('./adminCatalog.routes');
 const restaurantAuthRoutes = require('./restaurantAuth.routes');
 const uploadsRoutes = require('./uploads.routes');
+const seedRoutes = require('./seed.routes');
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use(locationsRoutes);
 router.use(adminCatalogRoutes);
 router.use(restaurantAuthRoutes);
 router.use(uploadsRoutes);
+router.use(seedRoutes);
 
 module.exports = router;
