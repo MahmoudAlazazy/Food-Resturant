@@ -7,6 +7,8 @@ abstract final class AppAssets {
   static const String onboardingDishTwo = '$_images/onboarding_dish_2.jpg';
   static const String onboardingDishThree = '$_images/onboarding_dish_3.jpg';
 
+  static const String authBackground = '$_images/auth_bg.jpg';
+
   static const String orderDeliveredBackground =
       '$_images/order_delivered_bg.jpg';
   static const String avatar = '$_images/avatar.jpg';

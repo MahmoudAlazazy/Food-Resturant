@@ -25,7 +25,7 @@ class AuthBackdrop extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           Image.asset(
-            AppAssets.orderDeliveredBackground,
+            AppAssets.authBackground,
             fit: BoxFit.cover,
             alignment: const Alignment(0.1, -0.35),
           ),
@@ -43,22 +43,22 @@ extension on AuthScrim {
       AuthScrim.soft => const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        stops: <double>[0, 0.34, 0.6, 1],
+        stops: <double>[0, 0.42, 0.72, 1],
         colors: <Color>[
-          Color(0x73000000),
-          Color(0x4D101113),
-          Color(0xB30B0D0C),
+          Color(0x33000000),
+          Color(0x1A101113),
+          Color(0xCC0B0D0C),
           AppColors.authCard,
         ],
       ),
       AuthScrim.strong => const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        stops: <double>[0, 0.3, 0.62, 1],
+        stops: <double>[0, 0.38, 0.68, 1],
         colors: <Color>[
-          Color(0x8C000000),
-          Color(0xB30B0D0C),
-          AppColors.authCard,
+          Color(0x59000000),
+          Color(0x66101113),
+          Color(0xD90B0D0C),
           AppColors.authCard,
         ],
       ),

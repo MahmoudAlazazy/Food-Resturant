@@ -9,6 +9,6 @@ class RegisterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const AuthFormScaffold(child: RegisterForm());
+    return const AuthFormScaffold(onSheet: false, child: RegisterForm());
   }
 }

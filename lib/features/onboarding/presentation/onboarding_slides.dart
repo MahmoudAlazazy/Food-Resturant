@@ -35,7 +35,7 @@ const List<OnboardingSlideData> onboardingSlides = <OnboardingSlideData>[
     showsSignIn: false,
   ),
   OnboardingSlideData(
-    background: AppAssets.productHero,
+    background: AppAssets.orderDeliveredBackground,
     cards: <String>[
       AppAssets.specialSteak,
       AppAssets.specialPasta,
