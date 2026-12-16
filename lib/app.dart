@@ -25,9 +25,9 @@ class MadarFoodApp extends ConsumerWidget {
     // shopper's cart, orders and profile too, or the new account opens on the
     // old one's data until it is refetched.
     ref.listen<String?>(
-      sessionUserProvider.select((AuthUser? user) => user?.id),
-      (String? wasUserId, String? userId) {
-        if (wasUserId == userId) {
+      sessionUserProvider.select((AuthUser? user) => user?.email),
+      (String? wasEmail, String? email) {
+        if (wasEmail == email) {
           return;
         }
         ref.invalidate(cartProvider);
