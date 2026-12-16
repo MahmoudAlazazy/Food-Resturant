@@ -43,6 +43,14 @@ class ApiClient {
     try {
       final http.Request request = http.Request(method, uri)
         ..headers['accept'] = 'application/json';
+      // A reload fires page requests before the saved session is read; sending
+      // them bare would come back 401 and look like an ended session.
+      if (_session != null && !_session.isReady) {
+        await _session.ready.timeout(
+          const Duration(seconds: 10),
+          onTimeout: () {},
+        );
+      }
       final String? token = _session?.token;
       if (token != null && token.isNotEmpty) {
         request.headers['authorization'] = 'Bearer $token';

@@ -111,6 +111,7 @@ class AuthController extends Notifier<AuthState> {
       ref.read(authTokenHolderProvider).set(session.token);
       state = AuthState(user: session.user);
     } finally {
+      ref.read(authTokenHolderProvider).markReady();
       if (!_ready.isCompleted) {
         _ready.complete();
       }

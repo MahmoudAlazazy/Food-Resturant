@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:madar_food/core/errors/app_failure.dart';
 import 'package:madar_food/core/network/api_client.dart';
+import 'package:madar_food/core/session/auth_token_holder.dart';
 
 ApiClient clientFor(MockClient mock) =>
     ApiClient(client: mock, baseUrl: 'https://api.test/api');
@@ -144,5 +145,31 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('waits for the saved session before sending a request', () async {
+    final AuthTokenHolder holder = AuthTokenHolder();
+    String? sentAuthorization;
+    final ApiClient client = ApiClient(
+      baseUrl: 'https://api.test/api',
+      tokenHolder: holder,
+      client: MockClient((http.Request request) async {
+        sentAuthorization = request.headers['authorization'];
+        return http.Response(
+          jsonEncode(<String, Object>{
+            'data': <String, Object>{'id': 'order-1832'},
+          }),
+          200,
+        );
+      }),
+    );
+
+    final Future<Map<String, dynamic>> call = client.get('/me/orders');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(sentAuthorization, isNull, reason: 'nothing sent before the session');
+
+    holder.set('token-1');
+    expect((await call)['id'], 'order-1832');
+    expect(sentAuthorization, 'Bearer token-1');
   });
 }
