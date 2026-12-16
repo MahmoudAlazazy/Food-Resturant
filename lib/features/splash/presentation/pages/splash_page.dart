@@ -40,6 +40,12 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
   Future<void> _decide() async {
     final bool seen = await OnboardingStorage.seen();
+    // The saved session is read asynchronously; wait for it so a reload with a
+    // session lands in the app instead of the sign in screen.
+    await ref
+        .read(authControllerProvider.notifier)
+        .ready
+        .timeout(const Duration(seconds: 3), onTimeout: () {});
     final bool signedIn = ref.read(authControllerProvider).isSignedIn;
     if (!mounted) {
       return;

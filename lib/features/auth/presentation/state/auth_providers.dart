@@ -79,6 +79,12 @@ final sessionUserProvider = Provider<AuthUser?>(
 );
 
 class AuthController extends Notifier<AuthState> {
+  final Completer<void> _ready = Completer<void>();
+
+  /// Completes once the saved session has been read, so the splash screen can
+  /// wait for it instead of guessing before it lands.
+  Future<void> get ready => _ready.future;
+
   @override
   AuthState build() {
     ref.read(authTokenHolderProvider).onUnauthorized = expireSession;
@@ -89,13 +95,19 @@ class AuthController extends Notifier<AuthState> {
   /// Reads the session saved on the device, so a reload opens the app instead
   /// of the sign in screen.
   Future<void> _restore() async {
-    final AuthSession? session = await ref.read(sessionStorageProvider).read();
-    if (session == null) {
-      state = const AuthState();
-      return;
+    try {
+      final AuthSession? session = await ref.read(sessionStorageProvider).read();
+      if (session == null) {
+        state = const AuthState();
+        return;
+      }
+      ref.read(authTokenHolderProvider).set(session.token);
+      state = AuthState(user: session.user);
+    } finally {
+      if (!_ready.isCompleted) {
+        _ready.complete();
+      }
     }
-    ref.read(authTokenHolderProvider).set(session.token);
-    state = AuthState(user: session.user);
   }
 
   Future<bool> signIn({required String email, required String password}) {

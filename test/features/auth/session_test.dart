@@ -67,6 +67,14 @@ void main() {
     expect(container.read(authControllerProvider).isSignedIn, isFalse);
   });
 
+  test('the controller reports when the saved session has been read', () async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(authControllerProvider);
+    await container.read(authControllerProvider.notifier).ready;
+    expect(container.read(authControllerProvider).restoring, isFalse);
+  });
+
   test('a saved session opens the app signed in', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'session_token': 'saved-token',
