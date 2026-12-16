@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -74,7 +75,13 @@ class YourOrdersPage extends ConsumerWidget {
                         const SizedBox(height: 14),
                     itemBuilder: (BuildContext context, int index) => OrderCard(
                       order: orders[index],
-                      onOrderAgain: () {},
+                      onOrderAgain: () => Navigator.of(context).pushNamed(
+                        AppRoutes.mainCart,
+                      ),
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.orderDetail,
+                        arguments: orders[index],
+                      ),
                     ),
                   );
                 },

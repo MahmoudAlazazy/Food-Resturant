@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/formatting/price_formatter.dart';
+import '../../../../core/routing/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
+
+/// What the confirmation screen shows.
+class OrderPlacedArgs {
+  const OrderPlacedArgs({required this.number, required this.totalDzd});
+
+  final String number;
+  final int totalDzd;
+}
+
+/// Confirmation shown right after the order is placed.
+class OrderPlacedPage extends StatelessWidget {
+  const OrderPlacedPage({required this.args, super.key});
+
+  final OrderPlacedArgs args;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Column(
+            children: <Widget>[
+              const Spacer(),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 44,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              const Text(
+                AppStrings.orderPlacedTitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.display,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'Order #${args.number} · ${formatDzd(args.totalDzd)}',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyStrong,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                AppStrings.orderPlacedBody,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(height: 1.5),
+              ),
+              const Spacer(),
+              PrimaryButton(
+                label: AppStrings.trackOrder,
+                labelColor: AppColors.white,
+                onTap: () => Navigator.of(context).pushReplacementNamed(
+                  AppRoutes.orderDelivered,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SecondaryButton(
+                label: AppStrings.backToHome,
+                onTap: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  AppRoutes.main,
+                  (Route<dynamic> route) => false,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

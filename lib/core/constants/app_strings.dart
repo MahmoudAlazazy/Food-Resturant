@@ -104,6 +104,25 @@ abstract final class AppStrings {
   static const String offers = 'Offers';
   static const String help = 'Help';
 
+  // Checkout and order flow
+  static const String checkoutTitle = 'Checkout';
+  static const String paymentMethodsTitle = 'Payment Methods';
+  static const String orderSummary = 'Order summary';
+  static const String payOnDelivery = 'Pay when the order arrives';
+  static const String placeOrder = 'Place order';
+  static const String placingOrder = 'Placing order...';
+  static const String orderPlacedTitle = 'Order placed!';
+  static const String orderPlacedBody =
+      'The restaurant is preparing your food. You can follow every step from '
+      'your orders.';
+  static const String trackOrder = 'Track order';
+  static const String backToHome = 'Back to Home';
+  static const String orderDetails = 'Order details';
+  static const String addressesTitle = 'Addresses';
+  static const String helpTitle = 'Help';
+  static const String settingsTitle = 'Settings';
+  static const String offersTitle = 'Offers';
+
   // Auth
   static const String authHeadline = 'Delicious food,\ndelivered to you';
   static const String loginTitle = 'Welcome Back!';

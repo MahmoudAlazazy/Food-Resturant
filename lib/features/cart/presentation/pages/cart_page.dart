@@ -109,11 +109,8 @@ class CartPage extends ConsumerWidget {
                           label: AppStrings.checkout,
                           icon: Icons.shopping_cart_outlined,
                           height: 56,
-                          onTap: () {
-                            ref.read(cartProvider.notifier).clear();
-                            Navigator.of(context)
-                                .pushNamed(AppRoutes.orderDelivered);
-                          },
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.checkout),
                         ),
                       ],
                     ),

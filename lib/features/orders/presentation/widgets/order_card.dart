@@ -14,60 +14,63 @@ class OrderCard extends StatelessWidget {
   const OrderCard({
     required this.order,
     required this.onOrderAgain,
+    this.onTap,
     super.key,
   });
 
   final Order order;
   final VoidCallback onOrderAgain;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.card,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SizedBox(
-            width: 140,
-            height: 140,
-            child: AppImage(
-              asset: order.image,
-              borderRadius: AppRadii.tile,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: AppRadii.card,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: 140,
+              height: 140,
+              child: AppImage(
+                asset: order.image,
+                borderRadius: AppRadii.tile,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(order.restaurantName, style: AppTypography.cardTitle),
-                const SizedBox(height: 3),
-                Text(
-                  'Order #${order.number}',
-                  style: AppTypography.caption,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    if (order.isDelivered)
-                      const StatusPill(label: AppStrings.delivered),
-                    const Spacer(),
-                    Text(
-                      formatDzd(order.totalDzd),
-                      style: AppTypography.price,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _OrderAgainButton(onTap: onOrderAgain),
-              ],
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(order.restaurantName, style: AppTypography.cardTitle),
+                  const SizedBox(height: 3),
+                  Text('Order #${order.number}', style: AppTypography.caption),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      if (order.isDelivered)
+                        const StatusPill(label: AppStrings.delivered),
+                      const Spacer(),
+                      Text(
+                        formatDzd(order.totalDzd),
+                        style: AppTypography.price,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _OrderAgainButton(onTap: onOrderAgain),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

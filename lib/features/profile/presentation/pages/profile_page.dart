@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../favorites/presentation/state/favorites_providers.dart';
 import '../../domain/entities/profile_entry.dart';
@@ -52,7 +53,8 @@ class ProfilePage extends ConsumerWidget {
                       icon: Icons.settings_outlined,
                       size: 44,
                       background: AppColors.surfaceMuted,
-                      onTap: () {},
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.settings),
                     ),
                   ],
                 ),
@@ -128,7 +130,7 @@ class ProfilePage extends ConsumerWidget {
                             cartCount: cartCount,
                           ),
                           onTap: () =>
-                              _onEntryTap(context, profile.entries[index]),
+                              _onEntryTap(context, ref, profile.entries[index]),
                         ),
                     ],
                   ),
@@ -148,7 +150,7 @@ class ProfilePage extends ConsumerWidget {
                   child: ProfileMenuTile(
                     entry: _logOutEntry,
                     showDivider: false,
-                    onTap: () {},
+                    onTap: () => _logOut(context, ref),
                   ),
                 ),
               ),
@@ -179,9 +181,36 @@ class ProfilePage extends ConsumerWidget {
     }
   }
 
-  void _onEntryTap(BuildContext context, ProfileEntry entry) {
-    if (entry.icon == ProfileEntryIcon.orders) {
-      Navigator.of(context).pushNamed(AppRoutes.orders);
+  void _onEntryTap(
+    BuildContext context,
+    WidgetRef ref,
+    ProfileEntry entry,
+  ) {
+    switch (entry.icon) {
+      case ProfileEntryIcon.orders:
+        Navigator.of(context).pushNamed(AppRoutes.orders);
+      case ProfileEntryIcon.addresses:
+        Navigator.of(context).pushNamed(AppRoutes.addresses);
+      case ProfileEntryIcon.payment:
+        Navigator.of(context).pushNamed(AppRoutes.paymentMethods);
+      case ProfileEntryIcon.offers:
+        Navigator.of(context).pushNamed(AppRoutes.main);
+      case ProfileEntryIcon.help:
+        Navigator.of(context).pushNamed(AppRoutes.help);
+      case ProfileEntryIcon.favorites:
+        Navigator.of(context).pushNamed(AppRoutes.mainFavorites);
+      case ProfileEntryIcon.cart:
+        Navigator.of(context).pushNamed(AppRoutes.mainCart);
+      case ProfileEntryIcon.logOut:
+        _logOut(context, ref);
     }
+  }
+
+  void _logOut(BuildContext context, WidgetRef ref) {
+    ref.read(authControllerProvider.notifier).signOut();
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (Route<dynamic> route) => false,
+    );
   }
 }

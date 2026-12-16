@@ -18,4 +18,11 @@ abstract final class AppRoutes {
   static const String restaurant = '/restaurant';
   static const String orders = '/orders';
   static const String orderDelivered = '/order-delivered';
+  static const String checkout = '/checkout';
+  static const String orderPlaced = '/order-placed';
+  static const String orderDetail = '/order-detail';
+  static const String addresses = '/addresses';
+  static const String paymentMethods = '/payment-methods';
+  static const String help = '/help';
+  static const String settings = '/settings';
 }

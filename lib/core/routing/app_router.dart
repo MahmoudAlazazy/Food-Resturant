@@ -1,15 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/account/presentation/pages/addresses_page.dart';
+import '../../features/account/presentation/pages/help_page.dart';
+import '../../features/account/presentation/pages/payment_methods_page.dart';
+import '../../features/account/presentation/pages/settings_page.dart';
 import '../../features/auth/presentation/pages/auth_success_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_code_page.dart';
+import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/main/presentation/main_tab.dart';
 import '../../features/main/presentation/pages/main_shell_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/orders/domain/entities/order.dart';
 import '../../features/orders/presentation/pages/order_delivered_page.dart';
+import '../../features/orders/presentation/pages/order_detail_page.dart';
+import '../../features/orders/presentation/pages/order_placed_page.dart';
 import '../../features/orders/presentation/pages/your_orders_page.dart';
 import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/restaurants/presentation/pages/restaurant_detail_page.dart';
@@ -83,6 +91,20 @@ abstract final class AppRouter {
         );
       case AppRoutes.orders:
         return _page(const YourOrdersPage(), settings);
+      case AppRoutes.checkout:
+        return _page(const CheckoutPage(), settings);
+      case AppRoutes.orderPlaced:
+        return _page(OrderPlacedPage(args: _placedArgs(settings)), settings);
+      case AppRoutes.orderDetail:
+        return _page(OrderDetailPage(order: _orderArgument(settings)), settings);
+      case AppRoutes.addresses:
+        return _page(const AddressesPage(), settings);
+      case AppRoutes.paymentMethods:
+        return _page(const PaymentMethodsPage(), settings);
+      case AppRoutes.help:
+        return _page(const HelpPage(), settings);
+      case AppRoutes.settings:
+        return _page(const SettingsPage(), settings);
       case AppRoutes.orderDelivered:
         return _page(const OrderDeliveredPage(), settings);
       case AppRoutes.onboarding:
@@ -127,6 +149,29 @@ abstract final class AppRouter {
       body: AppStrings.successRegisterBody,
       ctaLabel: AppStrings.successContinue,
       destination: AppRoutes.main,
+    );
+  }
+
+  static OrderPlacedArgs _placedArgs(RouteSettings settings) {
+    final Object? arguments = settings.arguments;
+    if (arguments is OrderPlacedArgs) {
+      return arguments;
+    }
+    return const OrderPlacedArgs(number: '1833', totalDzd: 0);
+  }
+
+  static Order _orderArgument(RouteSettings settings) {
+    final Object? arguments = settings.arguments;
+    if (arguments is Order) {
+      return arguments;
+    }
+    return const Order(
+      id: 'order-1832',
+      number: '1832',
+      restaurantName: 'Pizza 31',
+      image: 'assets/images/order_pizza.jpg',
+      totalDzd: 1040,
+      isDelivered: true,
     );
   }
 
