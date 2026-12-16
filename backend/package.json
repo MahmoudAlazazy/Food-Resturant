@@ -1,0 +1,20 @@
+{
+  "name": "madar-food-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generated-data API for the Madar Food app",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "dotenv": "^16.4.5"
+  }
+}

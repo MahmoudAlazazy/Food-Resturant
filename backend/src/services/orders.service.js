@@ -1,0 +1,107 @@
+'use strict';
+
+const ordersRepository = require('../repositories/orders.repository');
+const catalogRepository = require('../repositories/catalog.repository');
+const ApiError = require('../errors/ApiError');
+
+const DELIVERY_FEE_DZD = 200;
+
+/** Cart and order rules: totals, status buckets and placing an order. */
+const ordersService = {
+  list({ status }) {
+    const orders = ordersRepository.all();
+    const withTotals = orders.map((order) => this.withTotals(order));
+    if (!status) {
+      return withTotals;
+    }
+    const bucket = status === 'active' ? 'active' : 'past';
+    return withTotals.filter((order) =>
+      bucket === 'active' ? order.status !== 'delivered' : order.status === 'delivered',
+    );
+  },
+
+  byId(id) {
+    const order = ordersRepository.byId(id);
+    if (!order) {
+      throw ApiError.notFound('order_not_found', `No order with id ${id}`);
+    }
+    return this.withTotals(order);
+  },
+
+  withTotals(order) {
+    const subtotalDzd = order.items.reduce(
+      (total, item) => total + item.unitPriceDzd * item.quantity,
+      0,
+    );
+    return {
+      ...order,
+      subtotalDzd,
+      deliveryFeeDzd: DELIVERY_FEE_DZD,
+      totalDzd: subtotalDzd + DELIVERY_FEE_DZD,
+      restaurant: catalogRepository.restaurantById(order.restaurantId),
+    };
+  },
+
+  cart() {
+    const lines = ordersRepository.cart();
+    const subtotalDzd = lines.reduce(
+      (total, line) => total + line.unitPriceDzd * line.quantity,
+      0,
+    );
+    return { lines, subtotalDzd, deliveryFeeDzd: DELIVERY_FEE_DZD, totalDzd: subtotalDzd + DELIVERY_FEE_DZD };
+  },
+
+  setCart(lines) {
+    const priced = lines.map((line) => {
+      const dish = catalogRepository.dishById(line.dishId);
+      if (!dish) {
+        throw ApiError.badRequest('dish_not_found', `No dish with id ${line.dishId}`);
+      }
+      return {
+        dishId: dish.id,
+        name: dish.name,
+        size: line.size,
+        quantity: line.quantity,
+        unitPriceDzd: dish.priceDzd,
+      };
+    });
+    ordersRepository.setCart(priced);
+    return this.cart();
+  },
+
+  place({ restaurantId, addressId, paymentMethodId, items }) {
+    const restaurant = catalogRepository.restaurantById(restaurantId);
+    if (!restaurant) {
+      throw ApiError.badRequest('restaurant_not_found', `No restaurant with id ${restaurantId}`);
+    }
+    const priced = items.map((item) => {
+      const dish = catalogRepository.dishById(item.dishId);
+      if (!dish) {
+        throw ApiError.badRequest('dish_not_found', `No dish with id ${item.dishId}`);
+      }
+      return {
+        dishId: dish.id,
+        name: dish.name,
+        size: item.size,
+        quantity: item.quantity,
+        unitPriceDzd: dish.priceDzd,
+      };
+    });
+    const nextNumber = 1833 + ordersRepository.all().length;
+    const order = {
+      id: `order-${nextNumber}`,
+      userId: 'user-1',
+      restaurantId,
+      addressId,
+      paymentMethodId,
+      status: 'preparing',
+      placedAt: new Date().toISOString(),
+      items: priced,
+    };
+    ordersRepository.insert(order);
+    ordersRepository.setCart([]);
+    return this.withTotals(order);
+  },
+};
+
+module.exports = ordersService;

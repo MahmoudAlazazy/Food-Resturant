@@ -1,0 +1,53 @@
+# النشر على Render
+
+الريبو فيه خدمتين: static site للتطبيق (Flutter web) وweb service للـAPI (Node/Express).
+الملف `render.yaml` في جذر الريبو بيوصف الاتنين.
+
+## ١) الـAPI (Web Service)
+| البند | القيمة |
+| --- | --- |
+| Root Directory | `backend` |
+| Environment | Node |
+| Build Command | `npm ci --omit=dev || npm install --omit=dev` |
+| Start Command | `node src/server.js` |
+| Health Check Path | `/health` |
+| Instance | Free |
+
+Environment variables:
+| المتغير | القيمة |
+| --- | --- |
+| `PORT` | Render بيحدده تلقائيًا (الكود بيقراه) |
+| `NODE_ENV` | `production` |
+| `CORS_ORIGIN` | `*` في المرحلة دي، أو دومين الـstatic site |
+| `API_PREFIX` | `/api` |
+
+ملاحظات:
+- الخطة المجانية بتنام بعد فترة سكون وتاخد حوالي ٥٠ ثانية تصحى. التطبيق لازم يستحمل ده: timeout أطول (٣٠ ثانية) وحالة تحميل واضحة بدل شاشة فاضية.
+- مفيش داتابيز في المرحلة دي؛ الداتا بتتحمّل من `src/seed/data.js` عند الإقلاع، والـseed idempotent.
+- Dockerfile موجود لو احتجت Docker environment: `docker build -t madar-api ./backend && docker run -p 8080:8080 madar-api`.
+
+## ٢) التطبيق (Static Site)
+| البند | القيمة |
+| --- | --- |
+| Root Directory | `.` (جذر الريبو) |
+| Environment | Static Site |
+| Build Command | `git clone https://github.com/flutter/flutter.git -b stable --depth 1 /opt/flutter && export PATH="$PATH:/opt/flutter/bin" && flutter config --enable-web && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL` |
+| Publish Directory | `build/web` |
+
+Environment variables:
+| المتغير | القيمة |
+| --- | --- |
+| `API_BASE_URL` | `https://madar-food-api.onrender.com/api` |
+
+عنوان الـAPI بيتقرأ في التطبيق من `--dart-define=API_BASE_URL`، والقيمة الافتراضية `http://localhost:8080/api` للتطوير المحلي فقط — مفيش عنوان مكتوب جوه الكود.
+
+## ٣) بعد أول نشر
+1. افتح `https://<api-service>.onrender.com/health` للتأكد إنه شغال.
+2. افتح `https://<api-service>.onrender.com/docs` لمراجعة الـendpoints.
+3. حدّث `API_BASE_URL` في الـstatic site لو الدومين اتغير وأعد النشر.
+4. لو CORS اتقفل على دومين الـstatic site، أضفه في `CORS_ORIGIN` (مفصول بفاصلة لو أكتر من واحد).
+
+## اللي محتاجينه من المستخدم
+- اسم الـservice للـAPI والـstatic site (أو الموافقة على الأسماء الافتراضية في `render.yaml`).
+- تأكيد إن المنفذ الافتراضي `8080` مناسب (Render بيحدد `PORT` تلقائيًا والكود بيقراه).
+- الدومين النهائي للـstatic site لو عايز CORS مقفول عليه بدل `*`.

@@ -32,3 +32,6 @@ ios/Runner.xcworkspace/xcuserdata/
 # macOS / editors
 .DS_Store
 *.swp
+
+backend/node_modules/
+backend/.env
