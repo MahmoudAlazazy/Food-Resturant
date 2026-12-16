@@ -51,4 +51,23 @@ class ApiCheckoutRepository implements CheckoutRepository {
     });
   }
 
+  @override
+  Future<void> renamePaymentMethod(String id, String brand) async {
+    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+      'brand': brand,
+    });
+  }
+
+  @override
+  Future<void> setDefaultPaymentMethod(String id) async {
+    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+      'isDefault': true,
+    });
+  }
+
+  @override
+  Future<void> deletePaymentMethod(String id) async {
+    await _client.delete('/me/payment-methods/$id');
+  }
+
 }

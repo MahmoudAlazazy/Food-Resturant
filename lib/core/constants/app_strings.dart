@@ -127,6 +127,16 @@ abstract final class AppStrings {
   static const String paymentMethodsTitle = 'Payment Methods';
   static const String orderSummary = 'Order summary';
   static const String payOnDelivery = 'Pay when the order arrives';
+  static const String editPaymentMethod = 'Edit payment method';
+  static const String paymentNameLabel = 'Name on the card';
+  static const String paymentNameHint = 'What you call this card';
+  static const String makePaymentDefault = 'Use this card by default';
+  static const String deletePaymentMethod = 'Delete this card';
+  static const String saveChanges = 'Save changes';
+  static const String savingChanges = 'Saving...';
+  static const String deletePaymentTitle = 'Delete this card?';
+  static String deletePaymentBody(String name) =>
+      'Checkout will no longer offer $name. You can add it again later.';
   static const String noAddressYet = 'No delivery address saved yet';
   static const String noPaymentYet = 'No payment method saved yet';
   static const String addAddress = 'Add address';

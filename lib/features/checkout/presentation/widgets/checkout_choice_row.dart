@@ -12,6 +12,7 @@ class CheckoutChoiceRow extends StatelessWidget {
     required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.trailing,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class CheckoutChoiceRow extends StatelessWidget {
   final String subtitle;
   final bool selected;
   final VoidCallback onTap;
+
+  /// An action that belongs to this row alone, such as editing a saved card.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,10 @@ class CheckoutChoiceRow extends StatelessWidget {
             size: 20,
             color: selected ? AppColors.primary : AppColors.textTertiary,
           ),
+          if (trailing != null) ...<Widget>[
+            const SizedBox(width: AppSpacing.sm),
+            trailing!,
+          ],
         ],
       ),
     );
