@@ -76,11 +76,13 @@ class CartPage extends ConsumerWidget {
                           'Add a dish from the menu and it will show up here.',
                     )
                   : ListView(
+                      // The checkout button must clear the bottom navigation,
+                      // otherwise a fourth line hides it under the bar.
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.screenHorizontal,
                         0,
                         AppSpacing.screenHorizontal,
-                        AppSpacing.xxl,
+                        AppSpacing.xxxl + AppSizes.bottomNavHeight,
                       ),
                       children: <Widget>[
                         for (final CartLine line in cart.lines)

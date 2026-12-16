@@ -82,7 +82,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             quantity: _quantity,
           ),
         );
-    Navigator.of(context).pushNamed(AppRoutes.orderDelivered);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.mainCart);
   }
 }
 
