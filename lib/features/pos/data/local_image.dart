@@ -1,12 +1,12 @@
-/// A file the owner picked in the browser. It is previewed locally only:
-/// the catalog API stores an image URL, never binary uploads.
+/// A file the owner picked in the browser. The bytes go straight to the API
+/// upload endpoint; nothing is kept after the page closes.
 class LocalImage {
   const LocalImage({
     required this.name,
-    required this.dataUrl,
-    required this.size,
+    required this.bytes,
+    required this.mimeType,
   });
   final String name;
-  final String dataUrl;
-  final int size;
+  final List<int> bytes;
+  final String mimeType;
 }

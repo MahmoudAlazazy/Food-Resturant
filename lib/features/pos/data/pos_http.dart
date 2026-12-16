@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../domain/catalog.dart';
 
@@ -19,13 +20,13 @@ class PosHttp {
     String path, {
     String method = 'GET',
     Map<String, Object?>? body,
-    String? key,
+    String? token,
   }) async {
     final request = http.Request(method, Uri.parse('$_base/$path'))
       ..headers['Accept'] = 'application/json';
-    // Never forward an admin key to another host through a redirect.
+    // Never forward a session token to another host through a redirect.
     request.followRedirects = false;
-    if (key != null) request.headers['X-Admin-Key'] = key;
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
@@ -44,6 +45,43 @@ class PosHttp {
         'Could not reach the server. Check your connection and try again.',
       );
     }
+    return _decode(result);
+  }
+
+  Future<Object?> upload({
+    required List<int> bytes,
+    required String filename,
+    required String mimeType,
+    required String token,
+  }) async {
+    final request = http.MultipartRequest('POST', Uri.parse('$_base/uploads'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $token'
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: filename,
+          contentType: MediaType.parse(mimeType),
+        ),
+      );
+    request.followRedirects = false;
+    final http.Response result;
+    try {
+      result = await (() async => http.Response.fromStream(
+        await _client.send(request),
+      ))().timeout(const Duration(seconds: 60));
+    } on TimeoutException {
+      throw const CatalogFailure('The image upload took too long. Try again.');
+    } on http.ClientException {
+      throw const CatalogFailure(
+        'Could not reach the server. Check your connection and try again.',
+      );
+    }
+    return _decode(result);
+  }
+
+  Object? _decode(http.Response result) {
     if (result.statusCode == 204) return null;
     final Object? decoded;
     try {
@@ -68,7 +106,8 @@ class PosHttp {
       fieldErrors['id'] = 'This product ID already exists';
     }
     if (error is Map && error['code'] == 'invalid_price_pair') {
-      fieldErrors['priceEgp'] = 'The price needs to stay below the original price saved in the catalog.';
+      fieldErrors['priceEgp'] =
+          'The price needs to stay below the original price saved in the catalog.';
     }
     final message = error is Map ? error['message'] : null;
     throw CatalogFailure(

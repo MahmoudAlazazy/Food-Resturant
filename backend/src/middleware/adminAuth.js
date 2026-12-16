@@ -9,6 +9,10 @@ const ApiError = require('../errors/ApiError');
  * so a forgotten env var can never open the catalog to the world.
  */
 function adminAuth(req, res, next) {
+  // A signed-in restaurant account already passed its own gate.
+  if (req.restaurant) {
+    return next();
+  }
   if (!config.adminApiKey) {
     return next(
       ApiError.unauthorized(

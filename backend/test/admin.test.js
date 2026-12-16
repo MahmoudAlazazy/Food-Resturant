@@ -13,23 +13,49 @@ const { reset } = require('../src/repositories/store');
 let server;
 let base;
 
+let SESSION;
+
 test.before(async () => {
   server = http.createServer(createApp());
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
+  await signIn();
 });
+
+async function signIn() {
+  const registered = await fetch(`${base}/api/restaurant/auth/register`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      restaurantName: 'Test Kitchen',
+      email: 'kitchen@test.local',
+      password: 'test-password-123',
+    }),
+  });
+  const payload = await registered.json();
+  SESSION = payload.data.token;
+}
 
 test.after(() => new Promise((resolve) => server.close(resolve)));
 
-test.beforeEach(() => reset());
+test.beforeEach(async () => {
+  reset();
+  await signIn();
+});
 
 const KEY = { 'x-admin-key': 'test-admin-key', 'content-type': 'application/json' };
+
+/** Catalog writes need the restaurant session; the key still guards the rest. */
+const authed = () => ({
+  ...KEY,
+  authorization: `Bearer ${SESSION}`,
+});
 const PLAIN = { 'content-type': 'application/json' };
 
 const call = async (method, path, { body, headers } = {}) => {
   const response = await fetch(`${base}${path}`, {
     method,
-    headers: headers ?? KEY,
+    headers: headers ?? authed(),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();
@@ -84,7 +110,11 @@ test('every admin route answers 401 without the header', async () => {
   for (const [method, path] of routes) {
     const res = await call(method, path, { headers: PLAIN });
     assert.equal(res.status, 401, `${method} ${path}`);
-    assert.equal(res.body.error.code, 'admin_key_invalid');
+    // Catalog writes now want a restaurant session; the rest still want the key.
+    assert.ok(
+      ['admin_key_invalid', 'token_missing'].includes(res.body.error.code),
+      `${method} ${path} -> ${res.body.error.code}`,
+    );
   }
 });
 

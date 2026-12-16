@@ -1,3 +1,27 @@
+class RestaurantAccount {
+  const RestaurantAccount({
+    required this.id,
+    required this.email,
+    required this.restaurantName,
+  });
+  final String id, email, restaurantName;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'email': email,
+    'restaurantName': restaurantName,
+  };
+
+  static RestaurantAccount? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final id = value['id'];
+    final email = value['email'];
+    final name = value['restaurantName'];
+    if (id is! String || email is! String || name is! String) return null;
+    return RestaurantAccount(id: id, email: email, restaurantName: name);
+  }
+}
+
 class Product {
   const Product({
     required this.id,
@@ -11,14 +35,26 @@ class Product {
     required this.rating,
     required this.ratingCount,
     this.oldPrice,
+    this.stockQuantity = 0,
+    this.unit = 'Piece',
+    this.isFeatured = false,
+    this.inStock = true,
+    this.calories,
+    this.prepTimeMinutes,
+    this.tags = const [],
   });
   final String id, name, categoryId, restaurantId, image, description;
   final int price, ratingCount;
+  final double rating;
+  final bool active;
 
   /// The struck-through list price, when the product is discounted.
   final int? oldPrice;
-  final double rating;
-  final bool active;
+  final int stockQuantity;
+  final String unit;
+  final bool isFeatured, inStock;
+  final int? calories, prepTimeMinutes;
+  final List<String> tags;
 }
 
 class CatalogOption {
@@ -63,11 +99,23 @@ class ProductDraft {
     required this.image,
     required this.active,
     this.oldPrice,
+    this.stockQuantity = 0,
+    this.unit = 'Piece',
+    this.isFeatured = false,
+    this.inStock = true,
+    this.calories,
+    this.prepTimeMinutes,
+    this.tags = const [],
   });
   final String id, name, categoryId, restaurantId, description, image;
   final int price;
   final bool active;
   final int? oldPrice;
+  final int stockQuantity;
+  final String unit;
+  final bool isFeatured, inStock;
+  final int? calories, prepTimeMinutes;
+  final List<String> tags;
 }
 
 class Catalog {
@@ -96,8 +144,15 @@ class CatalogFailure implements Exception {
 
 abstract interface class CatalogRepository {
   bool get isAdmin;
+  RestaurantAccount? get account;
   Future<Catalog> load();
-  Future<void> signIn(String password);
+  Future<RestaurantAccount> signIn(String email, String password);
+  Future<RestaurantAccount> register(
+    String restaurantName,
+    String email,
+    String password,
+  );
+  Future<RestaurantAccount?> restore();
   void signOut();
   Future<void> save(ProductDraft draft, {required bool editing});
   Future<void> remove(String id);
@@ -108,4 +163,5 @@ abstract interface class CatalogRepository {
     required bool metadata,
   });
   Future<void> removeCategory(String id);
+  Future<String> uploadImage(List<int> bytes, String filename, String mimeType);
 }

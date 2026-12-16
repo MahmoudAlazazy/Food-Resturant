@@ -16,7 +16,9 @@ void main() {
   final storage = BrowserAdminSession();
   final transport = PosHttp(http.Client(), apiBase);
   final repository = RemoteCatalog(transport, storage);
-  final model = CatalogModel(CatalogActions(repository))..load();
+  final model = CatalogModel(CatalogActions(repository))
+    ..restoreSession()
+    ..load();
   runApp(
     PosApp(model: model, export: downloadCsv, fullScreen: toggleFullScreen),
   );

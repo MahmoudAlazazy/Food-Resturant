@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/catalog.dart';
 import 'catalog_model.dart';
+import 'login_page.dart';
 import 'categories_page.dart';
 import 'pos_shell.dart';
 import 'pos_style.dart';
@@ -49,6 +50,9 @@ class PosApp extends StatelessWidget {
   }
 }
 
+/// Where to send the owner back to after signing in.
+String? _afterSignIn;
+
 class _PosScreen extends StatelessWidget {
   const _PosScreen(this.path, this.model, this.fullScreen, this.export);
   final String path;
@@ -59,18 +63,24 @@ class _PosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void navigate(String next) {
-      if (next != path) Navigator.of(context).pushReplacementNamed(next);
+      // Same-path navigation still has to rebuild: signing in on a protected
+      // page replaces the login form with the page it guards.
+      Navigator.of(context).pushReplacementNamed(next);
     }
 
-    Future<bool> ensureAdmin() async =>
-        model.isAdmin || (await adminSignIn(context, model)) == true;
+    bool ensureAdmin() {
+      if (model.isAdmin) return true;
+      _afterSignIn = path;
+      navigate('/login');
+      return false;
+    }
     Future<void> edit(Product p) async {
-      if (!await ensureAdmin() || !context.mounted) return;
+      if (!ensureAdmin()) return;
       navigate('$managePath/edit/${Uri.encodeComponent(p.id)}');
     }
 
     Future<void> remove(Product p) async {
-      if (!await ensureAdmin() || !context.mounted) return;
+      if (!ensureAdmin()) return;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
@@ -147,7 +157,7 @@ class _PosScreen extends StatelessWidget {
           FilledButton(
             onPressed: () async {
               Navigator.pop(dialog);
-              if (!await ensureAdmin() || !context.mounted) return;
+              if (!ensureAdmin()) return;
               await _mutate(
                 context,
                 () => model.toggle(p),
@@ -170,12 +180,20 @@ class _PosScreen extends StatelessWidget {
         remove: remove,
         export: () => export(model.export()),
       );
-    } else if (path == addPath) {
-      child = ProductFormPage(
+    } else if (path == '/login' || path == '/signup') {
+      child = LoginPage(
         model,
-        done: () => navigate(managePath),
-        back: () => navigate(managePath),
+        startInSignUp: path == '/signup',
+        onDone: () => navigate(_afterSignIn ?? managePath),
       );
+    } else if (path == addPath) {
+      child = model.isAdmin
+          ? ProductFormPage(
+              model,
+              done: () => navigate(managePath),
+              back: () => navigate(managePath),
+            )
+          : LoginPage(model, onDone: () => navigate(addPath));
     } else if (path.startsWith('$managePath/edit/')) {
       final id = Uri.decodeComponent(
         path.substring('$managePath/edit/'.length),
@@ -203,16 +221,18 @@ class _PosScreen extends StatelessWidget {
                 ),
               ),
             )
-          : ProductFormPage(
-              model,
-              product: product,
-              done: () => navigate(managePath),
-              back: () => navigate(managePath),
-            );
+          : (model.isAdmin
+                ? ProductFormPage(
+                    model,
+                    product: product,
+                    done: () => navigate(managePath),
+                    back: () => navigate(managePath),
+                  )
+                : LoginPage(model, onDone: () => navigate(path)));
     } else if (path == '/categories') {
       child = CategoriesPage(
         model,
-        signIn: ensureAdmin,
+        signIn: () async => ensureAdmin(),
         showProducts: (categoryId) {
           model.setCategory(categoryId);
           navigate(managePath);

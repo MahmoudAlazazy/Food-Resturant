@@ -68,6 +68,9 @@ const store = {
   users: [fresh.user],
   accounts: { [fresh.user.id]: fresh.account },
   nextUserId: 2,
+  restaurantAccounts: [],
+  nextRestaurantAccountId: 1,
+  uploads: {},
 };
 
 function reset() {
@@ -81,6 +84,9 @@ function reset() {
   store.users = [demo.user];
   store.accounts = { [demo.user.id]: demo.account };
   store.nextUserId = 2;
+  store.restaurantAccounts = [];
+  store.nextRestaurantAccountId = 1;
+  store.uploads = {};
 }
 
 module.exports = { store, reset, emptyAccount };

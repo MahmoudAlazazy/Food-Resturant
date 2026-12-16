@@ -20,6 +20,7 @@ class CatalogModel extends ChangeNotifier {
   int _page = 0;
   int _request = 0;
   bool get isAdmin => actions.repo.isAdmin;
+  RestaurantAccount? get account => actions.account;
 
   List<Product> get filtered =>
       CatalogActions.filter(catalog?.products ?? [], search, category, status);
@@ -91,9 +92,29 @@ class CatalogModel extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn(String value) async {
-    await actions.signIn(value);
+  Future<RestaurantAccount> signIn(String email, String password) async {
+    final account = await actions.signIn(email, password);
     await load();
+    return account;
+  }
+
+  Future<RestaurantAccount> signUp(
+    String restaurantName,
+    String email,
+    String password,
+  ) async {
+    final account = await actions.register(restaurantName, email, password);
+    await load();
+    return account;
+  }
+
+  Future<void> restoreSession() async {
+    try {
+      final account = await actions.restore();
+      if (account != null) await load();
+    } on CatalogFailure {
+      /* A stale token just means guest until the next sign-in. */
+    }
   }
 
   void signOut() {
@@ -101,6 +122,9 @@ class CatalogModel extends ChangeNotifier {
     catalog = null;
     load();
   }
+
+  Future<String> uploadImage(List<int> bytes, String filename, String type) =>
+      actions.uploadImage(bytes, filename, type);
 
   Future<void> save(ProductDraft draft, {required bool editing}) async {
     await actions.save(draft, editing: editing);

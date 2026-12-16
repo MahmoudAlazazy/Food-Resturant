@@ -22,6 +22,7 @@ const adminCatalogService = {
     if (catalogRepository.dishById(input.id)) {
       throw ApiError.conflict('dish_exists', `A dish with id ${input.id} already exists`);
     }
+    input.restaurantId = input.restaurantId ?? catalogRepository.restaurants()[0].id;
     this.assertRestaurant(input.restaurantId);
     this.assertCategory(input.categoryId);
     const dish = {
@@ -37,6 +38,13 @@ const adminCatalogService = {
       image: input.image ?? imageUrl('dishes', input.id),
       isAvailable: input.isAvailable ?? true,
       discountPercent: input.discountPercent ?? 0,
+      stockQuantity: input.stockQuantity ?? 0,
+      unit: input.unit ?? 'Piece',
+      isFeatured: input.isFeatured ?? false,
+      inStock: input.inStock ?? true,
+      calories: input.calories ?? null,
+      prepTimeMinutes: input.prepTimeMinutes ?? null,
+      tags: input.tags ?? [],
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     };
     this.assertPricePair(dish);

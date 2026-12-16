@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,103 +11,9 @@ import 'catalog_model.dart';
 import 'pos_style.dart';
 import 'products_page.dart' show PageHeading;
 
-Future<bool?> adminSignIn(BuildContext context, CatalogModel model) =>
-    showDialog<bool>(context: context, builder: (_) => _AdminSignIn(model));
-
-class _AdminSignIn extends StatefulWidget {
-  const _AdminSignIn(this.model);
-  final CatalogModel model;
-  @override
-  State<_AdminSignIn> createState() => _AdminSignInState();
-}
-
-class _AdminSignInState extends State<_AdminSignIn> {
-  final password = TextEditingController();
-  bool busy = false, hidden = true;
-  String? error;
-  Future<void> submit() async {
-    if (busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
-    try {
-      await widget.model.signIn(password.text);
-      if (mounted) Navigator.pop(context, true);
-    } on CatalogFailure catch (e) {
-      if (mounted) setState(() => error = e.message);
-    } on Object {
-      if (mounted) setState(() => error = 'Sign-in failed. Try again.');
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    password.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !busy,
-    child: AlertDialog(
-      title: const Text('Admin sign in'),
-      content: SizedBox(
-        width: 370,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Enter the restaurant admin password to manage the catalog. This session stays in this browser tab.',
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: password,
-              autofocus: true,
-              obscureText: hidden,
-              enableSuggestions: false,
-              autocorrect: false,
-              enabled: !busy,
-              onSubmitted: (_) => submit(),
-              decoration: InputDecoration(
-                labelText: 'Admin password',
-                errorText: error,
-                suffixIcon: IconButton(
-                  onPressed: () => setState(() => hidden = !hidden),
-                  tooltip: hidden ? 'Show password' : 'Hide password',
-                  icon: Icon(
-                    hidden
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: busy ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: busy ? null : submit,
-          child: Text(busy ? 'Signing in…' : 'Sign in'),
-        ),
-      ],
-    ),
-  );
-}
-
+const _units = ['Piece', 'Plate', 'Portion', 'Kg', 'Liter', 'Cup'];
 const _fieldBorder = Color(0xFFE3E8EF);
 const _hintInk = Color(0xFF9AA4B2);
-const _noteBg = Color(0xFFFFF7E6);
-const _noteLine = Color(0xFFF0DFC0);
-const _noteInk = Color(0xFF7A5A10);
 
 /// The Add / Edit product page, built from the owner's reference design.
 class ProductFormPage extends StatefulWidget {
@@ -133,17 +39,24 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late final TextEditingController price;
   late final TextEditingController discount;
   late final TextEditingController description;
-  late final TextEditingController imageUrl;
-  final calories = TextEditingController();
-  final prepTime = TextEditingController();
+  late final TextEditingController stock;
+  late final TextEditingController unit;
+  late final TextEditingController calories;
+  late final TextEditingController prepTime;
+  final tagInput = TextEditingController();
+  String imageUrl = '';
 
   late String? category;
-  late String? restaurant;
   late bool active;
+  late bool featured;
+  late bool inStock;
+  late String unitValue;
+  late List<String> tags;
   bool busy = false;
   String? error;
   Map<String, String> fieldErrors = const {};
   LocalImage? picked;
+  bool uploading = false;
   int version = 0;
 
   @override
@@ -157,39 +70,73 @@ class _ProductFormPageState extends State<ProductFormPage> {
     );
     discount = TextEditingController(text: hasDiscount ? '${p!.price}' : '');
     description = TextEditingController(text: p?.description ?? '');
-    imageUrl = TextEditingController(text: p?.image ?? '');
+    stock = TextEditingController(text: p == null ? '0' : '${p.stockQuantity}');
+    unit = TextEditingController(text: p?.unit ?? 'Piece');
+    calories = TextEditingController(
+      text: p?.calories == null ? '' : '${p!.calories}',
+    );
+    prepTime = TextEditingController(
+      text: p?.prepTimeMinutes == null ? '' : '${p!.prepTimeMinutes}',
+    );
+    imageUrl = p?.image ?? '';
     category = p?.categoryId;
-    restaurant = p?.restaurantId;
     active = p?.active ?? true;
+    featured = p?.isFeatured ?? false;
+    inStock = p?.inStock ?? true;
+    unitValue = p?.unit ?? 'Piece';
+    tags = [...?p?.tags];
   }
 
   @override
   void dispose() {
-    for (final c in [name, price, discount, description, imageUrl]) {
+    for (final c in [name, price, discount, description, stock, unit]) {
       c.dispose();
     }
     calories.dispose();
     prepTime.dispose();
+    tagInput.dispose();
     super.dispose();
-  }
-
-  String get _slug {
-    final slug = CatalogActions.slug(name.text);
-    return slug.isEmpty ? 'generated when you save' : slug;
   }
 
   Future<void> chooseImage() async {
     try {
       final image = await pickLocalImage();
       if (image == null || !mounted) return;
-      if (image.size > 5 * 1024 * 1024) {
+      if (image.bytes.length > 5 * 1024 * 1024) {
         setState(() => error = 'That image is larger than 5MB.');
         return;
       }
       setState(() {
         picked = image;
+        uploading = true;
         error = null;
       });
+      try {
+        final url = await widget.model.uploadImage(
+          image.bytes,
+          image.name,
+          image.mimeType,
+        );
+        if (!mounted) return;
+        setState(() {
+          imageUrl = url;
+          uploading = false;
+        });
+      } on CatalogFailure catch (e) {
+        if (mounted) {
+          setState(() {
+            uploading = false;
+            error = e.message;
+          });
+        }
+      } on Object {
+        if (mounted) {
+          setState(() {
+            uploading = false;
+            error = 'The image could not be uploaded. Try again.';
+          });
+        }
+      }
     } on Object {
       if (mounted) {
         setState(() => error = 'The file chooser could not be opened.');
@@ -199,7 +146,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   void clearImage() => setState(() {
     picked = null;
-    imageUrl.clear();
+    imageUrl = '';
   });
 
   Future<void> submit() async {
@@ -216,6 +163,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
         : (slug.isEmpty
               ? 'dish-${DateTime.now().millisecondsSinceEpoch}'
               : slug);
+    final stockValue = int.tryParse(stock.text.trim()) ?? 0;
+    final caloriesValue = int.tryParse(calories.text.trim());
+    final prepValue = int.tryParse(prepTime.text.trim());
     setState(() {
       busy = true;
       error = null;
@@ -227,12 +177,19 @@ class _ProductFormPageState extends State<ProductFormPage> {
           id: id,
           name: name.text.trim(),
           categoryId: category!,
-          restaurantId: restaurant!,
+          restaurantId: editing ? widget.product!.restaurantId : '',
           price: discounted ?? listPrice,
           oldPrice: discounted == null ? null : listPrice,
           description: description.text.trim(),
-          image: imageUrl.text.trim(),
+          image: imageUrl,
           active: active,
+          stockQuantity: stockValue,
+          unit: unitValue,
+          isFeatured: featured,
+          inStock: inStock,
+          calories: caloriesValue,
+          prepTimeMinutes: prepValue,
+          tags: tags,
         ),
         editing: editing,
       );
@@ -263,16 +220,36 @@ class _ProductFormPageState extends State<ProductFormPage> {
     price.text = p == null ? '' : '${hasDiscount ? p.oldPrice : p.price}';
     discount.text = hasDiscount ? '${p!.price}' : '';
     description.text = p?.description ?? '';
-    imageUrl.text = p?.image ?? '';
-    calories.clear();
-    prepTime.clear();
+    stock.text = p == null ? '0' : '${p.stockQuantity}';
+    unit.text = p?.unit ?? 'Piece';
+    calories.text = p?.calories == null ? '' : '${p!.calories}';
+    prepTime.text = p?.prepTimeMinutes == null ? '' : '${p!.prepTimeMinutes}';
+    imageUrl = p?.image ?? '';
     category = p?.categoryId;
-    restaurant = p?.restaurantId;
     active = p?.active ?? true;
+    featured = p?.isFeatured ?? false;
+    inStock = p?.inStock ?? true;
+    unitValue = p?.unit ?? 'Piece';
+    tags = [...?p?.tags];
+    tagInput.clear();
     picked = null;
     error = null;
     fieldErrors = const {};
   });
+
+  void addTag(String value) {
+    final tag = value.trim();
+    if (tag.isEmpty) return;
+    if (tags.length >= 10) {
+      setState(() => error = 'Use at most 10 tags.');
+      return;
+    }
+    setState(() {
+      if (!tags.contains(tag)) tags.add(tag);
+      tagInput.clear();
+      error = null;
+    });
+  }
 
   void clearField(String key) {
     if (fieldErrors.containsKey(key)) {
@@ -512,17 +489,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   ImageProvider? previewProvider() {
     if (picked != null) {
-      final comma = picked!.dataUrl.indexOf(',');
-      if (comma > 0) {
-        try {
-          return MemoryImage(base64Decode(picked!.dataUrl.substring(comma + 1)));
-        } on FormatException {
-          return null;
-        }
-      }
-      return null;
+      return MemoryImage(Uint8List.fromList(picked!.bytes));
     }
-    final url = imageUrl.text.trim();
+    final url = imageUrl.trim();
     if (url.isNotEmpty && ProductValidation.image(url) == null) {
       return NetworkImage(url);
     }
@@ -582,28 +551,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
     );
   }
 
-  Widget banner() => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    decoration: BoxDecoration(
-      color: _noteBg,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: _noteLine),
-    ),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.info_outline, size: 18, color: _noteInk),
-        SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'Stock, unit, featured, in stock, calories, prep time and tags are in the design but not saved yet: the catalog API has no fields for them, so they stay disabled.',
-            style: TextStyle(fontSize: 12.5, color: _noteInk, height: 1.35),
-          ),
-        ),
-      ],
-    ),
-  );
-
   Widget backButton() => DecoratedBox(
     decoration: BoxDecoration(color: mint, borderRadius: BorderRadius.circular(24)),
     child: TextButton.icon(
@@ -643,14 +590,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
               },
               validator: ProductValidation.name,
             ),
-            if (!editing)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  'Product ID: $_slug',
-                  style: const TextStyle(fontSize: 11.5, color: _hintInk),
-                ),
-              ),
           ],
         ),
         Column(
@@ -696,45 +635,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 14),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          label('Restaurant', required: true),
-          DropdownButtonFormField<String>(
-            initialValue: catalog.restaurants.any((r) => r.id == restaurant)
-                ? restaurant
-                : null,
-            isExpanded: true,
-            decoration: deco(
-              prefix: const Icon(Icons.storefront_outlined, size: 18),
-              errorText: fieldErrors['restaurantId'],
-            ),
-            hint: const Text(
-              'Select restaurant',
-              style: TextStyle(fontSize: 13.5, color: _hintInk),
-            ),
-            items: [
-              for (final option in catalog.restaurants)
-                DropdownMenuItem(
-                  value: option.id,
-                  child: Text(
-                    option.name,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13.5),
-                  ),
-                ),
-            ],
-            onChanged: busy
-                ? null
-                : (value) {
-                    clearField('restaurantId');
-                    setState(() => restaurant = value);
-                  },
-            validator: (value) => value == null ? 'Select a restaurant' : null,
-          ),
-        ],
       ),
       const SizedBox(height: 14),
       pair(
@@ -807,7 +707,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
             controller: description,
             enabled: !busy,
             maxLines: 3,
-            maxLength: 400,
+            maxLength: 500,
             decoration: deco(
               hint: 'Delicious vegetable burger with fresh vegetables…',
               errorText: fieldErrors['description'],
@@ -821,7 +721,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
           Align(
             alignment: Alignment.centerRight,
             child: Text(
-              '${description.text.length}/400',
+              '${description.text.length}/500',
               style: const TextStyle(fontSize: 11.5, color: _hintInk),
             ),
           ),
@@ -853,43 +753,30 @@ class _ProductFormPageState extends State<ProductFormPage> {
               );
       },
     ),
-    const SizedBox(height: 14),
-    label('Image URL (saved)'),
-    TextFormField(
-      controller: imageUrl,
-      enabled: !busy,
-      keyboardType: TextInputType.url,
-      decoration: deco(
-        hint: 'https://example.com/burger.jpg',
-        prefix: const Icon(Icons.link, size: 18),
-        errorText: fieldErrors['image'],
-      ),
-      onChanged: (_) {
-        clearField('image');
-        setState(() {});
-      },
-      validator: ProductValidation.image,
-    ),
-    const SizedBox(height: 7),
-    const Text(
-      'The catalog saves an image link. A file you choose is previewed in this browser only; it is not uploaded anywhere.',
-      style: TextStyle(fontSize: 11.5, color: muted, height: 1.35),
-    ),
   ]);
 
   Widget detailsCard(double width) {
     final side = width >= 420;
-    final stock = Column(
+    final stockBox = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         label('Stock Quantity', required: true),
-        TextField(
-          enabled: false,
+        TextFormField(
+          controller: stock,
+          enabled: !busy,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: deco(
             hint: '100',
             prefix: const Icon(Icons.inventory_2_outlined, size: 17),
-            disabled: true,
           ),
+          validator: (value) {
+            final text = value?.trim() ?? '';
+            if (text.isEmpty) return 'Enter the stock';
+            final amount = int.tryParse(text);
+            if (amount == null || amount < 0) return 'Enter a whole number';
+            return null;
+          },
         ),
       ],
     );
@@ -897,13 +784,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         label('Unit'),
-        TextField(
-          enabled: false,
-          decoration: deco(
-            hint: 'Piece',
-            prefix: const Icon(Icons.straighten, size: 17),
-            disabled: true,
-          ),
+        DropdownButtonFormField<String>(
+          initialValue: _units.contains(unitValue) ? unitValue : 'Piece',
+          isExpanded: true,
+          decoration: deco(prefix: const Icon(Icons.straighten, size: 17)),
+          items: [
+            for (final option in _units)
+              DropdownMenuItem(
+                value: option,
+                child: Text(option, style: const TextStyle(fontSize: 13.5)),
+              ),
+          ],
+          onChanged: busy
+              ? null
+              : (value) => setState(() => unitValue = value ?? 'Piece'),
         ),
       ],
     );
@@ -929,7 +823,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: stock),
+            Expanded(child: stockBox),
             const SizedBox(width: 12),
             Expanded(child: unit),
             const SizedBox(width: 12),
@@ -937,7 +831,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
           ],
         )
       else ...[
-        stock,
+        stockBox,
         const SizedBox(height: 14),
         unit,
         const SizedBox(height: 14),
@@ -950,7 +844,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     LayoutBuilder(
       builder: (context, constraints) {
         final side = constraints.maxWidth >= 380;
-        final featured = Column(
+        final featuredBox = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Row(
@@ -964,10 +858,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
               ],
             ),
             const SizedBox(height: 4),
-            toggle('Yes', true, null),
+            toggle(
+              'Yes',
+              featured,
+              busy ? null : (value) => setState(() => featured = value),
+            ),
           ],
         );
-        final inStock = Column(
+        final inStockBox = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Row(
@@ -981,20 +879,24 @@ class _ProductFormPageState extends State<ProductFormPage> {
               ],
             ),
             const SizedBox(height: 4),
-            toggle('Yes', true, null),
+            toggle(
+              'Yes',
+              inStock,
+              busy ? null : (value) => setState(() => inStock = value),
+            ),
           ],
         );
         return side
             ? Row(
                 children: [
-                  Expanded(child: featured),
+                  Expanded(child: featuredBox),
                   const SizedBox(width: 12),
-                  Expanded(child: inStock),
+                  Expanded(child: inStockBox),
                 ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [featured, const SizedBox(height: 10), inStock],
+                children: [featuredBox, const SizedBox(height: 10), inStockBox],
               );
       },
     ),
@@ -1005,9 +907,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
     Icons.list_alt_rounded,
     [
       label('Calories', optional: true),
-      TextField(
+      TextFormField(
         controller: calories,
-        enabled: false,
+        enabled: !busy,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: deco(
           hint: '250',
           prefix: const Icon(Icons.local_fire_department_outlined, size: 17),
@@ -1015,14 +919,15 @@ class _ProductFormPageState extends State<ProductFormPage> {
             padding: EdgeInsets.only(right: 12),
             child: Text('kcal', style: TextStyle(fontSize: 12, color: _hintInk)),
           ),
-          disabled: true,
         ),
       ),
       const SizedBox(height: 14),
       label('Preparation Time', optional: true),
-      TextField(
+      TextFormField(
         controller: prepTime,
-        enabled: false,
+        enabled: !busy,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: deco(
           hint: '15',
           prefix: const Icon(Icons.schedule, size: 17),
@@ -1030,7 +935,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
             padding: EdgeInsets.only(right: 12),
             child: Text('min', style: TextStyle(fontSize: 12, color: _hintInk)),
           ),
-          disabled: true,
         ),
       ),
       const SizedBox(height: 14),
@@ -1038,24 +942,45 @@ class _ProductFormPageState extends State<ProductFormPage> {
       Wrap(
         spacing: 8,
         runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F8FA),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: _fieldBorder),
-            ),
-            child: TextButton.icon(
-              onPressed: null,
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add Tag'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+          for (final tag in tags)
+            Container(
+              padding: const EdgeInsets.fromLTRB(11, 6, 6, 6),
+              decoration: BoxDecoration(
+                color: mint,
+                borderRadius: BorderRadius.circular(10),
               ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    tag,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: green,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  InkWell(
+                    onTap: busy ? null : () => setState(() => tags.remove(tag)),
+                    child: const Icon(Icons.close, size: 14, color: green),
+                  ),
+                ],
+              ),
+            ),
+          SizedBox(
+            width: 150,
+            child: TextFormField(
+              controller: tagInput,
+              enabled: !busy,
+              textInputAction: TextInputAction.done,
+              decoration: deco(
+                hint: '+ Add Tag',
+                prefix: const Icon(Icons.add, size: 16),
+              ),
+              onFieldSubmitted: addTag,
             ),
           ),
         ],
@@ -1116,42 +1041,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) {
-      if (!widget.model.isAdmin) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PageHeading(
-                editing ? 'Edit Product' : 'Add New Product',
-                editing
-                    ? 'Update this product on your menu'
-                    : 'Add a new product to your menu',
-                Icons.inventory_2_outlined,
-                leading: const PosMark(size: 54),
-              ),
-              Container(
-                decoration: surface(),
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Sign in as the restaurant admin to add products.',
-                    ),
-                    const SizedBox(height: 12),
-                    GreenButton(
-                      'Admin sign in',
-                      Icons.lock_outline,
-                      () => adminSignIn(context, widget.model),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      }
       final catalog = widget.model.catalog;
       if (catalog == null) {
         return const Center(child: CircularProgressIndicator());
@@ -1188,8 +1077,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         child: backButton(),
                       ),
                     ),
-                  banner(),
-                  const SizedBox(height: 14),
                   if (twoColumn)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

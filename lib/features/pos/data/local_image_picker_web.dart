@@ -20,11 +20,7 @@ Future<LocalImage?> pickLocalImage() {
 
   input.onchange = ((web.Event event) {
     final files = input.files;
-    if (files == null || files.length == 0) {
-      finish(null);
-      return;
-    }
-    final file = files.item(0);
+    final file = files == null || files.length == 0 ? null : files.item(0);
     if (file == null) {
       finish(null);
       return;
@@ -32,17 +28,21 @@ Future<LocalImage?> pickLocalImage() {
     final reader = web.FileReader();
     reader.onload = ((web.Event _) {
       final result = reader.result;
-      final dataUrl = result == null ? '' : (result as JSString).toDart;
+      if (result == null) {
+        finish(null);
+        return;
+      }
+      final bytes = (result as JSArrayBuffer).toDart.asUint8List();
       finish(
         LocalImage(
           name: file.name,
-          dataUrl: dataUrl,
-          size: file.size.toInt(),
+          bytes: bytes,
+          mimeType: file.type.isEmpty ? 'image/jpeg' : file.type,
         ),
       );
     }).toJS;
     reader.onerror = ((web.Event _) => finish(null)).toJS;
-    reader.readAsDataURL(file);
+    reader.readAsArrayBuffer(file);
   }).toJS;
 
   web.document.body?.append(input);

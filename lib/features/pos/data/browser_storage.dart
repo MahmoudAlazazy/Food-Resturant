@@ -4,14 +4,15 @@ import 'package:web/web.dart' as web;
 
 import 'pos_http.dart';
 
+/// Keeps the restaurant session in this browser so a reload stays signed in.
 class BrowserAdminSession implements AdminSession {
-  static const _key = 'madar-pos.admin-session';
+  static const _key = 'madar-pos.session';
   String? _fallback;
 
   @override
   String? read() {
     try {
-      return web.window.sessionStorage.getItem(_key) ?? _fallback;
+      return web.window.localStorage.getItem(_key) ?? _fallback;
     } on Object {
       return _fallback;
     }
@@ -21,14 +22,14 @@ class BrowserAdminSession implements AdminSession {
   void write(String? value) {
     _fallback = value;
     try {
-      final storage = web.window.sessionStorage;
+      final storage = web.window.localStorage;
       if (value == null) {
         storage.removeItem(_key);
       } else {
         storage.setItem(_key, value);
       }
     } on Object {
-      /* Restricted contexts use memory for this tab only. */
+      /* Restricted contexts keep the session for this tab only. */
     }
   }
 }

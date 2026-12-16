@@ -92,6 +92,25 @@ function optionalRating(body, errors) {
   return body.rating;
 }
 
+function optionalTags(body, errors) {
+  if (body.tags === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(body.tags) || body.tags.length > 10) {
+    errors.push({ field: 'tags', message: 'must be a list of up to 10 tags' });
+    return undefined;
+  }
+  const tags = [];
+  for (const tag of body.tags) {
+    if (typeof tag !== 'string' || tag.trim().length === 0 || tag.trim().length > 24) {
+      errors.push({ field: 'tags', message: 'each tag must be 1 to 24 characters' });
+      return undefined;
+    }
+    tags.push(tag.trim());
+  }
+  return tags;
+}
+
 function optionalBoolean(body, errors, field) {
   if (body[field] === undefined) {
     return undefined;
@@ -115,10 +134,13 @@ function createDish(body) {
   } else {
     value.name = name.value;
   }
-  for (const field of ['restaurantId', 'categoryId']) {
-    const result = text(body[field], { field, max: 60 });
-    if (result.error) errors.push(result.error);
-    else value[field] = result.value;
+  const category = text(body.categoryId, { field: 'categoryId', max: 60 });
+  if (category.error) errors.push(category.error);
+  else value.categoryId = category.value;
+  if (body.restaurantId !== undefined) {
+    const restaurant = text(body.restaurantId, { field: 'restaurantId', max: 60 });
+    if (restaurant.error) errors.push(restaurant.error);
+    else value.restaurantId = restaurant.value;
   }
   if (!isPositiveInt(body.priceEgp)) {
     errors.push({ field: 'priceEgp', message: 'must be a positive integer' });
@@ -131,7 +153,7 @@ function createDish(body) {
   if (rating !== undefined) value.rating = rating;
   const ratingCount = optionalInt(body, errors, 'ratingCount');
   if (ratingCount !== undefined) value.ratingCount = ratingCount;
-  const description = optionalText(body, errors, 'description', { max: 400 });
+  const description = optionalText(body, errors, 'description', { max: 500 });
   if (description !== undefined) value.description = description;
   const image = optionalUrl(body, errors, 'image');
   if (image !== undefined) value.image = image;
@@ -139,6 +161,20 @@ function createDish(body) {
   if (isAvailable !== undefined) value.isAvailable = isAvailable;
   const discountPercent = optionalDiscount(body, errors);
   if (discountPercent !== undefined) value.discountPercent = discountPercent;
+  const tags = optionalTags(body, errors);
+  if (tags !== undefined) value.tags = tags;
+  const stockQuantity = optionalInt(body, errors, 'stockQuantity', { min: 0, max: 100000 });
+  if (stockQuantity !== undefined) value.stockQuantity = stockQuantity;
+  const calories = optionalInt(body, errors, 'calories', { min: 0, max: 5000 });
+  if (calories !== undefined) value.calories = calories;
+  const prepTimeMinutes = optionalInt(body, errors, 'prepTimeMinutes', { min: 0, max: 600 });
+  if (prepTimeMinutes !== undefined) value.prepTimeMinutes = prepTimeMinutes;
+  const unit = optionalText(body, errors, 'unit', { max: 20 });
+  if (unit !== undefined) value.unit = unit;
+  for (const field of ['isFeatured', 'inStock']) {
+    const flag = optionalBoolean(body, errors, field);
+    if (flag !== undefined) value[field] = flag;
+  }
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
   return { value, errors };
@@ -177,7 +213,7 @@ function updateDish(body) {
   if (rating !== undefined) value.rating = rating;
   const ratingCount = optionalInt(body, errors, 'ratingCount');
   if (ratingCount !== undefined) value.ratingCount = ratingCount;
-  const description = optionalText(body, errors, 'description', { max: 400 });
+  const description = optionalText(body, errors, 'description', { max: 500 });
   if (description !== undefined) value.description = description;
   const image = optionalUrl(body, errors, 'image');
   if (image !== undefined) value.image = image;
@@ -185,6 +221,20 @@ function updateDish(body) {
   if (isAvailable !== undefined) value.isAvailable = isAvailable;
   const discountPercent = optionalDiscount(body, errors);
   if (discountPercent !== undefined) value.discountPercent = discountPercent;
+  const tags = optionalTags(body, errors);
+  if (tags !== undefined) value.tags = tags;
+  const stockQuantity = optionalInt(body, errors, 'stockQuantity', { min: 0, max: 100000 });
+  if (stockQuantity !== undefined) value.stockQuantity = stockQuantity;
+  const calories = optionalInt(body, errors, 'calories', { min: 0, max: 5000 });
+  if (calories !== undefined) value.calories = calories;
+  const prepTimeMinutes = optionalInt(body, errors, 'prepTimeMinutes', { min: 0, max: 600 });
+  if (prepTimeMinutes !== undefined) value.prepTimeMinutes = prepTimeMinutes;
+  const unit = optionalText(body, errors, 'unit', { max: 20 });
+  if (unit !== undefined) value.unit = unit;
+  for (const field of ['isFeatured', 'inStock']) {
+    const flag = optionalBoolean(body, errors, field);
+    if (flag !== undefined) value[field] = flag;
+  }
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
   return { value, errors };
@@ -199,7 +249,7 @@ function categoryMedia(body, value, errors) {
   }
   if (typeof body.description === 'string' && body.description.trim() === '') value.description = '';
   else {
-    const description = optionalText(body, errors, 'description', { max: 400 });
+    const description = optionalText(body, errors, 'description', { max: 500 });
     if (description !== undefined) value.description = description;
   }
   const isActive = optionalBoolean(body, errors, 'isActive');

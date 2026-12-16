@@ -168,7 +168,7 @@ class _TopBar extends StatelessWidget {
         ListenableBuilder(
           listenable: model,
           builder: (_, _) => PopupMenuButton<String>(
-            tooltip: 'Admin session',
+            tooltip: 'Restaurant session',
             onSelected: (value) {
               if (value == 'in') {
                 signIn();
@@ -179,7 +179,7 @@ class _TopBar extends StatelessWidget {
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: model.isAdmin ? 'out' : 'in',
-                child: Text(model.isAdmin ? 'Sign out' : 'Admin sign in'),
+                child: Text(model.isAdmin ? 'Sign out' : 'Sign in'),
               ),
             ],
             child: Container(
@@ -205,9 +205,13 @@ class _TopBar extends StatelessWidget {
                   ),
                   if (wide) ...[
                     const SizedBox(width: 8),
-                    Text(
-                      model.isAdmin ? 'Admin' : 'Guest',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 150),
+                      child: Text(
+                        model.account?.restaurantName ?? 'Guest',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                     const Icon(Icons.expand_more, size: 17),
                   ],

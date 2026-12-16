@@ -8,11 +8,12 @@ import 'package:madar_food/features/pos/data/remote_catalog.dart';
 import 'package:madar_food/features/pos/domain/catalog.dart';
 
 class _Session implements AdminSession {
-  String? key = 'k';
+  String? value =
+      '{"token":"test-token","account":{"id":"restaurant-1","email":"kitchen@test.local","restaurantName":"Test Kitchen"}}';
   @override
-  String? read() => key;
+  String? read() => value;
   @override
-  void write(String? value) => key = value;
+  void write(String? next) => value = next;
 }
 
 void main() {

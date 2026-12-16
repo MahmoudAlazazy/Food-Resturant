@@ -7,8 +7,18 @@ class CatalogActions {
   final CatalogRepository repo;
 
   Future<Catalog> load() => repo.load();
-  Future<void> signIn(String password) => repo.signIn(password.trim());
+  RestaurantAccount? get account => repo.account;
+  Future<RestaurantAccount> signIn(String email, String password) =>
+      repo.signIn(email.trim(), password);
+  Future<RestaurantAccount> register(
+    String restaurantName,
+    String email,
+    String password,
+  ) => repo.register(restaurantName.trim(), email.trim(), password);
+  Future<RestaurantAccount?> restore() => repo.restore();
   void signOut() => repo.signOut();
+  Future<String> uploadImage(List<int> bytes, String filename, String type) =>
+      repo.uploadImage(bytes, filename, type);
   Future<void> remove(Product product) => repo.remove(product.id);
   Future<void> toggle(Product product) =>
       repo.setActive(product.id, !product.active);

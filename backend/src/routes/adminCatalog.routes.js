@@ -4,13 +4,16 @@ const { Router } = require('express');
 const controller = require('../controllers/adminCatalog.controller');
 const validate = require('../middleware/validate');
 const adminAuth = require('../middleware/adminAuth');
+const restaurantAuth = require('../middleware/restaurantAuth');
 const dto = require('../dtos/adminCatalog.dto');
 const locationsDto = require('../dtos/locationsAdmin.dto');
 const locationsController = require('../controllers/locationsAdmin.controller');
 
 const router = Router();
 
-// Everything under /admin needs the X-Admin-Key header.
+// Catalog writes need a signed-in restaurant account; the key still guards
+// the location and offer admin routes until they move over too.
+router.use(['/admin/dishes', '/admin/categories'], restaurantAuth);
 router.use('/admin', adminAuth);
 
 router.get('/admin/dishes', validate(dto.adminListQuery, 'query'), controller.dishes);

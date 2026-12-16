@@ -1,20 +1,131 @@
+import 'dart:convert';
+
 import '../domain/catalog.dart';
 import 'pos_http.dart';
 
 class RemoteCatalog implements CatalogRepository {
-  RemoteCatalog(this._transport, this._session);
+  RemoteCatalog(this._transport, this._store);
   final PosHttp _transport;
-  final AdminSession _session;
+  final AdminSession _store;
+
+  String? _token;
+  RestaurantAccount? _account;
+
+  void _restoreSession() {
+    if (_token != null) return;
+    final raw = _store.read();
+    if (raw == null) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        final token = decoded['token'];
+        if (token is String) _token = token;
+        _account = RestaurantAccount.fromJson(decoded['account']);
+      }
+    } on FormatException {
+      _store.write(null);
+    }
+  }
+
+  void _persist(String token, RestaurantAccount account) {
+    _token = token;
+    _account = account;
+    _store.write(jsonEncode({'token': token, 'account': account.toJson()}));
+  }
 
   @override
-  bool get isAdmin => _session.read() != null;
+  bool get isAdmin {
+    _restoreSession();
+    return _token != null;
+  }
 
-  String _requireKey() =>
-      _session.read() ??
-      (throw const CatalogFailure(
-        'Sign in as an admin to edit the catalog.',
+  @override
+  RestaurantAccount? get account {
+    _restoreSession();
+    return _account;
+  }
+
+  String _requireToken() {
+    _restoreSession();
+    final token = _token;
+    if (token == null) {
+      throw const CatalogFailure(
+        'Sign in to manage the catalog.',
         unauthorized: true,
-      ));
+      );
+    }
+    return token;
+  }
+
+  RestaurantAccount _accept(Object? data) {
+    if (data is! Map) {
+      throw const CatalogFailure('The server returned an unexpected response.');
+    }
+    final token = data['token'];
+    final account = RestaurantAccount.fromJson(data['account']);
+    if (token is! String || account == null) {
+      throw const CatalogFailure('The server returned an unexpected response.');
+    }
+    _persist(token, account);
+    return account;
+  }
+
+  @override
+  Future<RestaurantAccount> signIn(String email, String password) async {
+    final data = await _transport.request(
+      'restaurant/auth/login',
+      method: 'POST',
+      body: {'email': email, 'password': password},
+    );
+    return _accept(data);
+  }
+
+  @override
+  Future<RestaurantAccount> register(
+    String restaurantName,
+    String email,
+    String password,
+  ) async {
+    final data = await _transport.request(
+      'restaurant/auth/register',
+      method: 'POST',
+      body: {
+        'restaurantName': restaurantName,
+        'email': email,
+        'password': password,
+      },
+    );
+    return _accept(data);
+  }
+
+  @override
+  Future<RestaurantAccount?> restore() async {
+    _restoreSession();
+    final token = _token;
+    if (token == null) return null;
+    try {
+      final data = await _transport.request(
+        'restaurant/auth/me',
+        token: token,
+      );
+      final account = RestaurantAccount.fromJson(data);
+      if (account != null) _persist(token, account);
+      return account;
+    } on CatalogFailure catch (e) {
+      if (e.unauthorized) {
+        signOut();
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  void signOut() {
+    _token = null;
+    _account = null;
+    _store.write(null);
+  }
 
   List<Map<String, dynamic>> _rows(Object? value) {
     if (value is! List) {
@@ -29,20 +140,20 @@ class RemoteCatalog implements CatalogRepository {
 
   @override
   Future<Catalog> load() async {
-    final key = _session.read();
+    final token = isAdmin ? _token : null;
     final values = await Future.wait([
-      key == null
+      token == null
           ? _transport.request('dishes')
-          : _transport.request('admin/dishes?includeHidden=true', key: key),
-      key == null
+          : _transport.request('admin/dishes?includeHidden=true', token: token),
+      token == null
           ? _transport.request('categories')
-          : _transport.request('admin/categories?includeHidden=true', key: key),
-      key == null
-          ? _transport.request('restaurants')
           : _transport.request(
-              'admin/restaurants?includeHidden=true',
-              key: key,
+              'admin/categories?includeHidden=true',
+              token: token,
             ),
+      // Restaurants are read-only for the POS, so the public list is enough
+      // and never depends on a session.
+      _transport.request('restaurants'),
     ]);
     final products = _rows(values[0])
         .map(
@@ -58,6 +169,13 @@ class RemoteCatalog implements CatalogRepository {
             rating: (r['rating'] as num?)?.toDouble() ?? 0,
             ratingCount: (r['ratingCount'] as num?)?.toInt() ?? 0,
             oldPrice: (r['oldPriceEgp'] as num?)?.toInt(),
+            stockQuantity: (r['stockQuantity'] as num?)?.toInt() ?? 0,
+            unit: r['unit'] as String? ?? 'Piece',
+            isFeatured: r['isFeatured'] == true,
+            inStock: r['inStock'] != false,
+            calories: (r['calories'] as num?)?.toInt(),
+            prepTimeMinutes: (r['prepTimeMinutes'] as num?)?.toInt(),
+            tags: (r['tags'] as List?)?.whereType<String>().toList() ?? const [],
           ),
         )
         .toList();
@@ -83,35 +201,13 @@ class RemoteCatalog implements CatalogRepository {
   }
 
   @override
-  Future<void> signIn(String password) async {
-    if (password.isEmpty) {
-      throw const CatalogFailure('Enter the admin password.');
-    }
-    try {
-      await _transport.request(
-        'admin/dishes?includeHidden=true',
-        key: password,
-      );
-    } on CatalogFailure catch (e) {
-      if (e.unauthorized) {
-        throw const CatalogFailure('That admin password was not accepted.');
-      }
-      rethrow;
-    }
-    _session.write(password);
-  }
-
-  @override
-  void signOut() => _session.write(null);
-
-  @override
   Future<void> save(ProductDraft draft, {required bool editing}) async {
     await _transport.request(
       editing
           ? 'admin/dishes/${Uri.encodeComponent(draft.id)}'
           : 'admin/dishes',
       method: editing ? 'PATCH' : 'POST',
-      key: _requireKey(),
+      token: _requireToken(),
       body: {
         if (!editing) 'id': draft.id,
         'name': draft.name,
@@ -125,6 +221,13 @@ class RemoteCatalog implements CatalogRepository {
         if (draft.description.isNotEmpty) 'description': draft.description,
         if (draft.image.isNotEmpty) 'image': draft.image,
         'isAvailable': draft.active,
+        'stockQuantity': draft.stockQuantity,
+        'unit': draft.unit,
+        'isFeatured': draft.isFeatured,
+        'inStock': draft.inStock,
+        'calories': draft.calories,
+        'prepTimeMinutes': draft.prepTimeMinutes,
+        'tags': draft.tags,
       },
     );
   }
@@ -134,7 +237,7 @@ class RemoteCatalog implements CatalogRepository {
     await _transport.request(
       'admin/dishes/${Uri.encodeComponent(id)}',
       method: 'DELETE',
-      key: _requireKey(),
+      token: _requireToken(),
     );
   }
 
@@ -143,7 +246,7 @@ class RemoteCatalog implements CatalogRepository {
     await _transport.request(
       'admin/dishes/${Uri.encodeComponent(id)}',
       method: 'PATCH',
-      key: _requireKey(),
+      token: _requireToken(),
       body: {'isAvailable': active},
     );
   }
@@ -159,7 +262,7 @@ class RemoteCatalog implements CatalogRepository {
           ? 'admin/categories/${Uri.encodeComponent(draft.id)}'
           : 'admin/categories',
       method: editing ? 'PATCH' : 'POST',
-      key: _requireKey(),
+      token: _requireToken(),
       body: {
         if (!editing) 'id': draft.id,
         if (!editing) 'icon': draft.icon,
@@ -176,7 +279,26 @@ class RemoteCatalog implements CatalogRepository {
     await _transport.request(
       'admin/categories/${Uri.encodeComponent(id)}',
       method: 'DELETE',
-      key: _requireKey(),
+      token: _requireToken(),
     );
+  }
+
+  @override
+  Future<String> uploadImage(
+    List<int> bytes,
+    String filename,
+    String mimeType,
+  ) async {
+    final data = await _transport.upload(
+      bytes: bytes,
+      filename: filename,
+      mimeType: mimeType,
+      token: _requireToken(),
+    );
+    final url = data is Map ? data['url'] : null;
+    if (url is! String || url.isEmpty) {
+      throw const CatalogFailure('The image upload did not return a link.');
+    }
+    return url;
   }
 }
