@@ -66,8 +66,27 @@ abstract final class AppStrings {
   static const String viewReceipt = 'View Receipt';
   static const String rateOrder = 'Rate Order';
 
+  // Favorites
+  static const String favoritesTitle = 'Favorites';
+  static const String favoritesAll = 'All';
+  static const String favoritesPizzas = 'Pizzas';
+  static const String favoritesGrills = 'Grills';
+  static const String favoritesOthers = 'Others';
+
+  // Cart
+  static const String cartTitle = 'Your Cart';
+  static const String promoHint = 'Enter promo code';
+  static const String promoApply = 'Apply';
+  static const String subtotal = 'Subtotal';
+  static const String deliveryFee = 'Delivery Fee';
+  static const String total = 'Total';
+  static const String checkout = 'Checkout';
+
   // Profile
   static const String profile = 'Profile';
+  static const String favorites = 'Favorites';
+  static const String cart = 'Cart';
+  static const String logOut = 'Log Out';
   static const String profileName = 'Amine';
   static const String profileCity = 'Algiers';
   static const String myOrders = 'My Orders';

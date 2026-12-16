@@ -1,6 +1,6 @@
 /// Icon of a profile menu row, mapped to a Material icon by the presentation
 /// layer.
-enum ProfileEntryIcon { orders, addresses, payment, offers, help }
+enum ProfileEntryIcon { orders, addresses, payment, offers, help, favorites, cart, logOut }
 
 /// One row of the profile menu.
 class ProfileEntry {

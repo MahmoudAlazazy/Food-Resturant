@@ -1,27 +1,139 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/empty_tab_view.dart';
-import '../../../cart/presentation/state/cart_providers.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/filter_pill.dart';
+import '../../domain/entities/favorite_filter.dart';
+import '../../domain/entities/favorite_item.dart';
+import '../state/favorites_providers.dart';
+import '../widgets/favorite_row.dart';
 
-/// Favorites tab. The reference design has no favorites screen, so the tab
-/// reports how many dishes were hearted on the home screen.
+/// Favorites tab: saved restaurants, orders and dishes with their filters.
 class FavoritesPage extends ConsumerWidget {
-  const FavoritesPage({super.key});
+  const FavoritesPage({required this.onBack, super.key});
+
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final Set<String> favorites = ref.watch(favoritesProvider);
+    final List<FavoriteItem> items = ref.watch(visibleFavoritesProvider);
+    final Map<FavoriteFilter, int> counts = ref.watch(favoriteCountsProvider);
+    final FavoriteFilter selected = ref.watch(favoritesFilterProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: EmptyTabView(
-        icon: Icons.favorite_border,
-        title: favorites.isEmpty ? 'No favorites yet' : 'Saved dishes',
-        message: favorites.isEmpty
-            ? 'Tap the heart on a dish to keep it here.'
-            : '${favorites.length} dish(es) saved from the home screen.',
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontal,
+                AppSpacing.md,
+                AppSpacing.screenHorizontal,
+                0,
+              ),
+              child: Row(
+                children: <Widget>[
+                  CircleIconButton(
+                    icon: Icons.arrow_back_ios_new,
+                    iconSize: 16,
+                    size: 44,
+                    background: AppColors.surfaceMuted,
+                    onTap: onBack,
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        AppStrings.favoritesTitle,
+                        style: AppTypography.screenTitle.copyWith(
+                          fontSize: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                  CircleIconButton(
+                    icon: Icons.favorite_border,
+                    iconSize: 20,
+                    size: 44,
+                    background: AppColors.surfaceMuted,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: AppSpacing.screen,
+                itemCount: FavoriteFilter.values.length,
+                separatorBuilder: (BuildContext context, int index) =>
+                    const SizedBox(width: AppSpacing.sm),
+                itemBuilder: (BuildContext context, int index) {
+                  final FavoriteFilter filter = FavoriteFilter.values[index];
+                  return FilterPill(
+                    label: '${filter.label} (${counts[filter] ?? 0})',
+                    selected: filter == selected,
+                    height: 34,
+                    horizontalPadding: AppSpacing.md,
+                    textStyle: AppTypography.captionStrong.copyWith(
+                      fontSize: 13.5,
+                    ),
+                    onTap: () =>
+                        ref.read(favoritesFilterProvider.notifier).select(filter),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenHorizontal,
+                  0,
+                  AppSpacing.screenHorizontal,
+                  AppSpacing.xxl,
+                ),
+                itemCount: items.length,
+                separatorBuilder: (BuildContext context, int index) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (BuildContext context, int index) {
+                  final FavoriteItem item = items[index];
+                  return FavoriteRow(
+                    item: item,
+                    onTap: () => _open(context, ref, item),
+                    onFavoriteTap: () =>
+                        ref.read(favoritesProvider.notifier).toggle(item.id),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  void _open(BuildContext context, WidgetRef ref, FavoriteItem item) {
+    switch (item.kind) {
+      case FavoriteKind.restaurant:
+        Navigator.of(context).pushNamed(AppRoutes.restaurant);
+      case FavoriteKind.order:
+        Navigator.of(context).pushNamed(AppRoutes.orders);
+      case FavoriteKind.dish:
+        final String? dishId = item.dishId;
+        if (dishId != null) {
+          Navigator.of(context).pushNamed(
+            AppRoutes.product,
+            arguments: dishId,
+          );
+        }
+    }
   }
 }

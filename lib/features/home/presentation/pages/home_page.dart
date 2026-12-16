@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/formatting/price_formatter.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -10,14 +11,14 @@ import '../../../../core/widgets/category_chip.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/search_field.dart';
 import '../../../../core/widgets/section_header.dart';
-import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../catalog/domain/entities/category.dart';
 import '../../../catalog/domain/entities/dish.dart';
 import '../../../catalog/domain/entities/home_feed.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
+import '../../../catalog/presentation/widgets/dish_photo_card.dart';
+import '../../../favorites/presentation/state/favorites_providers.dart';
 import '../widgets/home_header.dart';
 import '../widgets/offer_carousel.dart';
-import '../widgets/popular_dish_card.dart';
 
 /// Home tab: delivery address, search, exclusive offers, categories and the
 /// popular dishes row.
@@ -152,7 +153,7 @@ class _PopularDishRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final Set<String> favorites = ref.watch(favoritesProvider);
+    final Set<String> favoriteDishIds = ref.watch(favoriteDishIdsProvider);
     return Padding(
       padding: AppSpacing.screen,
       child: Row(
@@ -160,12 +161,20 @@ class _PopularDishRow extends ConsumerWidget {
           for (int index = 0; index < dishes.length; index++) ...<Widget>[
             if (index > 0) const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: PopularDishCard(
+              child: DishPhotoCard(
                 dish: dishes[index],
-                isFavorite: favorites.contains(dishes[index].id),
-                onFavoriteTap: () => ref
-                    .read(favoritesProvider.notifier)
-                    .toggle(dishes[index].id),
+                isFavorite: favoriteDishIds.contains(dishes[index].id),
+                onFavoriteTap: () {
+                  final Dish dish = dishes[index];
+                  ref.read(favoritesProvider.notifier).toggleDish(
+                        dishId: dish.id,
+                        name: dish.name,
+                        image: dish.image,
+                        rating: dish.rating,
+                        reviewCount: dish.reviewCount ?? 0,
+                        priceLabel: 'From ${formatDzd(dish.priceDzd)}',
+                      );
+                },
                 onTap: () => Navigator.of(context).pushNamed(
                   AppRoutes.product,
                   arguments: dishes[index].id,

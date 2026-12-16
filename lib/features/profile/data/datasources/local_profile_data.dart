@@ -34,6 +34,16 @@ abstract final class LocalProfileData {
         label: AppStrings.help,
         icon: ProfileEntryIcon.help,
       ),
+      ProfileEntry(
+        id: 'favorites',
+        label: AppStrings.favorites,
+        icon: ProfileEntryIcon.favorites,
+      ),
+      ProfileEntry(
+        id: 'cart',
+        label: AppStrings.cart,
+        icon: ProfileEntryIcon.cart,
+      ),
     ],
   );
 }

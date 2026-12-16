@@ -10,12 +10,18 @@ class FilterPill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.height = 42,
+    this.textStyle,
+    this.horizontalPadding = AppSpacing.xl,
     super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final double height;
+  final TextStyle? textStyle;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +29,8 @@ class FilterPill extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 42,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        height: height,
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surfaceMuted,
           borderRadius: AppRadii.pillRadius,
@@ -32,7 +38,7 @@ class FilterPill extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: AppTypography.listTitle.copyWith(
+          style: (textStyle ?? AppTypography.listTitle).copyWith(
             color: selected ? AppColors.black : AppColors.textPrimary,
           ),
         ),

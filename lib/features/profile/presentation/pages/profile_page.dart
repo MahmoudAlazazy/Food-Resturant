@@ -9,17 +9,27 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
-import '../../../profile/domain/entities/profile_entry.dart';
-import '../../../profile/domain/entities/user_profile.dart';
+import '../../../cart/presentation/state/cart_providers.dart';
+import '../../../favorites/presentation/state/favorites_providers.dart';
+import '../../domain/entities/profile_entry.dart';
+import '../../domain/entities/user_profile.dart';
 import '../state/profile_providers.dart';
 import '../widgets/profile_menu_tile.dart';
 
-/// Profile tab: the user card and the five menu rows.
+/// Profile tab: the user card, the menu card and log out.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
+  static const ProfileEntry _logOutEntry = ProfileEntry(
+    id: 'log-out',
+    label: AppStrings.logOut,
+    icon: ProfileEntryIcon.logOut,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final int favoritesCount = ref.watch(favoritesProvider).length;
+    final int cartCount = ref.watch(cartProvider).itemCount;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -40,25 +50,26 @@ class ProfilePage extends ConsumerWidget {
                     const Spacer(),
                     CircleIconButton(
                       icon: Icons.settings_outlined,
-                      size: 40,
+                      size: 44,
+                      background: AppColors.surfaceMuted,
                       onTap: () {},
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xxl),
               Padding(
                 padding: AppSpacing.screen,
                 child: Row(
                   children: <Widget>[
                     ClipOval(
                       child: SizedBox(
-                        width: 108,
-                        height: 108,
+                        width: 100,
+                        height: 100,
                         child: AppImage(asset: profile.avatar),
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: AppSpacing.xl),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,22 +77,19 @@ class ProfilePage extends ConsumerWidget {
                           Text(
                             profile.name,
                             style: AppTypography.screenTitle.copyWith(
-                              fontSize: 22,
+                              fontSize: 24,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: <Widget>[
                               const Icon(
                                 Icons.location_on,
-                                size: 15,
+                                size: 16,
                                 color: AppColors.primary,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                profile.city,
-                                style: AppTypography.body,
-                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Text(profile.city, style: AppTypography.body),
                             ],
                           ),
                         ],
@@ -90,26 +98,58 @@ class ProfilePage extends ConsumerWidget {
                     const Icon(
                       Icons.chevron_right,
                       size: 24,
-                      color: AppColors.textSecondary,
+                      color: AppColors.textPrimary,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xxl),
               Padding(
                 padding: AppSpacing.screen,
-                child: Column(
-                  children: <Widget>[
-                    for (int index = 0;
-                        index < profile.entries.length;
-                        index++)
-                      ProfileMenuTile(
-                        entry: profile.entries[index],
-                        showDivider: index < profile.entries.length - 1,
-                        onTap: () =>
-                            _onEntryTap(context, profile.entries[index]),
-                      ),
-                  ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppRadii.card,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      for (int index = 0;
+                          index < profile.entries.length;
+                          index++)
+                        ProfileMenuTile(
+                          entry: profile.entries[index],
+                          showDivider: index < profile.entries.length - 1,
+                          trailingCount: _countFor(
+                            profile.entries[index],
+                            favoritesCount: favoritesCount,
+                            cartCount: cartCount,
+                          ),
+                          onTap: () =>
+                              _onEntryTap(context, profile.entries[index]),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Padding(
+                padding: AppSpacing.screen,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppRadii.card,
+                  ),
+                  child: ProfileMenuTile(
+                    entry: _logOutEntry,
+                    showDivider: false,
+                    onTap: () {},
+                  ),
                 ),
               ),
             ],
@@ -117,6 +157,26 @@ class ProfilePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  int? _countFor(
+    ProfileEntry entry, {
+    required int favoritesCount,
+    required int cartCount,
+  }) {
+    switch (entry.icon) {
+      case ProfileEntryIcon.favorites:
+        return favoritesCount;
+      case ProfileEntryIcon.cart:
+        return cartCount;
+      case ProfileEntryIcon.orders:
+      case ProfileEntryIcon.addresses:
+      case ProfileEntryIcon.payment:
+      case ProfileEntryIcon.offers:
+      case ProfileEntryIcon.help:
+      case ProfileEntryIcon.logOut:
+        return null;
+    }
   }
 
   void _onEntryTap(BuildContext context, ProfileEntry entry) {

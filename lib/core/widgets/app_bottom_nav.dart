@@ -10,11 +10,13 @@ class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     required this.currentIndex,
     required this.onTap,
+    this.cartBadge = 0,
     super.key,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final int cartBadge;
 
   static const List<_NavItem> _items = <_NavItem>[
     _NavItem(Icons.home_outlined, Icons.home, AppStrings.navHome),
@@ -45,6 +47,7 @@ class AppBottomNav extends StatelessWidget {
                 child: _NavItemView(
                   item: _items[index],
                   selected: index == currentIndex,
+                  badgeCount: index == 3 ? cartBadge : 0,
                   onTap: () => onTap(index),
                 ),
               ),
@@ -60,11 +63,13 @@ class _NavItemView extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final _NavItem item;
   final bool selected;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -77,10 +82,38 @@ class _NavItemView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(
-            selected ? item.activeIcon : item.icon,
-            size: AppSizes.navIcon,
-            color: color,
+          Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Icon(
+                selected ? item.activeIcon : item.icon,
+                size: AppSizes.navIcon,
+                color: color,
+              ),
+              if (badgeCount > 0)
+                Positioned(
+                  top: -6,
+                  right: -10,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 17),
+                    height: 17,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: AppRadii.pillRadius,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$badgeCount',
+                      style: AppTypography.navLabel.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.black,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 3),
           Text(

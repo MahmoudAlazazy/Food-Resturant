@@ -1,18 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/repositories/local_cart_repository.dart';
 import '../../domain/cart_state.dart';
+import '../../domain/repositories/cart_repository.dart';
+
+final cartRepositoryProvider = Provider<CartRepository>(
+  (ref) => const LocalCartRepository(),
+);
 
 final cartProvider = NotifierProvider<CartNotifier, CartState>(
   CartNotifier.new,
 );
 
-final favoritesProvider = NotifierProvider<FavoritesNotifier, Set<String>>(
-  FavoritesNotifier.new,
-);
-
 class CartNotifier extends Notifier<CartState> {
   @override
-  CartState build() => const CartState();
+  CartState build() {
+    final CartRepository repository = ref.watch(cartRepositoryProvider);
+    return CartState(
+      lines: repository.initialLines(),
+      deliveryFeeDzd: repository.deliveryFeeDzd(),
+    );
+  }
 
   void add(CartLine line) {
     final List<CartLine> lines = <CartLine>[...state.lines];
@@ -27,21 +35,45 @@ class CartNotifier extends Notifier<CartState> {
         quantity: lines[index].quantity + line.quantity,
       );
     }
-    state = CartState(lines: lines);
+    state = CartState(lines: lines, deliveryFeeDzd: state.deliveryFeeDzd);
   }
 
-  void clear() => state = const CartState();
-}
+  void increment(String dishId, String sizeLabel) {
+    _update(dishId, sizeLabel, 1);
+  }
 
-class FavoritesNotifier extends Notifier<Set<String>> {
-  @override
-  Set<String> build() => const <String>{};
+  void decrement(String dishId, String sizeLabel) {
+    _update(dishId, sizeLabel, -1);
+  }
 
-  void toggle(String id) {
-    final Set<String> next = <String>{...state};
-    if (!next.remove(id)) {
-      next.add(id);
+  void remove(String dishId, String sizeLabel) {
+    state = CartState(
+      lines: state.lines
+          .where(
+            (CartLine line) =>
+                line.dishId != dishId || line.sizeLabel != sizeLabel,
+          )
+          .toList(),
+      deliveryFeeDzd: state.deliveryFeeDzd,
+    );
+  }
+
+  void clear() => state = CartState(deliveryFeeDzd: state.deliveryFeeDzd);
+
+  void _update(String dishId, String sizeLabel, int delta) {
+    final int index = state.lines.indexWhere(
+      (CartLine line) => line.dishId == dishId && line.sizeLabel == sizeLabel,
+    );
+    if (index == -1) {
+      return;
     }
-    state = next;
+    final List<CartLine> lines = <CartLine>[...state.lines];
+    final int quantity = lines[index].quantity + delta;
+    if (quantity <= 0) {
+      lines.removeAt(index);
+    } else {
+      lines[index] = lines[index].copyWith(quantity: quantity);
+    }
+    state = CartState(lines: lines, deliveryFeeDzd: state.deliveryFeeDzd);
   }
 }

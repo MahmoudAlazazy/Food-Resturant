@@ -74,7 +74,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           CartLine(
             dishId: detail.dish.id,
             name: detail.dish.name,
+            image: detail.dish.image,
             sizeLabel: size?.label ?? '',
+            variantLabel: '',
             unitPriceDzd: size?.priceDzd ?? detail.dish.priceDzd,
             quantity: _quantity,
           ),

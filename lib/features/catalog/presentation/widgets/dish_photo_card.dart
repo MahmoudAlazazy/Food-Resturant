@@ -6,11 +6,11 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/discount_badge.dart';
 import '../../../../core/widgets/rating_label.dart';
-import '../../../catalog/domain/entities/dish.dart';
+import '../../domain/entities/dish.dart';
 
-/// Large photo card of the popular dishes row.
-class PopularDishCard extends StatelessWidget {
-  const PopularDishCard({
+/// Photo card of a dish: photo, discount badge, favourite toggle, name and rating.
+class DishPhotoCard extends StatelessWidget {
+  const DishPhotoCard({
     required this.dish,
     required this.onTap,
     required this.onFavoriteTap,
@@ -30,7 +30,7 @@ class PopularDishCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        height: 143,
+        height: 148,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[

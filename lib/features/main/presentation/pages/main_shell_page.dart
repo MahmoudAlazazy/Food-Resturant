@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../cart/presentation/pages/cart_page.dart';
+import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../explore/presentation/pages/explore_page.dart';
 import '../../../favorites/presentation/pages/favorites_page.dart';
 import '../../../home/presentation/pages/home_page.dart';
@@ -10,33 +12,35 @@ import '../../../profile/presentation/pages/profile_page.dart';
 import '../main_tab.dart';
 
 /// Hosts the five tabs and the floating bottom navigation.
-class MainShellPage extends StatefulWidget {
+class MainShellPage extends ConsumerStatefulWidget {
   const MainShellPage({this.initialTab = MainTab.home, super.key});
 
   final MainTab initialTab;
 
   @override
-  State<MainShellPage> createState() => _MainShellPageState();
+  ConsumerState<MainShellPage> createState() => _MainShellPageState();
 }
 
-class _MainShellPageState extends State<MainShellPage> {
+class _MainShellPageState extends ConsumerState<MainShellPage> {
   late int _index = widget.initialTab.index;
 
-  static const List<Widget> _tabs = <Widget>[
-    HomePage(),
-    ExplorePage(),
-    FavoritesPage(),
-    CartPage(),
-    ProfilePage(),
-  ];
+  void _goHome() => setState(() => _index = MainTab.home.index);
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> tabs = <Widget>[
+      const HomePage(),
+      const ExplorePage(),
+      FavoritesPage(onBack: _goHome),
+      CartPage(onBack: _goHome),
+      const ProfilePage(),
+    ];
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: _index, children: tabs),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _index,
+        cartBadge: ref.watch(cartProvider).itemCount,
         onTap: (int index) => setState(() => _index = index),
       ),
     );

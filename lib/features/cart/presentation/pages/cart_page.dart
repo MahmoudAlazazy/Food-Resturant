@@ -1,83 +1,122 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/formatting/price_formatter.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/empty_tab_view.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/cart_state.dart';
 import '../state/cart_providers.dart';
+import '../widgets/cart_line_tile.dart';
+import '../widgets/cart_summary.dart';
+import '../widgets/promo_field.dart';
 
-/// Cart tab. The reference design has no cart screen, so this lists the lines
-/// that were added from the product screen.
+/// Cart tab: the added dishes, the promo row, the totals and checkout.
 class CartPage extends ConsumerWidget {
-  const CartPage({super.key});
+  const CartPage({required this.onBack, super.key});
+
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final CartState cart = ref.watch(cartProvider);
-    if (cart.lines.isEmpty) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: EmptyTabView(
-          icon: Icons.shopping_cart_outlined,
-          title: 'Your cart is empty',
-          message: 'Add a dish from the menu and it will show up here.',
-        ),
-      );
-    }
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+        child: Column(
           children: <Widget>[
-            const Text('Cart', style: AppTypography.screenTitle),
-            const SizedBox(height: 16),
-            for (final CartLine line in cart.lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadii.tile,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontal,
+                AppSpacing.md,
+                AppSpacing.screenHorizontal,
+                0,
+              ),
+              child: Row(
+                children: <Widget>[
+                  CircleIconButton(
+                    icon: Icons.arrow_back_ios_new,
+                    iconSize: 16,
+                    size: 44,
+                    background: AppColors.surfaceMuted,
+                    onTap: onBack,
                   ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(line.name, style: AppTypography.cardTitle),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${line.sizeLabel} \u00b7 ${line.quantity}',
-                              style: AppTypography.caption,
-                            ),
-                          ],
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        AppStrings.cartTitle,
+                        style: AppTypography.screenTitle.copyWith(
+                          fontSize: 20,
                         ),
                       ),
-                      Text(
-                        formatDzd(line.totalDzd),
-                        style: AppTypography.price,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  CircleIconButton(
+                    icon: Icons.delete_outline,
+                    iconSize: 20,
+                    size: 44,
+                    background: AppColors.surfaceMuted,
+                    onTap: () => ref.read(cartProvider.notifier).clear(),
+                  ),
+                ],
               ),
-            const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                const Text('Total', style: AppTypography.sectionTitle),
-                const Spacer(),
-                Text(
-                  formatDzd(cart.totalDzd),
-                  style: AppTypography.sectionTitle,
-                ),
-              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(
+              child: cart.isEmpty
+                  ? const EmptyTabView(
+                      icon: Icons.shopping_cart_outlined,
+                      title: 'Your cart is empty',
+                      message:
+                          'Add a dish from the menu and it will show up here.',
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.screenHorizontal,
+                        0,
+                        AppSpacing.screenHorizontal,
+                        AppSpacing.xxl,
+                      ),
+                      children: <Widget>[
+                        for (final CartLine line in cart.lines)
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
+                            child: CartLineTile(
+                              line: line,
+                              onRemove: () => ref
+                                  .read(cartProvider.notifier)
+                                  .remove(line.dishId, line.sizeLabel),
+                              onIncrement: () => ref
+                                  .read(cartProvider.notifier)
+                                  .increment(line.dishId, line.sizeLabel),
+                              onDecrement: () => ref
+                                  .read(cartProvider.notifier)
+                                  .decrement(line.dishId, line.sizeLabel),
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        const PromoField(),
+                        const SizedBox(height: AppSpacing.lg),
+                        CartSummary(cart: cart),
+                        const SizedBox(height: AppSpacing.lg),
+                        PrimaryButton(
+                          label: AppStrings.checkout,
+                          icon: Icons.shopping_cart_outlined,
+                          height: 56,
+                          onTap: () {
+                            ref.read(cartProvider.notifier).clear();
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.orderDelivered);
+                          },
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),
