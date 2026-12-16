@@ -4,6 +4,7 @@ import '../domain/catalog.dart';
 import 'catalog_model.dart';
 import 'login_page.dart';
 import 'categories_page.dart';
+import 'orders_page.dart';
 import 'pos_shell.dart';
 import 'pos_style.dart';
 import 'product_forms.dart';
@@ -229,6 +230,10 @@ class _PosScreen extends StatelessWidget {
                     back: () => navigate(managePath),
                   )
                 : LoginPage(model, onDone: () => navigate(path)));
+    } else if (path == '/orders') {
+      child = model.isAdmin
+          ? OrdersPage(model)
+          : LoginPage(model, onDone: () => navigate(path));
     } else if (path == '/categories') {
       child = CategoriesPage(
         model,
