@@ -199,12 +199,17 @@ class _PosScreen extends StatelessWidget {
       final id = Uri.decodeComponent(
         path.substring('$managePath/edit/'.length),
       );
-      Product? product;
-      for (final item in model.catalog?.products ?? const <Product>[]) {
-        if (item.id == id) product = item;
-      }
-      child = product == null
-          ? SingleChildScrollView(
+      // The catalog may still be loading when this page opens, so the lookup
+      // runs inside a listener and re-runs once it arrives.
+      child = ListenableBuilder(
+        listenable: model,
+        builder: (context, _) {
+          Product? product;
+          for (final item in model.catalog?.products ?? const <Product>[]) {
+            if (item.id == id) product = item;
+          }
+          if (product == null) {
+            return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: surface(),
@@ -212,7 +217,11 @@ class _PosScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('That product is not in the catalog.'),
+                    Text(
+                      model.catalog == null
+                          ? 'Loading the catalog…'
+                          : 'That product is not in the catalog.',
+                    ),
                     const SizedBox(height: 10),
                     TextButton(
                       onPressed: () => navigate(managePath),
@@ -221,15 +230,19 @@ class _PosScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            )
-          : (model.isAdmin
-                ? ProductFormPage(
-                    model,
-                    product: product,
-                    done: () => navigate(managePath),
-                    back: () => navigate(managePath),
-                  )
-                : LoginPage(model, onDone: () => navigate(path)));
+            );
+          }
+          if (!model.isAdmin) {
+            return LoginPage(model, onDone: () => navigate(path));
+          }
+          return ProductFormPage(
+            model,
+            product: product,
+            done: () => navigate(managePath),
+            back: () => navigate(managePath),
+          );
+        },
+      );
     } else if (path == '/orders') {
       child = model.isAdmin
           ? OrdersPage(model)
