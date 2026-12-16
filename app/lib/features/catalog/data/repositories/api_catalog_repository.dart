@@ -246,6 +246,7 @@ class ApiCatalogRepository implements CatalogRepository {
       reviewCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
       deliveryMin: minutes,
       deliveryMax: minutes + 10,
+      deliveryFeeEgp: (json['deliveryFeeEgp'] as num?)?.toInt() ?? 0,
       isTopRated: rating >= 4.6,
       hasOffers: true,
     );

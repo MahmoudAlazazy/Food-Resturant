@@ -134,6 +134,17 @@ abstract final class AppStrings {
   static const String deletePaymentMethod = 'Delete this card';
   static const String saveChanges = 'Save changes';
   static const String savingChanges = 'Saving...';
+  static const String phoneNumber = 'Phone number';
+  static const String phoneHelp =
+      'The kitchen calls this number about your order.';
+  static const String invalidPhone =
+      'Enter an Egyptian mobile number, like 01012345678.';
+  static const String phoneSaved = 'Phone number saved';
+  static const String savePhone = 'Save phone number';
+  static const String phoneRequiredForOrder =
+      'Add your phone number from your profile before placing an order, so the '
+      'kitchen can call you.';
+  static const String openProfile = 'Open profile';
   static const String deletePaymentTitle = 'Delete this card?';
   static String deletePaymentBody(String name) =>
       'Checkout will no longer offer $name. You can add it again later.';

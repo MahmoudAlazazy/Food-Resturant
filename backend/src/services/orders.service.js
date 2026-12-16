@@ -144,6 +144,15 @@ const ordersService = {
   },
 
   place(userId, { restaurantId, addressId, paymentMethodId, items }) {
+    // The kitchen calls the customer back on this number, so an order without
+    // one is refused instead of being taken and quietly lost.
+    const { phone } = accountRepository.profile(userId);
+    if (!String(phone ?? '').trim()) {
+      throw ApiError.badRequest(
+        'phone_required',
+        'Add your phone number in your profile before placing an order',
+      );
+    }
     const firstDish = catalogRepository.dishById(items[0].dishId);
     if (!firstDish) {
       throw ApiError.badRequest('dish_not_found', `No dish with id ${items[0].dishId}`);

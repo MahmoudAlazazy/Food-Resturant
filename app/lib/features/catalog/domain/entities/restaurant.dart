@@ -9,6 +9,7 @@ class Restaurant {
     required this.reviewCount,
     required this.deliveryMin,
     required this.deliveryMax,
+    this.deliveryFeeEgp = 0,
     this.isTopRated = false,
     this.hasOffers = false,
   });
@@ -21,6 +22,9 @@ class Restaurant {
   final int reviewCount;
   final int deliveryMin;
   final int deliveryMax;
+
+  /// What delivery from this restaurant costs, as the API reports it.
+  final int deliveryFeeEgp;
   final bool isTopRated;
   final bool hasOffers;
 }

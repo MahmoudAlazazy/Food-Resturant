@@ -46,6 +46,16 @@ test('place derives the restaurant from the first dish and prices it from the ca
   assert.equal(order.status, 'preparing');
 });
 
+test('place refuses an account with no phone to call', () => {
+  store.accounts[DEMO].profile.phone = '';
+  assert.throws(
+    () => ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 1 }] }),
+    (error) => error.status === 400 && error.code === 'phone_required',
+  );
+  store.accounts[DEMO].profile.phone = '+213 550 12 34 56';
+  assert.ok(ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 1 }] }));
+});
+
 test('place refuses a dish that is not in the catalog', () => {
   assert.throws(
     () => ordersService.place(DEMO, { items: [{ dishId: 'not-a-dish', quantity: 1 }] }),
