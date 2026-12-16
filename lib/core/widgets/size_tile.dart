@@ -42,7 +42,7 @@ class SizeTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              formatEgp(size.priceEgp),
+              formatEgp(size.finalPriceEgp),
               style: AppTypography.price.copyWith(color: priceColor),
             ),
           ],

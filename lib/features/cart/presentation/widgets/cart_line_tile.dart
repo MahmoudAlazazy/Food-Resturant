@@ -76,7 +76,7 @@ class CartLineTile extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${line.discountPercent}% OFF',
+                        '-${line.discountPercent}%',
                         style: AppTypography.captionStrong.copyWith(
                           fontSize: 11,
                           color: AppColors.primary,
