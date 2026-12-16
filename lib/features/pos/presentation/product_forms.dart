@@ -1056,8 +1056,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Form(
-              key: ValueKey(version),
+              key: form,
               child: Column(
+                key: ValueKey(version),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   PageHeading(
