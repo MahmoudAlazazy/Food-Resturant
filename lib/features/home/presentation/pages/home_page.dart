@@ -81,24 +81,25 @@ class HomePage extends ConsumerWidget {
                   onShowEverywhere: () =>
                       ref.read(selectedPlaceProvider.notifier).clear(),
                 ),
-              if (feed.offers.isNotEmpty || feed.popularDishes.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 20),
-              Padding(
-                padding: AppSpacing.screen,
-                child: SectionHeader(
-                  title: AppStrings.exclusiveOffers,
-                  onSeeAll: () =>
+              if (feed.offers.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 20),
+                Padding(
+                  padding: AppSpacing.screen,
+                  child: SectionHeader(
+                    title: AppStrings.exclusiveOffers,
+                    onSeeAll: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OfferCarousel(
+                  offers: feed.offers,
+                  onOrderNow: (_) =>
                       Navigator.of(context).pushNamed(AppRoutes.restaurants),
                 ),
-              ),
-              const SizedBox(height: 12),
-              OfferCarousel(
-                offers: feed.offers,
-                onOrderNow: (_) =>
-                    Navigator.of(context).pushNamed(AppRoutes.restaurants),
-              ),
-              const SizedBox(height: 14),
-              const OfferDots(),
+                const SizedBox(height: 14),
+                const OfferDots(),
+              ],
               const SizedBox(height: 22),
               Padding(
                 padding: AppSpacing.screen,
@@ -110,17 +111,18 @@ class HomePage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               _CategoryRow(categories: feed.categories),
-              const SizedBox(height: 22),
-              Padding(
-                padding: AppSpacing.screen,
-                child: SectionHeader(
-                  title: AppStrings.popularDishes,
-                  onSeeAll: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+              if (feed.popularDishes.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 22),
+                Padding(
+                  padding: AppSpacing.screen,
+                  child: SectionHeader(
+                    title: AppStrings.popularDishes,
+                    onSeeAll: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _PopularDishRow(dishes: feed.popularDishes),
+                const SizedBox(height: 12),
+                _PopularDishRow(dishes: feed.popularDishes),
               ],
             ],
           ),
