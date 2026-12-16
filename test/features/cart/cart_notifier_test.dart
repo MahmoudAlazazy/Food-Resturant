@@ -143,4 +143,31 @@ void main() {
     await pumpEventQueue();
     expect(repository.writes.last, isEmpty);
   });
+
+  test('a repeated order merges into the cart in one write', () async {
+    final FakeCartRepository repository = FakeCartRepository(
+      stored: const CartState(lines: <CartLine>[margherita]),
+    );
+    final ProviderContainer container = containerWith(repository);
+    await container.read(cartProvider.future);
+
+    container.read(cartProvider.notifier).addAll(<CartLine>[
+      const CartLine(
+        dishId: 'margherita',
+        name: 'Margherita',
+        image: 'margherita',
+        sizeLabel: 'Small',
+        variantLabel: 'Classic',
+        unitPriceEgp: 640,
+        quantity: 2,
+      ),
+      shawarma,
+    ]);
+
+    final CartState cart = container.read(cartProvider).requireValue;
+    expect(repository.writes, hasLength(1));
+    expect(cart.lines, hasLength(2));
+    expect(cart.lines.first.quantity, 3);
+    expect(cart.lines.last.dishId, 'chicken-shawarma');
+  });
 }

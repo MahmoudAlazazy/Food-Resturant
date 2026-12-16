@@ -41,6 +41,30 @@ class ApiOrdersRepository implements OrdersRepository {
       image: CatalogImageMap.restaurant(restaurantId),
       totalEgp: (json['totalEgp'] as num?)?.toInt() ?? 0,
       isDelivered: json['status'] == 'delivered',
+      items: _items(json['items']),
     );
+  }
+
+  List<OrderItem> _items(Object? raw) {
+    if (raw is! List) {
+      return const <OrderItem>[];
+    }
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (Map<String, dynamic> item) => OrderItem(
+            dishId: item['dishId'] as String? ?? '',
+            name: item['name'] as String? ?? '',
+            size: item['size'] as String? ?? '',
+            variant: item['variant'] as String? ?? '',
+            quantity: (item['quantity'] as num?)?.toInt() ?? 1,
+            unitPriceEgp: (item['unitPriceEgp'] as num?)?.toInt() ?? 0,
+            originalUnitPriceEgp:
+                (item['originalUnitPriceEgp'] as num?)?.toInt(),
+            discountPercent: (item['discountPercent'] as num?)?.toInt() ?? 0,
+          ),
+        )
+        .where((OrderItem item) => item.dishId.isNotEmpty)
+        .toList();
   }
 }

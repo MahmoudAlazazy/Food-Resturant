@@ -13,6 +13,7 @@ import '../../../../core/widgets/segmented_tabs.dart';
 import '../../../orders/domain/entities/order.dart';
 import '../../../orders/domain/entities/orders_feed.dart';
 import '../state/orders_providers.dart';
+import '../state/reorder.dart';
 import '../widgets/order_card.dart';
 
 /// Orders screen with the active and past tabs.
@@ -76,9 +77,12 @@ class YourOrdersPage extends ConsumerWidget {
                         const SizedBox(height: 14),
                     itemBuilder: (BuildContext context, int index) => OrderCard(
                       order: orders[index],
-                      onOrderAgain: () => Navigator.of(context).pushNamed(
-                        AppRoutes.mainCart,
-                      ),
+                      onOrderAgain: () {
+                        if (!reorderOrder(ref, orders[index])) {
+                          return;
+                        }
+                        Navigator.of(context).pushNamed(AppRoutes.mainCart);
+                      },
                       onTap: () => Navigator.of(context).pushNamed(
                         AppRoutes.orderDetail,
                         arguments: orders[index],

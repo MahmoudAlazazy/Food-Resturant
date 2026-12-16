@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
@@ -11,15 +12,16 @@ import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../domain/entities/order.dart';
+import '../state/reorder.dart';
 
 /// One order in detail.
-class OrderDetailPage extends StatelessWidget {
+class OrderDetailPage extends ConsumerWidget {
   const OrderDetailPage({required this.order, super.key});
 
   final Order order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -99,8 +101,12 @@ class OrderDetailPage extends StatelessWidget {
                     label: AppStrings.orderAgain,
                     icon: Icons.refresh,
                     labelColor: AppColors.white,
-                    onTap: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.mainCart),
+                    onTap: () {
+                      if (!reorderOrder(ref, order)) {
+                        return;
+                      }
+                      Navigator.of(context).pushNamed(AppRoutes.mainCart);
+                    },
                   ),
                 ],
               ),

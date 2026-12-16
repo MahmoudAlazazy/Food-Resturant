@@ -44,6 +44,28 @@ class CartNotifier extends AsyncNotifier<CartState> {
     _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
   }
 
+  /// Puts every line of a past order back in the cart with one write.
+  void addAll(List<CartLine> incoming) {
+    if (incoming.isEmpty) {
+      return;
+    }
+    final List<CartLine> lines = <CartLine>[..._current.lines];
+    for (final CartLine line in incoming) {
+      final int index = lines.indexWhere(
+        (CartLine item) =>
+            item.dishId == line.dishId && item.sizeLabel == line.sizeLabel,
+      );
+      if (index == -1) {
+        lines.add(line);
+      } else {
+        lines[index] = lines[index].copyWith(
+          quantity: lines[index].quantity + line.quantity,
+        );
+      }
+    }
+    _commit(CartState(lines: lines, deliveryFeeEgp: _current.deliveryFeeEgp));
+  }
+
   void increment(String dishId, String sizeLabel) {
     _update(dishId, sizeLabel, 1);
   }
