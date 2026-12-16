@@ -1,33 +1,40 @@
 'use strict';
 
+const usersRepository = require('../repositories/users.repository');
 const accountRepository = require('../repositories/account.repository');
-const ApiError = require('../errors/ApiError');
 const tokenService = require('./token.service');
 const passwordService = require('./password.service');
+const ApiError = require('../errors/ApiError');
 
 /**
- * The seeded account is the only one for now. Sign in checks its email and the
- * stored password hash, then hands out a signed session token; registering sets
- * the account's password. The code flow is still the demo code.
+ * Accounts live in the users repository. Signing in checks the email and the
+ * stored password hash and answers with a token that names that account;
+ * registering creates a new one. The code flow is still the demo code so the
+ * app can be walked end to end.
  */
 const DEMO_CODE = '123456';
 
 const authService = {
   login({ email, password }) {
-    const profile = accountRepository.profile();
-    const sameEmail = email.toLowerCase() === profile.email.toLowerCase();
-    const samePassword = accountRepository.passwordHash() !== undefined
-      && passwordService.matches(password, accountRepository.passwordHash());
-    if (!sameEmail || !samePassword) {
+    const user = usersRepository.byEmail(email);
+    const matches = user !== null && passwordService.matches(password, user.passwordHash);
+    if (!user || !matches) {
       throw ApiError.unauthorized('invalid_credentials', 'Email or password is not correct');
     }
-    return { token: tokenService.issue(profile.id), user: profile };
+    return { token: tokenService.issue(user.id), user: accountRepository.profile(user.id) };
   },
 
   register({ name, email, phone, password }) {
-    const profile = accountRepository.updateProfile({ name, email, phone });
-    accountRepository.setPassword(password);
-    return { token: tokenService.issue(profile.id), user: profile };
+    if (usersRepository.byEmail(email)) {
+      throw ApiError.conflict('email_in_use', 'An account with this email already exists');
+    }
+    const user = usersRepository.insert({
+      name,
+      email,
+      phone,
+      passwordHash: passwordService.hash(password),
+    });
+    return { token: tokenService.issue(user.id), user: accountRepository.profile(user.id) };
   },
 
   requestReset({ email }) {

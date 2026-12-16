@@ -1,24 +1,35 @@
 'use strict';
 
 const { store } = require('./store');
+const ApiError = require('../errors/ApiError');
 
+/** The orders and the cart of one account. */
 const ordersRepository = {
-  all() {
-    return store.orders;
+  account(userId) {
+    const account = store.accounts[userId];
+    if (!account) {
+      throw ApiError.notFound('account_not_found', 'No such account');
+    }
+    return account;
   },
-  byId(id) {
-    return store.orders.find((order) => order.id === id) ?? null;
+  all(userId) {
+    return this.account(userId).orders;
   },
-  insert(order) {
-    store.orders = [order, ...store.orders];
+  byId(userId, id) {
+    return this.account(userId).orders.find((order) => order.id === id) ?? null;
+  },
+  insert(userId, order) {
+    const account = this.account(userId);
+    account.orders = [order, ...account.orders];
     return order;
   },
-  cart() {
-    return store.cart;
+  cart(userId) {
+    return this.account(userId).cart;
   },
-  setCart(lines) {
-    store.cart = lines;
-    return store.cart;
+  setCart(userId, lines) {
+    const account = this.account(userId);
+    account.cart = lines;
+    return account.cart;
   },
 };
 

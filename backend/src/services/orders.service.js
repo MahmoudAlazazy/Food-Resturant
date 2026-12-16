@@ -9,8 +9,8 @@ const DELIVERY_FEE_EGP = 200;
 
 /** Cart and order rules: totals, status buckets and placing an order. */
 const ordersService = {
-  list({ status }) {
-    const orders = ordersRepository.all();
+  list(userId, { status }) {
+    const orders = ordersRepository.all(userId);
     const withTotals = orders.map((order) => this.withTotals(order));
     if (!status) {
       return withTotals;
@@ -21,8 +21,8 @@ const ordersService = {
     );
   },
 
-  byId(id) {
-    const order = ordersRepository.byId(id);
+  byId(userId, id) {
+    const order = ordersRepository.byId(userId, id);
     if (!order) {
       throw ApiError.notFound('order_not_found', `No order with id ${id}`);
     }
@@ -43,9 +43,9 @@ const ordersService = {
     };
   },
 
-  cart() {
+  cart(userId) {
     const lines = ordersRepository
-      .cart()
+      .cart(userId)
       .map((line) => this.pricedLine(line))
       .filter(Boolean);
     const subtotalEgp = lines.reduce(
@@ -73,7 +73,7 @@ const ordersService = {
     };
   },
 
-  setCart(lines) {
+  setCart(userId, lines) {
     const picked = lines.map((line) => {
       const dish = catalogRepository.dishById(line.dishId);
       if (!dish) {
@@ -86,11 +86,11 @@ const ordersService = {
         quantity: line.quantity,
       };
     });
-    ordersRepository.setCart(picked);
-    return this.cart();
+    ordersRepository.setCart(userId, picked);
+    return this.cart(userId);
   },
 
-  place({ restaurantId, addressId, paymentMethodId, items }) {
+  place(userId, { restaurantId, addressId, paymentMethodId, items }) {
     const firstDish = catalogRepository.dishById(items[0].dishId);
     if (!firstDish) {
       throw ApiError.badRequest('dish_not_found', `No dish with id ${items[0].dishId}`);
@@ -118,10 +118,10 @@ const ordersService = {
         discountPercent: dish.discountPercent ?? 0,
       };
     });
-    const nextNumber = 1833 + ordersRepository.all().length;
+    const nextNumber = 1833 + ordersRepository.all(userId).length;
     const order = {
       id: `order-${nextNumber}`,
-      userId: 'user-1',
+      userId,
       restaurantId: resolvedRestaurantId,
       addressId: addressId ?? 'home',
       paymentMethodId: paymentMethodId ?? 'card-1',
@@ -129,8 +129,8 @@ const ordersService = {
       placedAt: new Date().toISOString(),
       items: priced,
     };
-    ordersRepository.insert(order);
-    ordersRepository.setCart([]);
+    ordersRepository.insert(userId, order);
+    ordersRepository.setCart(userId, []);
     return this.withTotals(order);
   },
 };

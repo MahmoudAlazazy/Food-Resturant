@@ -1,4 +1,4 @@
-import '../entities/auth_user.dart';
+import '../entities/auth_session.dart';
 import '../repositories/auth_repository.dart';
 
 /// Creates a new account.
@@ -7,7 +7,7 @@ class RegisterAccount {
 
   final AuthRepository _repository;
 
-  Future<AuthUser> call({
+  Future<AuthSession> call({
     required String name,
     required String email,
     required String phone,

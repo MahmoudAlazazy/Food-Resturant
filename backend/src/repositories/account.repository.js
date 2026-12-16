@@ -1,27 +1,30 @@
 'use strict';
 
 const { store } = require('./store');
-const passwordService = require('../services/password.service');
+const ApiError = require('../errors/ApiError');
 
+/** Profile, addresses and cards of one account. */
 const accountRepository = {
-  profile() {
-    return store.profile;
+  account(userId) {
+    const account = store.accounts[userId];
+    if (!account) {
+      throw ApiError.notFound('account_not_found', 'No such account');
+    }
+    return account;
   },
-  updateProfile(patch) {
-    store.profile = { ...store.profile, ...patch };
-    return store.profile;
+  profile(userId) {
+    return this.account(userId).profile;
   },
-  passwordHash() {
-    return store.credentials.passwordHash;
+  updateProfile(userId, patch) {
+    const account = this.account(userId);
+    account.profile = { ...account.profile, ...patch };
+    return account.profile;
   },
-  setPassword(plain) {
-    store.credentials = { passwordHash: passwordService.hash(plain) };
+  addresses(userId) {
+    return this.account(userId).addresses;
   },
-  addresses() {
-    return store.addresses;
-  },
-  paymentMethods() {
-    return store.paymentMethods;
+  paymentMethods(userId) {
+    return this.account(userId).paymentMethods;
   },
 };
 

@@ -5,17 +5,23 @@ import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
 import '../errors/app_failure.dart';
+import '../session/auth_token_holder.dart';
 
 /// Thin JSON client for the Madar Food API. Every call answers with the
 /// `{ "data": ... }` envelope the API uses, and every failure becomes a
 /// [DataFailure] with a message the screens can show.
 class ApiClient {
-  ApiClient({http.Client? client, String? baseUrl})
-    : _client = client ?? http.Client(),
-      _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+  ApiClient({
+    http.Client? client,
+    String? baseUrl,
+    AuthTokenHolder? tokenHolder,
+  }) : _client = client ?? http.Client(),
+       _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
+       _session = tokenHolder;
 
   final http.Client _client;
   final String _baseUrl;
+  final AuthTokenHolder? _session;
 
   Future<Map<String, dynamic>> get(String path) => _send('GET', path);
 
@@ -37,6 +43,10 @@ class ApiClient {
     try {
       final http.Request request = http.Request(method, uri)
         ..headers['accept'] = 'application/json';
+      final String? token = _session?.token;
+      if (token != null && token.isNotEmpty) {
+        request.headers['authorization'] = 'Bearer $token';
+      }
       if (body != null) {
         request.headers['content-type'] = 'application/json';
         request.body = jsonEncode(body);
@@ -46,6 +56,12 @@ class ApiClient {
           .timeout(AppConfig.requestTimeout);
       final String payload = await streamed.stream.bytesToString();
       final Object? decoded = _decode(payload);
+      if (streamed.statusCode == 401) {
+        _session?.onUnauthorized?.call();
+        throw const SessionExpiredFailure(
+          'Your session has ended. Sign in again to continue.',
+        );
+      }
       if (streamed.statusCode >= 400) {
         throw DataFailure(_errorMessage(decoded));
       }

@@ -9,8 +9,15 @@ import '../../features/orders/domain/repositories/orders_repository.dart';
 import '../../features/profile/data/repositories/api_profile_repository.dart';
 import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../network/api_client.dart';
+import '../session/auth_token_holder.dart';
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+final authTokenHolderProvider = Provider<AuthTokenHolder>(
+  (ref) => AuthTokenHolder(),
+);
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(tokenHolder: ref.watch(authTokenHolderProvider)),
+);
 
 final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => ApiCatalogRepository(ref.watch(apiClientProvider)),

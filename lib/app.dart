@@ -8,12 +8,31 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_scroll_behavior.dart';
+import 'features/auth/presentation/state/auth_providers.dart';
+import 'features/cart/presentation/state/cart_providers.dart';
+import 'features/favorites/presentation/state/favorites_providers.dart';
+import 'features/orders/presentation/state/orders_providers.dart';
+import 'features/profile/presentation/state/profile_providers.dart';
 
 class MadarFoodApp extends ConsumerWidget {
   const MadarFoodApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Signing out, or a token the API refused, leaves nothing of the account
+    // behind in memory.
+    ref.listen<bool>(
+      authControllerProvider.select((AuthState state) => state.isSignedIn),
+      (bool? wasSignedIn, bool isSignedIn) {
+        if (wasSignedIn == true && !isSignedIn) {
+          ref.invalidate(cartProvider);
+          ref.invalidate(favoritesProvider);
+          ref.invalidate(favoriteDishIdsProvider);
+          ref.invalidate(profileProvider);
+          ref.invalidate(ordersProvider);
+        }
+      },
+    );
     return MaterialApp(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,

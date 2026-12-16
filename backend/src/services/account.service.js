@@ -4,20 +4,20 @@ const accountRepository = require('../repositories/account.repository');
 
 /** Profile, addresses and cards. */
 const accountService = {
-  profile() {
-    return accountRepository.profile();
+  profile(userId) {
+    return accountRepository.profile(userId);
   },
 
-  updateProfile(patch) {
-    return accountRepository.updateProfile(patch);
+  updateProfile(userId, patch) {
+    return accountRepository.updateProfile(userId, patch);
   },
 
-  addresses() {
-    return accountRepository.addresses();
+  addresses(userId) {
+    return accountRepository.addresses(userId);
   },
 
-  paymentMethods() {
-    return accountRepository.paymentMethods();
+  paymentMethods(userId) {
+    return accountRepository.paymentMethods(userId);
   },
 };
 

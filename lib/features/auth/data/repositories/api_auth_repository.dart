@@ -1,5 +1,6 @@
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/network/api_client.dart';
+import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -10,7 +11,7 @@ class ApiAuthRepository implements AuthRepository {
   final ApiClient _client;
 
   @override
-  Future<AuthUser> signIn({
+  Future<AuthSession> signIn({
     required String email,
     required String password,
   }) async {
@@ -18,11 +19,11 @@ class ApiAuthRepository implements AuthRepository {
       'email': email,
       'password': password,
     });
-    return _user(json);
+    return _session(json);
   }
 
   @override
-  Future<AuthUser> register({
+  Future<AuthSession> register({
     required String name,
     required String email,
     required String phone,
@@ -34,7 +35,7 @@ class ApiAuthRepository implements AuthRepository {
       'phone': phone,
       'password': password,
     });
-    return _user(json);
+    return _session(json);
   }
 
   @override
@@ -63,15 +64,19 @@ class ApiAuthRepository implements AuthRepository {
     });
   }
 
-  AuthUser _user(Map<String, dynamic> json) {
+  AuthSession _session(Map<String, dynamic> json) {
     final Map<String, dynamic>? user = json['user'] as Map<String, dynamic>?;
-    if (user == null) {
+    final Object? token = json['token'];
+    if (user == null || token is! String || token.isEmpty) {
       throw const DataFailure('The server did not return an account.');
     }
-    return AuthUser(
-      name: user['name'] as String? ?? '',
-      email: user['email'] as String? ?? '',
-      phone: user['phone'] as String? ?? '',
+    return AuthSession(
+      token: token,
+      user: AuthUser(
+        name: user['name'] as String? ?? '',
+        email: user['email'] as String? ?? '',
+        phone: user['phone'] as String? ?? '',
+      ),
     );
   }
 }

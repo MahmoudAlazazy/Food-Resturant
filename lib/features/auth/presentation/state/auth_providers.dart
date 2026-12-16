@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../data/datasources/session_storage.dart';
 import '../../data/repositories/api_auth_repository.dart';
+import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/register_account.dart';
@@ -10,6 +14,10 @@ import '../../domain/usecases/request_password_reset.dart';
 import '../../domain/usecases/reset_password.dart';
 import '../../domain/usecases/sign_in.dart';
 import '../../domain/usecases/verify_reset_code.dart';
+
+final sessionStorageProvider = Provider<SessionStorage>(
+  (ref) => const SessionStorage(),
+);
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => ApiAuthRepository(ref.watch(apiClientProvider)),
@@ -37,11 +45,14 @@ final resetPasswordUseCaseProvider = Provider<ResetPassword>(
 
 /// Busy flag, last failure and the signed in account.
 class AuthState {
-  const AuthState({this.busy = false, this.error, this.user});
+  const AuthState({this.busy = false, this.error, this.user, this.restoring = false});
 
   final bool busy;
   final String? error;
   final AuthUser? user;
+
+  /// True while the saved session is being read at launch.
+  final bool restoring;
 
   bool get isSignedIn => user != null;
 
@@ -69,7 +80,23 @@ final sessionUserProvider = Provider<AuthUser?>(
 
 class AuthController extends Notifier<AuthState> {
   @override
-  AuthState build() => const AuthState();
+  AuthState build() {
+    ref.read(authTokenHolderProvider).onUnauthorized = expireSession;
+    unawaited(_restore());
+    return const AuthState(restoring: true);
+  }
+
+  /// Reads the session saved on the device, so a reload opens the app instead
+  /// of the sign in screen.
+  Future<void> _restore() async {
+    final AuthSession? session = await ref.read(sessionStorageProvider).read();
+    if (session == null) {
+      state = const AuthState();
+      return;
+    }
+    ref.read(authTokenHolderProvider).set(session.token);
+    state = AuthState(user: session.user);
+  }
 
   Future<bool> signIn({required String email, required String password}) {
     return _run(() => ref.read(signInUseCaseProvider)(email: email, password: password));
@@ -117,13 +144,27 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
-  void signOut() => state = const AuthState();
+  /// Drops the session and everything saved with it.
+  void signOut() {
+    ref.read(authTokenHolderProvider).set(null);
+    state = const AuthState();
+    unawaited(ref.read(sessionStorageProvider).clear());
+  }
 
-  Future<bool> _run(Future<AuthUser> Function() action) async {
+  /// The API answered 401: the token is gone or expired.
+  void expireSession() {
+    if (state.isSignedIn || state.restoring) {
+      signOut();
+    }
+  }
+
+  Future<bool> _run(Future<AuthSession> Function() action) async {
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final AuthUser user = await action();
-      state = AuthState(user: user);
+      final AuthSession session = await action();
+      await ref.read(sessionStorageProvider).write(session);
+      ref.read(authTokenHolderProvider).set(session.token);
+      state = AuthState(user: session.user);
       return true;
     } on AppFailure catch (failure) {
       state = state.copyWith(busy: false, error: failure.message);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
@@ -7,16 +8,20 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_logo.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
+import '../../../onboarding/data/onboarding_storage.dart';
 
-/// Brand screen shown while the app boots.
-class SplashPage extends StatefulWidget {
+/// Brand screen shown while the app boots. It also decides the first screen:
+/// the intro carousel on a first launch, the app for a saved session, and the
+/// sign in screen for everyone else.
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends ConsumerState<SplashPage> {
   static const Duration _hold = Duration(milliseconds: 1500);
 
   Timer? _timer;
@@ -24,7 +29,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(_hold, _continueToOnboarding);
+    _timer = Timer(_hold, _decide);
   }
 
   @override
@@ -33,11 +38,21 @@ class _SplashPageState extends State<SplashPage> {
     super.dispose();
   }
 
-  void _continueToOnboarding() {
+  Future<void> _decide() async {
+    final bool seen = await OnboardingStorage.seen();
+    final bool signedIn = ref.read(authControllerProvider).isSignedIn;
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+    final String next = !seen
+        ? AppRoutes.onboarding
+        : signedIn
+        ? AppRoutes.main
+        : AppRoutes.login;
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      next,
+      (Route<dynamic> route) => false,
+    );
   }
 
   @override

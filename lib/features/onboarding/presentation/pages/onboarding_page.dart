@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../data/onboarding_storage.dart';
 import '../onboarding_slides.dart';
 import '../widgets/onboarding_slide.dart';
 
@@ -23,7 +24,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
     super.dispose();
   }
 
-  void _goToLogin() {
+  Future<void> _goToLogin() async {
+    await OnboardingStorage.markSeen();
+    if (!mounted) {
+      return;
+    }
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.login,
       (Route<dynamic> route) => false,

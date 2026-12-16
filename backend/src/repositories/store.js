@@ -5,37 +5,77 @@ const passwordService = require('../services/password.service');
 
 /** The seeded account's password, overridable so production sets its own. */
 const seedPassword = process.env.DEMO_PASSWORD ?? 'MadarFood2026!';
-const seedCredentials = () => ({ passwordHash: passwordService.hash(seedPassword) });
 
 /** A fresh copy of the cart the seed ships with. */
 const seedCart = () => seed.cart.map((line) => ({ ...line }));
 
+/** Everything one account owns: profile, saved places, cards, cart, orders. */
+function emptyAccount(user) {
+  return {
+    profile: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      city: '',
+      avatar: user.avatar ?? '',
+    },
+    addresses: [],
+    paymentMethods: [],
+    cart: [],
+    orders: [],
+  };
+}
+
+function demoAccount() {
+  const demo = {
+    id: seed.profile.id,
+    name: seed.profile.name,
+    email: seed.profile.email,
+    phone: seed.profile.phone,
+    avatar: seed.profile.avatar,
+    passwordHash: passwordService.hash(seedPassword),
+    createdAt: new Date().toISOString(),
+  };
+  return {
+    user: demo,
+    account: {
+      profile: { ...seed.profile },
+      addresses: seed.addresses.map((row) => ({ ...row })),
+      paymentMethods: seed.paymentMethods.map((row) => ({ ...row })),
+      cart: seedCart(),
+      orders: seed.orders.map((order) => ({ ...order })),
+    },
+  };
+}
+
+const fresh = demoAccount();
+
 /**
  * In memory store: the seed is loaded once at boot and every repository reads
- * from here. Swapping this file for a database client is the only change the
- * data layer needs.
+ * from here. Accounts are keyed by user id, so nothing one account owns is
+ * reachable from another. Swapping this file for a database client is the only
+ * change the data layer needs.
  */
 const store = {
   categories: [...seed.categories],
   restaurants: [...seed.restaurants],
   dishes: [...seed.dishes],
   offers: [...seed.offers],
-  profile: { ...seed.profile },
-  addresses: [...seed.addresses],
-  paymentMethods: [...seed.paymentMethods],
-  orders: [...seed.orders],
-  cart: seedCart(),
-  credentials: seedCredentials(),
+  users: [fresh.user],
+  accounts: { [fresh.user.id]: fresh.account },
+  nextUserId: 2,
 };
 
 function reset() {
+  const demo = demoAccount();
   store.categories = [...seed.categories];
   store.restaurants = [...seed.restaurants];
   store.dishes = [...seed.dishes];
   store.offers = [...seed.offers];
-  store.cart = seedCart();
-  store.orders = [...seed.orders];
-  store.credentials = seedCredentials();
+  store.users = [demo.user];
+  store.accounts = { [demo.user.id]: demo.account };
+  store.nextUserId = 2;
 }
 
-module.exports = { store, reset };
+module.exports = { store, reset, emptyAccount };

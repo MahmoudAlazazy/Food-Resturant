@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../cart/presentation/pages/cart_page.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
@@ -24,6 +26,23 @@ class MainShellPage extends ConsumerStatefulWidget {
 
 class _MainShellPageState extends ConsumerState<MainShellPage> {
   late int _index = widget.initialTab.index;
+
+  @override
+  void initState() {
+    super.initState();
+    // Nothing inside the tabs opens without a session.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (!ref.read(authControllerProvider).isSignedIn) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (Route<dynamic> route) => false,
+        );
+      }
+    });
+  }
 
   void _goHome() => setState(() => _index = MainTab.home.index);
 

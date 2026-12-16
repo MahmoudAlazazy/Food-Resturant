@@ -6,10 +6,12 @@ const assert = require('node:assert/strict');
 const ordersService = require('../src/services/orders.service');
 const { reset, store } = require('../src/repositories/store');
 
+const DEMO = 'user-1';
+
 test.afterEach(() => reset());
 
 test('list adds the delivery fee to every order total', () => {
-  const orders = ordersService.list({});
+  const orders = ordersService.list(DEMO, {});
   assert.ok(orders.length > 0);
   for (const order of orders) {
     const subtotal = order.items.reduce((sum, item) => sum + item.unitPriceEgp * item.quantity, 0);
@@ -20,22 +22,22 @@ test('list adds the delivery fee to every order total', () => {
 });
 
 test('list keeps the past bucket to delivered orders only', () => {
-  const past = ordersService.list({ status: 'past' });
-  const active = ordersService.list({ status: 'active' });
+  const past = ordersService.list(DEMO, { status: 'past' });
+  const active = ordersService.list(DEMO, { status: 'active' });
   assert.ok(past.every((order) => order.status === 'delivered'));
   assert.ok(active.every((order) => order.status !== 'delivered'));
-  assert.equal(past.length + active.length, ordersService.list({}).length);
+  assert.equal(past.length + active.length, ordersService.list(DEMO, {}).length);
 });
 
 test('byId refuses an unknown order with a 404 code', () => {
   assert.throws(
-    () => ordersService.byId('order-9999'),
+    () => ordersService.byId(DEMO, 'order-9999'),
     (error) => error.status === 404 && error.code === 'order_not_found',
   );
 });
 
 test('place derives the restaurant from the first dish and prices it from the catalog', () => {
-  const order = ordersService.place({
+  const order = ordersService.place(DEMO, {
     items: [{ dishId: 'margherita', size: 'Small', quantity: 2 }],
   });
   assert.equal(order.restaurant.id, 'pizza-31');
@@ -46,7 +48,7 @@ test('place derives the restaurant from the first dish and prices it from the ca
 
 test('place refuses a dish that is not in the catalog', () => {
   assert.throws(
-    () => ordersService.place({ items: [{ dishId: 'not-a-dish', quantity: 1 }] }),
+    () => ordersService.place(DEMO, { items: [{ dishId: 'not-a-dish', quantity: 1 }] }),
     (error) => error.status === 400 && error.code === 'dish_not_found',
   );
 });
@@ -54,7 +56,7 @@ test('place refuses a dish that is not in the catalog', () => {
 test('place refuses a restaurant that does not exist', () => {
   assert.throws(
     () =>
-      ordersService.place({
+      ordersService.place(DEMO, {
         restaurantId: 'not-a-restaurant',
         items: [{ dishId: 'margherita', quantity: 1 }],
       }),
@@ -63,17 +65,17 @@ test('place refuses a restaurant that does not exist', () => {
 });
 
 test('setCart prices the lines and clears them once an order is placed', () => {
-  const cart = ordersService.setCart([{ dishId: 'margherita', size: 'Regular', quantity: 3 }]);
+  const cart = ordersService.setCart(DEMO, [{ dishId: 'margherita', size: 'Regular', quantity: 3 }]);
   assert.equal(cart.subtotalEgp, 1920);
   assert.equal(cart.totalEgp, 2120);
   assert.equal(cart.lines[0].name, 'Margherita');
 
-  ordersService.place({ items: [{ dishId: 'margherita', quantity: 1 }] });
-  assert.deepEqual(ordersService.cart().lines, []);
+  ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 1 }] });
+  assert.deepEqual(ordersService.cart(DEMO).lines, []);
 });
 
 test('cart starts from the seeded picks and prices them from the catalog', () => {
-  const cart = ordersService.cart();
+  const cart = ordersService.cart(DEMO);
   assert.equal(cart.lines.length, 3);
   assert.equal(cart.subtotalEgp, 2810);
   assert.equal(cart.totalEgp, 3010);
@@ -90,7 +92,7 @@ test('cart starts from the seeded picks and prices them from the catalog', () =>
 });
 
 test('setCart keeps the size and the variant the app sent', () => {
-  const cart = ordersService.setCart([
+  const cart = ordersService.setCart(DEMO, [
     { dishId: 'grilled-chicken', size: 'Large', variant: 'Extra spicy', quantity: 2 },
   ]);
   assert.equal(cart.lines[0].size, 'Large');
@@ -102,22 +104,22 @@ test('setCart keeps the size and the variant the app sent', () => {
 
 test('setCart refuses a dish that is not in the catalog', () => {
   assert.throws(
-    () => ordersService.setCart([{ dishId: 'not-a-dish', quantity: 1 }]),
+    () => ordersService.setCart(DEMO, [{ dishId: 'not-a-dish', quantity: 1 }]),
     (error) => error.status === 400 && error.code === 'dish_not_found',
   );
 });
 
 test('an empty cart costs nothing and carries no delivery fee', () => {
-  const cart = ordersService.setCart([]);
+  const cart = ordersService.setCart(DEMO, []);
   assert.deepEqual(cart.lines, []);
   assert.equal(cart.subtotalEgp, 0);
   assert.equal(cart.totalEgp, 200);
 });
 
 test('a line whose dish left the catalog is dropped instead of breaking the cart', () => {
-  ordersService.setCart([{ dishId: 'margherita', quantity: 1 }]);
-  store.cart = [{ dishId: 'gone-dish', size: 'Small', variant: '', quantity: 1 }];
-  assert.deepEqual(ordersService.cart().lines, []);
+  ordersService.setCart(DEMO, [{ dishId: 'margherita', quantity: 1 }]);
+  store.accounts[DEMO].cart = [{ dishId: 'gone-dish', size: 'Small', variant: '', quantity: 1 }];
+  assert.deepEqual(ordersService.cart(DEMO).lines, []);
 });
 
 test('a 20% discount on 640 is 512 in the cart, the total and the order', () => {
@@ -126,14 +128,14 @@ test('a 20% discount on 640 is 512 in the cart, the total and the order', () => 
     dish.id === 'margherita' ? { ...dish, discountPercent: 20 } : dish,
   );
 
-  const cart = ordersService.setCart([{ dishId: 'margherita', size: 'Small', quantity: 1 }]);
+  const cart = ordersService.setCart(DEMO, [{ dishId: 'margherita', size: 'Small', quantity: 1 }]);
   assert.equal(cart.lines[0].unitPriceEgp, 512);
   assert.equal(cart.lines[0].originalUnitPriceEgp, 640);
   assert.equal(cart.lines[0].discountPercent, 20);
   assert.equal(cart.subtotalEgp, 512);
   assert.equal(cart.totalEgp, 712);
 
-  const order = ordersService.place({ items: [{ dishId: 'margherita', quantity: 2 }] });
+  const order = ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 2 }] });
   assert.equal(order.items[0].unitPriceEgp, 512);
   assert.equal(order.items[0].originalUnitPriceEgp, 640);
   assert.equal(order.items[0].discountPercent, 20);
