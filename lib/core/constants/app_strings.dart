@@ -77,6 +77,13 @@ abstract final class AppStrings {
   static const String paymentMethod = 'Payment method';
   static const String placedOn = 'Placed';
   static const String orderAgain = 'Order Again';
+  static const String cancelOrder = 'Cancel order';
+  static const String cancellingOrder = 'Cancelling...';
+  static const String cancelOrderTitle = 'Cancel this order?';
+  static const String cancelOrderBody =
+      'The kitchen has not started it yet, so you can still call it off. '
+      'Cancelling cannot be undone.';
+  static const String keepOrder = 'Keep order';
 
   // Order delivered
   static const String orderDeliveredTitle = 'Order Delivered';

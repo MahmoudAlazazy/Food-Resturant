@@ -11,6 +11,7 @@ class SecondaryButton extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.height = AppSizes.primaryButtonHeight,
+    this.labelColor = AppColors.textPrimary,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class SecondaryButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
   final double height;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +40,13 @@ class SecondaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (leadingIcon != null) ...<Widget>[
-              Icon(leadingIcon, size: 18, color: AppColors.textPrimary),
+              Icon(leadingIcon, size: 18, color: labelColor),
               const SizedBox(width: AppSpacing.sm),
             ],
-            Text(label, style: AppTypography.button),
+            Text(
+              label,
+              style: AppTypography.button.copyWith(color: labelColor),
+            ),
           ],
         ),
       ),
