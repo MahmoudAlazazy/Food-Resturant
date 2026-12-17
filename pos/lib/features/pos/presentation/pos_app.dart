@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/catalog.dart';
 import 'catalog_model.dart';
 import 'categories_page.dart';
+import 'menu_import_page.dart';
 import 'login_page.dart';
 import 'orders_page.dart';
 import 'pos_shell.dart';
@@ -267,6 +268,13 @@ class _PosScreen extends StatelessWidget {
           model.setCategory(categoryId);
           navigate(managePath);
         },
+        importMenu: () => navigate('/categories/import'),
+      );
+    } else if (path == '/categories/import') {
+      child = MenuImportPage(
+        model,
+        done: () => navigate('/categories'),
+        back: () => navigate('/categories'),
       );
     } else {
       final page = pages[path];

@@ -1,7 +1,10 @@
 import 'dart:convert';
 
 import '../domain/catalog.dart';
+import '../domain/menu_import.dart';
 import '../domain/orders.dart';
+import 'local_image.dart';
+import 'menu_import_api.dart';
 import 'pos_http.dart';
 
 class RemoteCatalog implements CatalogRepository {
@@ -51,6 +54,12 @@ class RemoteCatalog implements CatalogRepository {
   RestaurantAccount? get account {
     _restoreSession();
     return _account;
+  }
+
+  /// The merchant session token, for the menu importer's own calls.
+  String? get sessionToken {
+    _restoreSession();
+    return _token;
   }
 
   String _requireToken() {
@@ -412,4 +421,14 @@ class RemoteCatalog implements CatalogRepository {
     }
     return url;
   }
+
+  /// Reads the photographed pages into a draft. Nothing is written to the
+  /// catalogue here; the merchant reviews the draft first.
+  Future<MenuDraft> extractMenu(List<LocalImage> pages) =>
+      MenuImportApi(_transport).extract(pages: pages, token: _requireToken());
+
+  /// Writes the reviewed table through the same endpoint the catalogue uses, so
+  /// the dishes show on every merchant screen and in the customer app.
+  Future<MenuImportResult> importMenu(List<MenuCategoryDraft> categories) =>
+      MenuImportApi(_transport).import(categories: categories, token: _requireToken());
 }
