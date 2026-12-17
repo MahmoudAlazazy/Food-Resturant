@@ -158,7 +158,11 @@ abstract interface class CatalogRepository
   Future<PosOrder> setOrderStatus(String id, String status);
   RestaurantAccount? get account;
   Future<Catalog> load();
-  Future<RestaurantAccount> signIn(String email, String password);
+  Future<RestaurantAccount> signIn(
+    String email,
+    String password, {
+    bool remember,
+  });
   Future<RestaurantAccount> register(
     String restaurantName,
     String email,

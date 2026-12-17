@@ -18,6 +18,9 @@ class CatalogModel extends ChangeNotifier {
 
   ProductStatus status = ProductStatus.all;
   PosOrderCounts counts = PosOrderCounts.empty;
+
+  /// Set when the merchant was sent back to sign in, so the form can say why.
+  String? sessionNotice;
   bool loading = true, listMode = false;
   int _page = 0;
   int _request = 0;
@@ -81,11 +84,14 @@ class CatalogModel extends ChangeNotifier {
         next = await actions.load();
       } on CatalogFailure catch (e) {
         if (!e.unauthorized || request != _request) rethrow;
+        // The token was rejected: leave nothing of this merchant behind and
+        // send them back to the sign-in screen with a reason.
         actions.signOut();
         catalog = null;
         loading = false;
         error = null;
         counts = PosOrderCounts.empty;
+        sessionNotice = 'Your session ended. Sign in again to keep going.';
         notifyListeners();
         return;
       }
@@ -114,8 +120,17 @@ class CatalogModel extends ChangeNotifier {
     }
   }
 
-  Future<RestaurantAccount> signIn(String email, String password) async {
-    final account = await actions.signIn(email, password);
+  Future<RestaurantAccount> signIn(
+    String email,
+    String password, {
+    bool remember = true,
+  }) async {
+    sessionNotice = null;
+    final account = await actions.signIn(
+      email,
+      password,
+      remember: remember,
+    );
     await load();
     return account;
   }
@@ -133,18 +148,28 @@ class CatalogModel extends ChangeNotifier {
   /// Reads the saved session and, when there is one, the catalog behind it.
   /// This is the only startup read, so the API is hit once and not twice.
   Future<void> restoreSession() async {
+    final hadSession = isAdmin;
     try {
       await actions.restore();
     } on CatalogFailure {
       /* A stale token just means the sign-in screen. */
     }
+    if (hadSession && !isAdmin) {
+      sessionNotice = 'Your session ended. Sign in again to keep going.';
+    }
     await load();
   }
 
+  /// Signing out clears the token, the menu and the order counts, so the next
+  /// person at this computer sees nothing of the merchant who left.
   void signOut() {
     actions.signOut();
     catalog = null;
-    load();
+    counts = PosOrderCounts.empty;
+    error = null;
+    sessionNotice = null;
+    loading = false;
+    notifyListeners();
   }
 
   Future<String> uploadImage(List<int> bytes, String filename, String type) =>

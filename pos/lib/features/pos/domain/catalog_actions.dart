@@ -10,8 +10,11 @@ class CatalogActions {
   Future<Catalog> load() => repo.load();
   Future<PosOrderCounts> loadOrderCounts() => repo.loadOrderCounts();
   RestaurantAccount? get account => repo.account;
-  Future<RestaurantAccount> signIn(String email, String password) =>
-      repo.signIn(email.trim(), password);
+  Future<RestaurantAccount> signIn(
+    String email,
+    String password, {
+    bool remember = true,
+  }) => repo.signIn(email.trim(), password, remember: remember);
   Future<RestaurantAccount> register(
     String restaurantName,
     String email,

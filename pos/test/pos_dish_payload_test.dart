@@ -13,7 +13,12 @@ class _Session implements AdminSession {
   @override
   String? read() => value;
   @override
-  void write(String? next) => value = next;
+  bool remembered = true;
+  @override
+  void write(String? next, {bool remember = true}) {
+    value = next;
+    remembered = remember;
+  }
 }
 
 void main() {
