@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=4';
-import { session } from '../session.js?v=4';
-import * as ui from '../ui.js?v=4';
-import * as fmt from '../format.js?v=4';
+import { request } from '../api.js?v=5';
+import { session } from '../session.js?v=5';
+import * as ui from '../ui.js?v=5';
+import * as fmt from '../format.js?v=5';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
-import { store, loadStats, catalogSummary } from '../store.js?v=4';
+import { store, loadStats, catalogSummary } from '../store.js?v=5';
 
 let overviewSummary = null;
 
