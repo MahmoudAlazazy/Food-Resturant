@@ -98,13 +98,17 @@ class _OfferCard extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 90,
+              height: 104,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: <Color>[Color(0x00000000), AppColors.overlay],
+                    colors: <Color>[
+                      Color(0x00000000),
+                      AppColors.overlay,
+                      AppColors.overlay,
+                    ],
                   ),
                 ),
               ),
@@ -122,7 +126,9 @@ class _OfferCard extends StatelessWidget {
                     offer.subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),

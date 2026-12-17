@@ -19,6 +19,7 @@ import '../../domain/usecases/get_categories.dart';
 import '../../domain/usecases/get_dishes.dart';
 import '../../domain/usecases/get_explore_feed.dart';
 import '../../domain/usecases/get_home_feed.dart';
+import '../../domain/usecases/get_popular_dishes.dart';
 import '../../domain/usecases/get_product_detail.dart';
 import '../../domain/usecases/get_restaurant_detail.dart';
 import '../../domain/usecases/get_restaurant_reviews.dart';
@@ -54,6 +55,10 @@ final getDishesUseCaseProvider = Provider<GetDishes>(
 
 final getCategoriesUseCaseProvider = Provider<GetCategories>(
   (ref) => GetCategories(ref.watch(catalogRepositoryProvider)),
+);
+
+final getPopularDishesUseCaseProvider = Provider<GetPopularDishes>(
+  (ref) => GetPopularDishes(ref.watch(catalogRepositoryProvider)),
 );
 
 final homeFeedProvider = FutureProvider<HomeFeed>((ref) {
@@ -269,9 +274,11 @@ class DishesListNotifier extends Notifier<DishesListState> {
     }
     state = DishesListState(scope: scope, loading: true);
     try {
-      final DishesPage first = await ref.read(getDishesUseCaseProvider)(
-        categoryId: scope.categoryId,
-      );
+      final DishesPage first = scope.popular
+          ? await ref.read(getPopularDishesUseCaseProvider)()
+          : await ref.read(getDishesUseCaseProvider)(
+              categoryId: scope.categoryId,
+            );
       _page = first.page;
       state = DishesListState(
         scope: scope,
@@ -292,10 +299,12 @@ class DishesListNotifier extends Notifier<DishesListState> {
     }
     state = current.copyWith(loading: true);
     try {
-      final DishesPage next = await ref.read(getDishesUseCaseProvider)(
-        categoryId: scope.categoryId,
-        page: _page + 1,
-      );
+      final DishesPage next = scope.popular
+          ? await ref.read(getPopularDishesUseCaseProvider)(page: _page + 1)
+          : await ref.read(getDishesUseCaseProvider)(
+              categoryId: scope.categoryId,
+              page: _page + 1,
+            );
       _page = next.page;
       state = DishesListState(
         scope: scope,

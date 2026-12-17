@@ -37,6 +37,9 @@ abstract interface class CatalogRepository {
     int pageSize = 20,
   });
 
+  /// One page of the dishes ranked by real orders.
+  Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20});
+
   /// The food categories shown as chips on Home.
   Future<List<Category>> fetchCategories();
 }

@@ -79,6 +79,12 @@ class FakeCatalogRepository implements CatalogRepository {
       );
 
   @override
+  Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20}) =>
+      Future<DishesPage>.value(
+        const DishesPage(items: <Dish>[], page: 1, hasMore: false),
+      );
+
+  @override
   Future<List<Category>> fetchCategories() =>
       Future<List<Category>>.value(const <Category>[]);
 

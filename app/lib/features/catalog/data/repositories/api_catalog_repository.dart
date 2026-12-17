@@ -206,6 +206,23 @@ class ApiCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20}) async {
+    final Map<String, dynamic> json = await _client.get(
+      '/user/dishes/popular?page=$page&pageSize=$pageSize',
+    );
+    final Map<String, dynamic> meta =
+        (json['meta'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final int totalPages = (meta['totalPages'] as num?)?.toInt() ?? page;
+    return DishesPage(
+      items: _list(json.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      page: page,
+      hasMore: page < totalPages,
+    );
+  }
+
+  @override
   Future<List<Category>> fetchCategories() async {
     final Map<String, dynamic> json = await _client.get('/user/categories');
     return _list(json.putIfAbsent('items', () => <dynamic>[]))

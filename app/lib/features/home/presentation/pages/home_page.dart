@@ -127,6 +127,7 @@ class HomePage extends ConsumerWidget {
                       AppRoutes.dishes,
                       arguments: const DishesScope(
                         title: AppStrings.popularDishes,
+                        popular: true,
                       ),
                     ),
                   ),

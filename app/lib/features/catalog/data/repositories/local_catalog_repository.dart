@@ -120,6 +120,10 @@ class LocalCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20}) =>
+      fetchDishes(page: page, pageSize: pageSize);
+
+  @override
   Future<List<Category>> fetchCategories() async =>
       LocalCatalogData.categories;
 }
