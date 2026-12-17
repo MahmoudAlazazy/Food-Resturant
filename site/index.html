@@ -61,8 +61,7 @@
 
 <main id="top">
   <section class="hero">
-    <img class="hero-image" src="assets/img/hero.jpg" alt="طبق بيتزا طازة من مطاعم مدار فود">
-    <div class="hero-overlay"></div>
+    <div class="hero-media"><img class="hero-image" src="assets/img/hero.jpg" alt="سفرة فيها أطباق من مطاعم مدار فود"><div class="hero-overlay"></div></div>
     <div class="hero-content">
       <div class="hero-text">
         <h1 class="hero-title">اطلب أكل بيتك من مطاعم المدينة لحد باب البيت</h1>
@@ -84,28 +83,19 @@
         <div class="search-inner">
           <label class="search-field">
             <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
-            <span class="sf-body">
-              <span class="sf-label">نوع الطبق</span>
-              <select id="fCuisine"><option value="">اختر النوع</option></select>
-            </span>
+            <span class="sf-body"><select id="fCuisine" aria-label="نوع الطبق"><option value="">نوع الطبق</option></select></span>
           </label>
           <label class="search-field">
             <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
-            <span class="sf-body">
-              <span class="sf-label">اختر المطعم</span>
-              <select id="fRestaurant"><option value="">كل المطاعم</option></select>
-            </span>
+            <span class="sf-body"><select id="fRestaurant" aria-label="المطعم"><option value="">اختر المطعم</option></select></span>
           </label>
           <label class="search-field">
             <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-            <span class="sf-body">
-              <span class="sf-label">اختر المدينة</span>
-              <select id="fCity"><option value="">كل المدن</option></select>
-            </span>
+            <span class="sf-body"><select id="fCity" aria-label="المدينة"><option value="">اختر المدينة</option></select></span>
           </label>
           <div class="search-field price-field">
             <span class="sf-body">
-              <span class="sf-label">السعر</span>
+              <span class="price-label">السعر</span>
               <span class="price-row">
                 <input type="number" id="fMin" placeholder="من" min="0" inputmode="numeric">
                 <span class="price-sep">:</span>
@@ -305,8 +295,8 @@
           <button class="tab" data-tab="restaurants">مطاعم</button>
         </div>
         <div class="blog-grid">
-          <div class="blog-list" id="blogList"></div>
           <article class="blog-feature" id="blogFeature"></article>
+          <div class="blog-list" id="blogList"></div>
         </div>
       </div>
     </div>
