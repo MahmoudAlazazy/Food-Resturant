@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_logo.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../onboarding/data/onboarding_storage.dart';
 
@@ -17,6 +14,9 @@ import '../../../onboarding/data/onboarding_storage.dart';
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
+  /// The art the owner sent for this screen.
+  static const String art = 'assets/images/splash_art.jpg';
+
   @override
   ConsumerState<SplashPage> createState() => _SplashPageState();
 }
@@ -25,17 +25,31 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   static const Duration _hold = Duration(milliseconds: 1500);
 
   Timer? _timer;
+  bool _artReady = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(_hold, _decide);
+    // The image needs a mounted element to decode against.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  /// Waits for the art to be decoded before the hold starts, so the screen is
+  /// never seen empty, and holds the same way whether the image is cached or
+  /// not.
+  Future<void> _start() async {
+    await precacheImage(const AssetImage(SplashPage.art), context);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _artReady = true);
+    _timer = Timer(_hold, _decide);
   }
 
   Future<void> _decide() async {
@@ -65,29 +79,38 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.1),
-            radius: 0.9,
-            colors: <Color>[Color(0x3312B96B), AppColors.background],
-            stops: <double>[0, 0.55],
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const AppLogo(iconSize: 62, textSize: 34),
-              const SizedBox(height: 14),
-              Text(
-                AppStrings.authHeadline.replaceAll('\n', ' '),
-                style: AppTypography.body,
-              ),
-            ],
-          ),
+      body: AnimatedOpacity(
+        opacity: _artReady ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: const SplashArt(),
+      ),
+    );
+  }
+}
+
+/// The splash art, edge to edge at every window shape.
+///
+/// The picture is portrait with the food along the bottom, so it fills the
+/// screen (never a band) and is anchored to the bottom: a wide window keeps
+/// the food and gives up the empty top of the art, a tall one gives up a
+/// sliver of the sides. Nothing is ever stretched.
+class SplashArt extends StatelessWidget {
+  const SplashArt({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        image: DecorationImage(
+          image: AssetImage(SplashPage.art),
+          fit: BoxFit.cover,
+          alignment: Alignment.bottomCenter,
+          filterQuality: FilterQuality.medium,
         ),
       ),
+      child: SizedBox.expand(),
     );
   }
 }
