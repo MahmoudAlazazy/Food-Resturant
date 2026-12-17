@@ -44,8 +44,12 @@ planned as (
   select
     pooled.id,
     pooled.image,
-    '/pool/' || pooled.dir || '/' ||
-      pool.files[(1 + ((pooled.seq - 1) % array_length(pool.files, 1)))::int] as wanted
+    regexp_replace(
+      pooled.image,
+      '/pool/[^/]+/[^/?#]+$',
+      '/pool/' || pooled.dir || '/' ||
+        pool.files[(1 + ((pooled.seq - 1) % array_length(pool.files, 1)))::int]
+    ) as wanted
   from pooled
   join pool on pool.dir = pooled.dir
 )
