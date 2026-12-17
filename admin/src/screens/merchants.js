@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=6';
-import { session } from '../session.js?v=6';
-import * as ui from '../ui.js?v=6';
-import * as fmt from '../format.js?v=6';
+import { request } from '../api.js?v=7';
+import { session } from '../session.js?v=7';
+import * as ui from '../ui.js?v=7';
+import * as fmt from '../format.js?v=7';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
-import { store, loadCatalog, loadGovernorates } from '../store.js?v=6';
+import { store, loadCatalog, loadGovernorates } from '../store.js?v=7';
 
 const merchantState = { rows: [], q: '', page: 1, pageSize: 8, fromAdmin: false, error: null };
 
@@ -62,6 +62,9 @@ export function render() {
   const total = merchantState.rows.length;
   const count = merchantCount();
   const pages = Math.max(1, Math.ceil(count / merchantState.pageSize));
+  if (merchantState.page > pages) merchantState.page = pages;
+  const rangeStart = count ? (merchantState.page - 1) * merchantState.pageSize + 1 : 0;
+  const rangeEnd = Math.min(merchantState.page * merchantState.pageSize, count);
   return `
     ${heading('Merchants', merchantState.fromAdmin ? `${nf(total)} merchants on the platform` : `${nf(total)} merchants in the public catalog`,
       ICON.merchants,
@@ -80,10 +83,10 @@ export function render() {
         <tbody id="merchant-rows">${merchantRowsHtml()}</tbody></table>
       <div class="table-empty" id="merchant-empty"${count ? ' class-hidden' : ''}>${emptyState('No merchants match that search.', 'Clear the search to see the full list.', '')}</div>
       <div class="pager">
-        <div class="info" id="merchant-range">Showing <b>${count ? 1 : 0}–${Math.min(merchantState.pageSize, count)}</b> of <b>${nf(count)}</b> merchants</div>
+        <div class="info" id="merchant-range">Showing <b>${rangeStart}–${rangeEnd}</b> of <b>${nf(count)}</b> merchants</div>
         <div class="sp"></div>
-        <div class="pg" id="m-prev">‹</div><div class="pg on" id="m-page">${merchantState.page}</div><div class="pg" id="m-next">›</div>
-        <span class="info" style="margin-left:8px">page ${merchantState.page} of ${pages}</span>
+        <div class="pg${merchantState.page > 1 ? '' : ' mut'}" id="m-prev">‹</div><div class="pg on" id="m-page">${merchantState.page}</div><div class="pg${merchantState.page < pages ? '' : ' mut'}" id="m-next">›</div>
+        <span class="info" id="merchant-pages" style="margin-left:8px">page ${merchantState.page} of ${pages}</span>
       </div>
     </div>`;
 }
@@ -94,25 +97,36 @@ export function bind() {
   const count = document.getElementById('merchant-count');
   const range = document.getElementById('merchant-range');
   const pageEl = document.getElementById('m-page');
-  const refresh = () => {
-    merchantState.page = 1;
-    rows.innerHTML = merchantRowsHtml();
+  const pagesEl = document.getElementById('merchant-pages');
+  const prevEl = document.getElementById('m-prev');
+  const nextEl = document.getElementById('m-next');
+  // resetPage: a new search starts on page 1; paging keeps the page it moved to.
+  const refresh = (resetPage) => {
+    if (resetPage) merchantState.page = 1;
     const n = merchantCount();
+    const pages = Math.max(1, Math.ceil(n / merchantState.pageSize));
+    if (merchantState.page > pages) merchantState.page = pages;
+    rows.innerHTML = merchantRowsHtml();
     const tableEl = document.getElementById('merchant-table');
     const emptyEl = document.getElementById('merchant-empty');
     if (tableEl) tableEl.classList.toggle('class-hidden', !n);
     if (emptyEl) emptyEl.classList.toggle('class-hidden', !!n);
     count.textContent = `${nf(n)} results${merchantState.fromAdmin ? ' · suspended merchants stop taking orders immediately' : ''}`;
-    range.innerHTML = `Showing <b>${n ? 1 : 0}–${Math.min(merchantState.pageSize, n)}</b> of <b>${nf(n)}</b> merchants`;
+    const start = n ? (merchantState.page - 1) * merchantState.pageSize + 1 : 0;
+    const end = Math.min(merchantState.page * merchantState.pageSize, n);
+    range.innerHTML = `Showing <b>${start}–${end}</b> of <b>${nf(n)}</b> merchants`;
     pageEl.textContent = merchantState.page;
+    if (pagesEl) pagesEl.textContent = `page ${merchantState.page} of ${pages}`;
+    if (prevEl) prevEl.classList.toggle('mut', merchantState.page <= 1);
+    if (nextEl) nextEl.classList.toggle('mut', merchantState.page >= pages);
   };
-  if (search) search.addEventListener('input', (e) => { merchantState.q = e.target.value; refresh(); });
-  document.getElementById('m-prev').addEventListener('click', () => {
-    if (merchantState.page > 1) { merchantState.page -= 1; refresh(); }
+  if (search) search.addEventListener('input', (e) => { merchantState.q = e.target.value; refresh(true); });
+  if (prevEl) prevEl.addEventListener('click', () => {
+    if (merchantState.page > 1) { merchantState.page -= 1; refresh(false); }
   });
-  document.getElementById('m-next').addEventListener('click', () => {
+  if (nextEl) nextEl.addEventListener('click', () => {
     const pages = Math.max(1, Math.ceil(merchantCount() / merchantState.pageSize));
-    if (merchantState.page < pages) { merchantState.page += 1; refresh(); }
+    if (merchantState.page < pages) { merchantState.page += 1; refresh(false); }
   });
   document.getElementById('export-merchants').addEventListener('click', () => {
     const q = merchantState.q.trim().toLowerCase();

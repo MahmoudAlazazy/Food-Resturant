@@ -1,15 +1,15 @@
 /* The route table and the render cycle: load, render, bind. */
-import { session } from './session.js?v=6';
-import { shell, bindChrome } from './shell.js?v=6';
-import { loadStats } from './store.js?v=6';
-import { esc } from './format.js?v=6';
-import { setPainter } from './view.js?v=6';
-import * as login from './screens/login.js?v=6';
-import * as overview from './screens/overview.js?v=6';
-import * as merchants from './screens/merchants.js?v=6';
-import * as customers from './screens/customers.js?v=6';
-import * as messages from './screens/messages.js?v=6';
-import * as pages from './screens/pages.js?v=6';
+import { session } from './session.js?v=7';
+import { shell, bindChrome } from './shell.js?v=7';
+import { loadStats } from './store.js?v=7';
+import { esc } from './format.js?v=7';
+import { setPainter } from './view.js?v=7';
+import * as login from './screens/login.js?v=7';
+import * as overview from './screens/overview.js?v=7';
+import * as merchants from './screens/merchants.js?v=7';
+import * as customers from './screens/customers.js?v=7';
+import * as messages from './screens/messages.js?v=7';
+import * as pages from './screens/pages.js?v=7';
 
 const app = document.getElementById('app');
 

@@ -1,8 +1,8 @@
 /* The panel's frame: sidebar, top bar, owner card. */
-import { session } from './session.js?v=6';
-import * as ui from './ui.js?v=6';
-import * as fmt from './format.js?v=6';
-import { store } from './store.js?v=6';
+import { session } from './session.js?v=7';
+import * as ui from './ui.js?v=7';
+import * as fmt from './format.js?v=7';
+import { store } from './store.js?v=7';
 
 const { ICON, mark } = ui;
 const { nf, esc } = fmt;
