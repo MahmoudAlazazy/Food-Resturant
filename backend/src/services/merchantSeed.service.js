@@ -41,6 +41,37 @@ function placeOf(merchant) {
 }
 
 const dishImage = (file) => `${config.publicBaseUrl}/images/dishes/${file}`;
+
+/**
+ * Which pictures a dish of each food type may use. A dish only ever draws from
+ * its own type, and a type with no photograph falls back to its own neutral
+ * placeholder rather than to another dish's picture. Add a real photo to the
+ * list and the next seed starts using it.
+ */
+const DISH_IMAGES = {
+  pizza: ['margherita.jpg', 'tikka-pizza.jpg', 'mushroom-pizza.jpg', 'pizza-31-special.jpg'],
+  pasta: ['carbonara.jpg', 'arrabbiata.jpg', 'patio-pasta.jpg', 'noodles-bowl.jpg'],
+  salad: ['caesar-salad.jpg', 'greek-salad.jpg'],
+  grill: ['grilled-chicken.jpg', 'mixed-grill.jpg'],
+  sandwich: ['beef-shawarma.jpg', 'chicken-shawarma.jpg', 'patio-burger.jpg'],
+  egyptian: ['couscous.jpg', 'chakhchoukha.jpg'],
+  burger: ['patio-burger.jpg'],
+  bread: ['garlic-bread.jpg'],
+  // No photograph ships for these kinds yet, so they get a neutral picture of
+  // their own kind instead of a savoury dish that is not theirs.
+  drink: ['neutral-drink.png'],
+  coffee: ['neutral-coffee.png'],
+  dessert: ['neutral-dessert.png'],
+  fried: ['neutral-food.png'],
+};
+
+const NEUTRAL = 'neutral-food.png';
+
+/** The picture for the nth dish of a type. */
+const imageForType = (type, index = 0) => {
+  const pool = DISH_IMAGES[type] ?? [NEUTRAL];
+  return dishImage(pool[index % pool.length]);
+};
 const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}`;
 
 /**
@@ -75,7 +106,7 @@ function seed() {
           id: categoryId,
           name: category.name,
           icon: 'food',
-          image: dishImage(category.image),
+          image: imageForType(category.type),
           description: '',
           isActive: true,
           restaurantId,
@@ -83,9 +114,9 @@ function seed() {
         });
         created.categories += 1;
       }
-      for (const dish of category.dishes) {
+      category.dishes.forEach((dish, dishIndex) => {
         const dishId = `${categoryId}-${slug(dish.name)}`;
-        if (catalogRepository.dishById(dishId)) continue;
+        if (catalogRepository.dishById(dishId)) return;
         catalogWritesRepository.insertDish({
           id: dishId,
           restaurantId,
@@ -96,7 +127,7 @@ function seed() {
           rating: 0,
           ratingCount: 0,
           description: dish.description,
-          image: dishImage(dish.image),
+          image: imageForType(category.type, dishIndex),
           isAvailable: true,
           discountPercent: 0,
           stockQuantity: 25,
@@ -110,7 +141,7 @@ function seed() {
         });
         dishIds.push(dishId);
         created.dishes += 1;
-      }
+      });
     }
     // GET /restaurants/:id builds its menu from dishIds, so the record has to
     // carry them, exactly like the demo restaurants that ship with the seed.
@@ -129,4 +160,4 @@ function seedIfEmpty() {
   return seed();
 }
 
-module.exports = { seed, seedIfEmpty, DEMO_PASSWORD };
+module.exports = { seed, seedIfEmpty, DEMO_PASSWORD, DISH_IMAGES, imageForType };

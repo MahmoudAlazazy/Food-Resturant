@@ -5,8 +5,9 @@
  * categories and menu. Both the boot seed and the manual re-seed read this
  * file, so the two can never drift apart.
  *
- * Images point at the static files in public/images/dishes, which ship with
- * the API and therefore survive an in-memory restart.
+ * Every category carries a food type, and a dish draws its picture from that
+ * type alone (see DISH_IMAGES in merchantSeed.service). A dish never borrows
+ * another kind's photo: a juice cannot end up with a pizza on its card.
  */
 const MERCHANTS = [
   {
@@ -21,6 +22,7 @@ const MERCHANTS = [
     categories: [
       {
         name: 'Pizza',
+        type: 'pizza',
         image: 'margherita.jpg',
         dishes: [
           { name: 'Margherita', price: 140, image: 'margherita.jpg', description: 'Tomato sauce, mozzarella and fresh basil.' },
@@ -33,6 +35,7 @@ const MERCHANTS = [
       },
       {
         name: 'Pasta',
+        type: 'pasta',
         image: 'carbonara.jpg',
         dishes: [
           { name: 'Penne Arrabbiata', price: 130, image: 'arrabbiata.jpg', description: 'Penne in spicy tomato sauce with garlic.' },
@@ -43,6 +46,7 @@ const MERCHANTS = [
       },
       {
         name: 'Salads',
+        type: 'salad',
         image: 'caesar-salad.jpg',
         dishes: [
           { name: 'Caesar Salad', price: 130, image: 'caesar-salad.jpg', description: 'Romaine, parmesan, croutons and caesar dressing.' },
@@ -52,6 +56,7 @@ const MERCHANTS = [
       },
       {
         name: 'Desserts',
+        type: 'dessert',
         image: 'patio-pasta.jpg',
         dishes: [
           { name: 'Tiramisu', price: 115, image: 'patio-pasta.jpg', description: 'Coffee soaked sponge with mascarpone.' },
@@ -73,6 +78,7 @@ const MERCHANTS = [
     categories: [
       {
         name: 'Grill',
+        type: 'grill',
         image: 'mixed-grill.jpg',
         dishes: [
           { name: 'Mixed Grill', price: 380, image: 'mixed-grill.jpg', description: 'Kofta, shish tawook and lamb chops with rice.' },
@@ -83,6 +89,7 @@ const MERCHANTS = [
       },
       {
         name: 'Sandwiches',
+        type: 'sandwich',
         image: 'beef-shawarma.jpg',
         dishes: [
           { name: 'Beef Shawarma', price: 85, image: 'beef-shawarma.jpg', description: 'Shawarma beef, tahini and pickles in baladi bread.' },
@@ -94,6 +101,7 @@ const MERCHANTS = [
       },
       {
         name: 'Koshary',
+        type: 'egyptian',
         image: 'couscous.jpg',
         dishes: [
           { name: 'Koshary Small', price: 45, image: 'couscous.jpg', description: 'Rice, lentils, pasta and chickpeas with tomato sauce.' },
@@ -104,6 +112,7 @@ const MERCHANTS = [
       },
       {
         name: 'Rice & Pasta',
+        type: 'egyptian',
         image: 'patio-pasta.jpg',
         dishes: [
           { name: 'Rice with Chicken', price: 130, image: 'grilled-chicken.jpg', description: 'Baked rice with chicken and nuts.' },
@@ -125,6 +134,7 @@ const MERCHANTS = [
     categories: [
       {
         name: 'Fried Chicken',
+        type: 'fried',
         image: 'grilled-chicken.jpg',
         dishes: [
           { name: 'Fried Chicken 4 Pieces', price: 180, image: 'grilled-chicken.jpg', description: 'Crispy fried chicken with fries and coleslaw.' },
@@ -135,6 +145,7 @@ const MERCHANTS = [
       },
       {
         name: 'Burger',
+        type: 'burger',
         image: 'patio-burger.jpg',
         dishes: [
           { name: 'Beef Burger Classic', price: 120, image: 'patio-burger.jpg', description: 'Beef patty, cheddar, lettuce and house sauce.' },
@@ -145,6 +156,7 @@ const MERCHANTS = [
       },
       {
         name: 'Sandwiches',
+        type: 'sandwich',
         image: 'chicken-shawarma.jpg',
         dishes: [
           { name: 'Chicken Fillet Sandwich', price: 70, image: 'chicken-shawarma.jpg', description: 'Grilled chicken fillet with lettuce and mayo.' },
@@ -154,6 +166,7 @@ const MERCHANTS = [
       },
       {
         name: 'Cold Drinks',
+        type: 'drink',
         image: 'caesar-salad.jpg',
         dishes: [
           { name: 'Lemon Mint', price: 40, image: 'caesar-salad.jpg', description: 'Fresh lemon juice with mint and ice.' },
@@ -175,6 +188,7 @@ const MERCHANTS = [
     categories: [
       {
         name: 'Desserts',
+        type: 'dessert',
         image: 'garlic-bread.jpg',
         dishes: [
           { name: 'Baklava Plate', price: 120, image: 'garlic-bread.jpg', description: 'Pistachio baklava with honey syrup.' },
@@ -186,6 +200,7 @@ const MERCHANTS = [
       },
       {
         name: 'Hot Drinks',
+        type: 'coffee',
         image: 'chakhchoukha.jpg',
         dishes: [
           { name: 'Turkish Coffee', price: 35, image: 'chakhchoukha.jpg', description: 'Finely ground coffee brewed on the stove.' },
@@ -196,6 +211,7 @@ const MERCHANTS = [
       },
       {
         name: 'Cold Drinks',
+        type: 'drink',
         image: 'greek-salad.jpg',
         dishes: [
           { name: 'Iced Latte', price: 65, image: 'greek-salad.jpg', description: 'Espresso with cold milk over ice.' },
@@ -204,6 +220,7 @@ const MERCHANTS = [
       },
       {
         name: 'Juices',
+        type: 'drink',
         image: 'arrabbiata.jpg',
         dishes: [
           { name: 'Orange Juice', price: 45, image: 'arrabbiata.jpg', description: 'Freshly squeezed orange juice.' },
