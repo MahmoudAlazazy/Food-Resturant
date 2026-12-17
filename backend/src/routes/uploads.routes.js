@@ -3,8 +3,10 @@
 const { Router } = require('express');
 const multer = require('multer');
 const config = require('../config');
-const { store } = require('../repositories/store');
+const uploadsRepository = require('../repositories/uploads.repository');
+const persist = require('../db/persist');
 const restaurantAuth = require('../middleware/restaurantAuth');
+const asyncHandler = require('../middleware/asyncHandler');
 const ApiError = require('../errors/ApiError');
 
 const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -15,7 +17,7 @@ const upload = multer({
 
 const router = Router();
 
-/** Product images. Kept in memory with the rest of the demo store. */
+/** Product images, kept in the database so they survive a deploy. */
 router.post('/uploads', restaurantAuth, (req, res, next) => {
   upload.single('file')(req, res, (error) => {
     if (error) {
@@ -39,7 +41,9 @@ router.post('/uploads', restaurantAuth, (req, res, next) => {
     }
     const id = `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     const extension = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg';
-    store.uploads[id] = { body: file.buffer, type: file.mimetype, name: `${id}.${extension}` };
+    const stored = { body: file.buffer, type: file.mimetype, name: `${id}.${extension}` };
+    uploadsRepository.insert(id, stored);
+    persist.saveUpload(id, stored);
     return res.status(201).json({
       data: {
         url: `${config.publicBaseUrl}${config.apiPrefix}/uploads/${id}.${extension}`,
@@ -52,15 +56,18 @@ router.post('/uploads', restaurantAuth, (req, res, next) => {
   });
 });
 
-router.get('/uploads/:file', (req, res) => {
-  const id = String(req.params.file).split('.')[0];
-  const stored = store.uploads[id];
-  if (!stored) {
-    return res.status(404).json({ error: { code: 'upload_not_found', message: 'No such upload' } });
-  }
-  res.set('Content-Type', stored.type);
-  res.set('Cache-Control', 'public, max-age=86400');
-  return res.send(stored.body);
-});
+router.get(
+  '/uploads/:file',
+  asyncHandler(async (req, res) => {
+    const id = String(req.params.file).split('.')[0];
+    const stored = await uploadsRepository.byId(id);
+    if (!stored) {
+      return res.status(404).json({ error: { code: 'upload_not_found', message: 'No such upload' } });
+    }
+    res.set('Content-Type', stored.type);
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.send(stored.body);
+  }),
+);
 
 module.exports = router;

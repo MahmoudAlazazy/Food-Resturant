@@ -1,6 +1,7 @@
 'use strict';
 
 const { store, emptyAccount } = require('./store');
+const persist = require('../db/persist');
 
 /** The accounts that can sign in. Only the password hash is ever stored. */
 const usersRepository = {
@@ -23,6 +24,9 @@ const usersRepository = {
     store.nextUserId += 1;
     store.users = [...store.users, user];
     store.accounts[user.id] = emptyAccount(user);
+    persist.saveUser(user);
+    persist.saveAccount(user.id, store.accounts[user.id].profile);
+    persist.saveCounter('nextUserId', store.nextUserId);
     return user;
   },
 };

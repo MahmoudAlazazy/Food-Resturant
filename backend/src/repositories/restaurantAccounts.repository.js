@@ -1,6 +1,7 @@
 'use strict';
 
 const { store } = require('./store');
+const persist = require('../db/persist');
 
 /** Restaurant accounts that can manage the catalog. Only the hash is stored. */
 const restaurantAccountsRepository = {
@@ -25,6 +26,8 @@ const restaurantAccountsRepository = {
     };
     store.nextRestaurantAccountId += 1;
     store.restaurantAccounts = [...store.restaurantAccounts, account];
+    persist.saveRestaurantAccount(account);
+    persist.saveCounter('nextRestaurantAccountId', store.nextRestaurantAccountId);
     return account;
   },
 };

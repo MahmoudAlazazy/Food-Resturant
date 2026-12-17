@@ -1,6 +1,7 @@
 'use strict';
 
 const { store } = require('./store');
+const persist = require('../db/persist');
 
 /** Every read the catalog needs. No filtering rules live here. */
 const catalogRepository = {
@@ -29,6 +30,7 @@ const catalogRepository = {
       dishIds: [],
     };
     store.restaurants = [...store.restaurants, restaurant];
+    persist.saveRestaurant(restaurant, 'last');
     return restaurant;
   },
   restaurantById(id) {

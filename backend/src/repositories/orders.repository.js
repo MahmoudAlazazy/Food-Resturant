@@ -1,6 +1,7 @@
 'use strict';
 
 const { store } = require('./store');
+const persist = require('../db/persist');
 const ApiError = require('../errors/ApiError');
 
 /** The orders and the cart of one account. */
@@ -40,11 +41,13 @@ const ordersRepository = {
       return null;
     }
     order.status = status;
+    persist.saveOrder(userId, order);
     return order;
   },
   insert(userId, order) {
     const account = this.account(userId);
     account.orders = [order, ...account.orders];
+    persist.saveOrder(userId, order);
     return order;
   },
   cart(userId) {
@@ -53,6 +56,7 @@ const ordersRepository = {
   setCart(userId, lines) {
     const account = this.account(userId);
     account.cart = lines;
+    persist.saveCart(userId, lines);
     return account.cart;
   },
 };

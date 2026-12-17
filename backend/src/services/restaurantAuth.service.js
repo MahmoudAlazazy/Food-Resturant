@@ -3,6 +3,7 @@
 const restaurantAccountsRepository = require('../repositories/restaurantAccounts.repository');
 const catalogRepository = require('../repositories/catalog.repository');
 const { store } = require('../repositories/store');
+const persist = require('../db/persist');
 const passwordService = require('./password.service');
 const tokenService = require('./token.service');
 const ApiError = require('../errors/ApiError');
@@ -27,6 +28,7 @@ const restaurantAuthService = {
     // with the seeded restaurants the shopper app ships with.
     const restaurantId = `restaurant-owner-${store.nextRestaurantId}`;
     store.nextRestaurantId += 1;
+    persist.saveCounter('nextRestaurantId', store.nextRestaurantId);
     catalogRepository.insertRestaurant({ id: restaurantId, name: restaurantName });
     const account = restaurantAccountsRepository.insert({
       email,

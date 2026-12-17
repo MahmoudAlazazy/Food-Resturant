@@ -1,6 +1,7 @@
 'use strict';
 
 const { store } = require('./store');
+const persist = require('../db/persist');
 const ApiError = require('../errors/ApiError');
 
 /** Profile, addresses and cards of one account. */
@@ -18,6 +19,7 @@ const accountRepository = {
   updateProfile(userId, patch) {
     const account = this.account(userId);
     account.profile = { ...account.profile, ...patch };
+    persist.saveAccount(userId, account.profile);
     return account.profile;
   },
   addresses(userId) {
@@ -52,6 +54,7 @@ const accountRepository = {
       this.markDefault(account, address);
     }
     account.addresses.push(address);
+    this.saveAddresses(userId, account);
     return address;
   },
   updateAddress(userId, addressId, patch) {
@@ -65,14 +68,23 @@ const accountRepository = {
       // default address would leave checkout with nothing to preselect.
       address.isDefault = true;
     }
+    this.saveAddresses(userId, account);
     return address;
   },
   deleteAddress(userId, addressId) {
     const account = this.account(userId);
     const address = this.address(userId, addressId);
     account.addresses = account.addresses.filter((row) => row.id !== addressId);
+    persist.deleteAddress(userId, addressId);
     if (address.isDefault && account.addresses.length > 0) {
       this.markDefault(account, account.addresses[0]);
+    }
+    this.saveAddresses(userId, account);
+  },
+  /** A default change touches several rows, so every address of the account is written. */
+  saveAddresses(userId, account) {
+    for (const row of account.addresses) {
+      persist.saveAddress(userId, row);
     }
   },
   /** Makes one address the default and clears the flag on the others. */
@@ -106,14 +118,22 @@ const accountRepository = {
     } else if (patch.isDefault === false && method.isDefault) {
       method.isDefault = true;
     }
+    this.savePaymentMethods(userId, account);
     return method;
   },
   deletePaymentMethod(userId, paymentMethodId) {
     const account = this.account(userId);
     const method = this.paymentMethod(userId, paymentMethodId);
     account.paymentMethods = account.paymentMethods.filter((row) => row.id !== paymentMethodId);
+    persist.deletePaymentMethod(userId, paymentMethodId);
     if (method.isDefault && account.paymentMethods.length > 0) {
       this.markDefaultPayment(account, account.paymentMethods[0]);
+    }
+    this.savePaymentMethods(userId, account);
+  },
+  savePaymentMethods(userId, account) {
+    for (const row of account.paymentMethods) {
+      persist.savePaymentMethod(userId, row);
     }
   },
   markDefaultPayment(account, method) {
@@ -137,6 +157,7 @@ const accountRepository = {
       isDefault: account.paymentMethods.length === 0,
     };
     account.paymentMethods.push(paymentMethod);
+    persist.savePaymentMethod(userId, paymentMethod);
     return paymentMethod;
   },
 };

@@ -7,6 +7,7 @@ const config = require('./config');
 const routes = require('./routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const persistenceBarrier = require('./middleware/persistenceBarrier');
 const openapi = require('./docs/openapi');
 const docsPage = require('./docs/page');
 
@@ -16,6 +17,8 @@ function createApp() {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '200kb' }));
   app.use(cors({ origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',') }));
+  // A write is answered only after Postgres has it.
+  app.use(persistenceBarrier);
 
   // The seed points every image at this folder, so the app never depends on a
   // domain it does not control.

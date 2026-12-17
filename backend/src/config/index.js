@@ -30,6 +30,9 @@ const config = Object.freeze({
   // usable; production must set it, and the server warns when it does not.
   jwtSecret: process.env.JWT_SECRET ?? 'madar-food-development-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
+  // Postgres. Empty means no database: the API runs on the in-memory seed, which
+  // is how the tests run. Production sets it and the store is hydrated from it.
+  databaseUrl: process.env.DATABASE_URL ?? '',
 });
 
 module.exports = config;
