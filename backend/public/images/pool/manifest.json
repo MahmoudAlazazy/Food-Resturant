@@ -1,146 +1,86 @@
 {
-  "generatedAt": "2026-12-17T02:15:50.346Z",
+  "generatedAt": "2026-12-17T02:52:19.719Z",
   "types": {
     "pizza": [
       {
-        "file": "commons-1.jpg",
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "Mmm... Pizza Margherita",
+        "licence": "by 2.0",
+        "author": "jeffreyw",
+        "page": "https://www.flickr.com/photos/7927684@N03/9235473304"
+      },
+      {
+        "file": "photo-2.jpg",
         "source": "wikimedia",
-        "title": "File:Pizza slice (1).jpg",
-        "licence": "Public domain",
-        "author": "Renee Comet (Photographer)",
-        "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_(1).jpg"
+        "title": "Eq it-na pizza-margherita sep2005 sml",
+        "licence": "by-sa 3.0",
+        "author": "Valerio Capello at English Wikipedia",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=372337"
       },
       {
-        "file": "commons-2.jpg",
+        "file": "photo-3.jpg",
+        "source": "flickr",
+        "title": "Brandi Pizza Margherita",
+        "licence": "by-sa 2.0",
+        "author": "Ozchin",
+        "page": "https://www.flickr.com/photos/95268887@N00/281406925"
+      },
+      {
+        "file": "photo-4.jpg",
+        "source": "flickr",
+        "title": "Pizza Margherita",
+        "licence": "by-sa 2.0",
+        "author": "Ferruccio Zanone",
+        "page": "https://www.flickr.com/photos/74903273@N05/10534349876"
+      },
+      {
+        "file": "photo-5.jpg",
         "source": "wikimedia",
-        "title": "File:Cauliflower crust pizza slices (16863229380).jpg",
-        "licence": "CC BY-SA 2.0",
-        "author": "sunny mama",
-        "page": "https://commons.wikimedia.org/wiki/File:Cauliflower_crust_pizza_slices_(16863229380).jpg"
+        "title": "Pizza Margherita stu spivack",
+        "licence": "by-sa 2.0",
+        "author": "stu_spivack",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=64311081"
       },
       {
-        "file": "commons-3.jpg",
+        "file": "photo-6.jpg",
         "source": "wikimedia",
-        "title": "File:Fellini's Pizza, Roswell Rd, Atlanta, 2 slices Hawaiian.JPG",
-        "licence": "CC BY-SA 4.0",
-        "author": "Michael Rivera",
-        "page": "https://commons.wikimedia.org/wiki/File:Fellini%27s_Pizza,_Roswell_Rd,_Atlanta,_2_slices_Hawaiian.JPG"
+        "title": "Pizza Margherita ()",
+        "licence": "by-sa 4.0",
+        "author": "Lombroso",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=41882039"
       },
       {
-        "file": "commons-4.jpg",
-        "source": "wikimedia",
-        "title": "File:Pizza slice (2382761254).jpg",
-        "licence": "CC BY 2.0",
-        "author": "Glen Edelson from ATLANTA, USA",
-        "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_(2382761254).jpg"
+        "file": "photo-7.jpg",
+        "source": "flickr",
+        "title": "Pizza Margherita",
+        "licence": "by-sa 2.0",
+        "author": "matsuyuki",
+        "page": "https://www.flickr.com/photos/12173213@N00/533164931"
       },
       {
-        "file": "commons-5.jpg",
-        "source": "wikimedia",
-        "title": "File:Two pizza slices.jpg",
-        "licence": "CC0",
-        "author": "Douglas Perkins",
-        "page": "https://commons.wikimedia.org/wiki/File:Two_pizza_slices.jpg"
+        "file": "photo-8.jpg",
+        "source": "flickr",
+        "title": "Pizza Margherita",
+        "licence": "by 2.0",
+        "author": "TheHungryDudes",
+        "page": "https://www.flickr.com/photos/47854142@N04/4899673499"
       },
       {
-        "file": "commons-6.jpg",
-        "source": "wikimedia",
-        "title": "File:Buffalo slice and margherita slice.jpg",
-        "licence": "CC BY 2.0",
-        "author": "Afshin Darian",
-        "page": "https://commons.wikimedia.org/wiki/File:Buffalo_slice_and_margherita_slice.jpg"
+        "file": "photo-9.jpg",
+        "source": "flickr",
+        "title": "Pizza margherita",
+        "licence": "by 2.0",
+        "author": "Ruth and Dave",
+        "page": "https://www.flickr.com/photos/95142644@N00/8295320042"
       },
       {
-        "file": "commons-7.jpg",
-        "source": "wikimedia",
-        "title": "File:White slice and supreme slice.jpg",
-        "licence": "CC BY 2.0",
-        "author": "Afshin Darian",
-        "page": "https://commons.wikimedia.org/wiki/File:White_slice_and_supreme_slice.jpg"
-      },
-      {
-        "file": "commons-8.jpg",
-        "source": "wikimedia",
-        "title": "File:Pepperoni and chicken pesto pizza slices.jpg",
-        "licence": "CC BY 2.0",
-        "author": "The Pizza Review",
-        "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_and_chicken_pesto_pizza_slices.jpg"
-      },
-      {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:Red Baron Supreme Pizza By The Slice.jpg",
-        "licence": "CC BY-SA 2.0",
-        "author": "theimpulsivebuy",
-        "page": "https://commons.wikimedia.org/wiki/File:Red_Baron_Supreme_Pizza_By_The_Slice.jpg"
-      },
-      {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:Papa Ceo Pizza (2374602091).jpg",
-        "licence": "CC BY 2.0",
-        "author": "The Pizza Review",
-        "page": "https://commons.wikimedia.org/wiki/File:Papa_Ceo_Pizza_(2374602091).jpg"
-      },
-      {
-        "file": "repo-1.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/dish_margherita.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-2.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/menu_1.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-3.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/nearby_1.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-4.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/order_pizza.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-5.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/offer_pizza.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-6.jpg",
-        "source": "repo",
-        "origin": "app/assets/images/product_hero.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-7.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/margherita.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-8.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/mushroom-pizza.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-9.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/pizza-31-special.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-10.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/tikka-pizza.jpg",
-        "licence": "shipped with this repository"
+        "file": "photo-10.jpg",
+        "source": "flickr",
+        "title": "Vitta Pizza Margherita",
+        "licence": "by 2.0",
+        "author": "tvdxer",
+        "page": "https://www.flickr.com/photos/50711561@N00/13634059894"
       }
     ],
     "grill": [
@@ -925,248 +865,248 @@
     ],
     "dessert": [
       {
-        "file": "commons-1.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava close-up.jpg",
-        "licence": "Public domain",
-        "author": "Dori",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_close-up.jpg"
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "Chocolate cake slice",
+        "licence": "by-sa 2.0",
+        "author": "alexanderward12",
+        "page": "https://www.flickr.com/photos/15302763@N04/3159641584"
       },
       {
-        "file": "commons-3.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava and walnuts.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "Amymoni Skeibrok",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_and_walnuts.jpg"
+        "file": "photo-2.jpg",
+        "source": "flickr",
+        "title": "Chocolate Cake Slice",
+        "licence": "by 2.0",
+        "author": "Leslie Richards",
+        "page": "https://www.flickr.com/photos/14052937@N04/22011162965"
       },
       {
-        "file": "commons-4.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava cake.jpg",
-        "licence": "Public domain",
-        "author": "Andrew McMillan",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_cake.jpg"
+        "file": "photo-3.jpg",
+        "source": "flickr",
+        "title": "El Mole Ocho Chocolate Cake sliced",
+        "licence": "by 2.0",
+        "author": "TheHungryDudes",
+        "page": "https://www.flickr.com/photos/47854142@N04/6742879293"
       },
       {
-        "file": "commons-5.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava (6138972841).jpg",
-        "licence": "CC BY 2.0",
-        "author": "Leslie Seaton from Seattle, WA, USA",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_(6138972841).jpg"
+        "file": "photo-4.jpg",
+        "source": "rawpixel",
+        "title": "Chocolate Cake Slice image",
+        "licence": "cc0 1.0",
+        "author": "unknown",
+        "page": "https://www.rawpixel.com/image/5926110/photo-image-public-domain-food-chocolate"
       },
       {
-        "file": "commons-6.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava ALDI-Nord Juli 2016.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "GeoTrinity",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_Juli_2016.jpg"
+        "file": "photo-5.jpg",
+        "source": "rawpixel",
+        "title": "Free chocolate cake slice image",
+        "licence": "cc0 1.0",
+        "author": "unknown",
+        "page": "https://www.rawpixel.com/image/5916247/image-public-domain-food-chocolate"
       },
       {
-        "file": "commons-7.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava ALDI-Nord 04.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "GeoTrinity",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_04.jpg"
+        "file": "photo-6.jpg",
+        "source": "rawpixel",
+        "title": "Free chocolate cake slice plate",
+        "licence": "cc0 1.0",
+        "author": "unknown",
+        "page": "https://www.rawpixel.com/image/5924587/photo-image-background-public-domain-table"
       },
       {
-        "file": "commons-8.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava ALDI-Nord 03.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "GeoTrinity",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_03.jpg"
+        "file": "photo-7.jpg",
+        "source": "flickr",
+        "title": "Mmm... chocolate cake with peanut butter cream icing",
+        "licence": "by 2.0",
+        "author": "jeffreyw",
+        "page": "https://www.flickr.com/photos/7927684@N03/5860751835"
       },
       {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava ALDI-Nord 02.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "GeoTrinity",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_02.jpg"
+        "file": "photo-8.jpg",
+        "source": "flickr",
+        "title": "german chocolate birthday cake",
+        "licence": "by-sa 2.0",
+        "author": "ginnerobot",
+        "page": "https://www.flickr.com/photos/78011127@N00/3557547230"
       },
       {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:Baklava ALDI-Nord 01.jpg",
-        "licence": "CC BY-SA 3.0",
-        "author": "GeoTrinity",
-        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_01.jpg"
+        "file": "photo-9.jpg",
+        "source": "flickr",
+        "title": "Chocolate Peanut Butter Cake",
+        "licence": "by 2.0",
+        "author": "kimberlykv",
+        "page": "https://www.flickr.com/photos/87542849@N00/3340299288"
       },
       {
-        "file": "commons-11.jpg",
-        "source": "wikimedia",
-        "title": "File:52 Weeks - 652 Sweet.jpg",
-        "licence": "CC BY 2.0",
-        "author": "Matteo Paciotti",
-        "page": "https://commons.wikimedia.org/wiki/File:52_Weeks_-_652_Sweet.jpg"
+        "file": "photo-10.jpg",
+        "source": "flickr",
+        "title": "Triple-Chocolate Mousse Cake",
+        "licence": "by 2.0",
+        "author": "kimberlykv",
+        "page": "https://www.flickr.com/photos/87542849@N00/4222665114"
       }
     ],
     "drinks": [
       {
-        "file": "commons-1.jpg",
-        "source": "wikimedia",
-        "title": "File:Armenian Lemonade.JPG",
-        "licence": "CC BY-SA 4.0",
-        "author": "Pandukht",
-        "page": "https://commons.wikimedia.org/wiki/File:Armenian_Lemonade.JPG"
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "There's no better start in the day than with a fresh glass of orange juice! 😁😋🍊",
+        "licence": "by 2.0",
+        "author": "@yakobusan Jakob Montrasio",
+        "page": "https://www.flickr.com/photos/37803129@N00/22927732374"
       },
       {
-        "file": "commons-3.jpg",
+        "file": "photo-2.jpg",
         "source": "wikimedia",
-        "title": "File:Austrian lemonade.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Emna Mizouni",
-        "page": "https://commons.wikimedia.org/wiki/File:Austrian_lemonade.jpg"
-      },
-      {
-        "file": "commons-4.jpg",
-        "source": "wikimedia",
-        "title": "File:2019-09-07 15 29 37 Side view of a plastic cup filled with lemonade within Great Falls Park in Fairfax County, Virginia.jpg",
-        "licence": "CC BY-SA 4.0",
+        "title": "2021-10-10 08 12 00 A glass of orange juice at the Denny's in Kailua-Kona, Hawaii County, Hawaii",
+        "licence": "by-sa 4.0",
         "author": "Famartin",
-        "page": "https://commons.wikimedia.org/wiki/File:2019-09-07_15_29_37_Side_view_of_a_plastic_cup_filled_with_lemonade_within_Great_Falls_Park_in_Fairfax_County,_Virginia.jpg"
+        "page": "https://commons.wikimedia.org/w/index.php?curid=110885887"
       },
       {
-        "file": "commons-5.jpg",
+        "file": "photo-3.jpg",
         "source": "wikimedia",
-        "title": "File:2019-09-07 15 29 43 Top view of a plastic cup filled with lemonade within Great Falls Park in Fairfax County, Virginia.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Famartin",
-        "page": "https://commons.wikimedia.org/wiki/File:2019-09-07_15_29_43_Top_view_of_a_plastic_cup_filled_with_lemonade_within_Great_Falls_Park_in_Fairfax_County,_Virginia.jpg"
+        "title": "Glass of orange juice on a table with a child seated behind it indoors",
+        "licence": "by 2.0",
+        "author": "Shixart1985",
+        "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/203273590"
       },
       {
-        "file": "commons-8.jpg",
+        "file": "photo-4.jpg",
         "source": "wikimedia",
-        "title": "File:2020-03-05 19 54 23 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Famartin",
-        "page": "https://commons.wikimedia.org/wiki/File:2020-03-05_19_54_23_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+        "title": "Glass of orange juice",
+        "licence": "cc0 1.0",
+        "author": "Grandmaster Huon",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=157543729"
       },
       {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:2020-03-05 19 58 16 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Famartin",
-        "page": "https://commons.wikimedia.org/wiki/File:2020-03-05_19_58_16_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+        "file": "photo-5.jpg",
+        "source": "wordpress",
+        "title": "A plate of breaded croquettes topped with a wasabi and garnished with slices of fresh tuna and sesame seeds, served on a long blue dish. There is a glass of orange juice with ice beside the dish.",
+        "licence": "cc0 1.0",
+        "author": "Nilo Velez",
+        "page": "https://wordpress.org/photos/photo/4666660459/"
       },
       {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:2020-03-13 21 12 43 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Famartin",
-        "page": "https://commons.wikimedia.org/wiki/File:2020-03-13_21_12_43_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+        "file": "photo-6.jpg",
+        "source": "flickr",
+        "title": "fresh orange juice",
+        "licence": "by 2.0",
+        "author": "Daniel Wehner",
+        "page": "https://www.flickr.com/photos/33878790@N07/8394247611"
       },
       {
-        "file": "commons-11.jpg",
-        "source": "wikimedia",
-        "title": "File:Juices - Pho, Brighton 2026-08-14.jpg",
-        "licence": "CC0",
-        "author": "Andy Li",
-        "page": "https://commons.wikimedia.org/wiki/File:Juices_-_Pho,_Brighton_2026-08-14.jpg"
+        "file": "photo-7.jpg",
+        "source": "flickr",
+        "title": "Orange Juice",
+        "licence": "by 2.0",
+        "author": "DesheBoard",
+        "page": "https://www.flickr.com/photos/30458313@N03/3581306084"
       },
       {
-        "file": "commons-12.jpg",
-        "source": "wikimedia",
-        "title": "File:\" 13 - ITALY - Orange juice with ingredients 100% pure italian orange juice made in Italy - Tetra Pack descriptions in more languages for export.JPG",
-        "licence": "CC BY-SA 3.0 it",
-        "author": "Pava",
-        "page": "https://commons.wikimedia.org/wiki/File:%22_13_-_ITALY_-_Orange_juice_with_ingredients_100%25_pure_italian_orange_juice_made_in_Italy_-_Tetra_Pack_descriptions_in_more_languages_for_export.JPG"
+        "file": "photo-8.jpg",
+        "source": "flickr",
+        "title": "orange juice",
+        "licence": "by 2.0",
+        "author": "Geoff Peters 604",
+        "page": "https://www.flickr.com/photos/54359128@N00/3249410157"
       },
       {
-        "file": "commons-13.jpg",
+        "file": "photo-9.jpg",
         "source": "wikimedia",
-        "title": "File:A leaflet for Concentrated Orange Juice Wellcome V0047904.jpg",
-        "licence": "CC BY 4.0",
-        "author": "unknown",
-        "page": "https://commons.wikimedia.org/wiki/File:A_leaflet_for_Concentrated_Orange_Juice_Wellcome_V0047904.jpg"
+        "title": "File:A glass of orange juice (2015-10-10).JPG",
+        "licence": "by-sa 4.0",
+        "author": "Lombroso",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=44158996"
+      },
+      {
+        "file": "photo-10.jpg",
+        "source": "wikimedia",
+        "title": "Cheers to a warm afternoon with a refreshing glass of orange juice in a sunny backyard",
+        "licence": "by 2.0",
+        "author": "Shixart1985",
+        "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/190519495"
       }
     ],
     "coffee": [
       {
-        "file": "commons-7.jpg",
-        "source": "wikimedia",
-        "title": "File:Italian espresso by me.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Msalerno95",
-        "page": "https://commons.wikimedia.org/wiki/File:Italian_espresso_by_me.jpg"
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "selective color photography of cappuccino cup - Credit to https://myfriendscoffee.com/",
+        "licence": "by 2.0",
+        "author": "John Beans",
+        "page": "https://www.flickr.com/photos/147592390@N06/40658044503"
       },
       {
-        "file": "commons-8.jpg",
-        "source": "wikimedia",
-        "title": "File:Espresso ^HowAboutYou ^Coffee ^Drink - Flickr - veer66.jpg",
-        "licence": "CC BY 2.0",
-        "author": "Vee Satayamas",
-        "page": "https://commons.wikimedia.org/wiki/File:Espresso_%5EHowAboutYou_%5ECoffee_%5EDrink_-_Flickr_-_veer66.jpg"
+        "file": "photo-2.jpg",
+        "source": "flickr",
+        "title": "cappuccino cup on saucer - Credit to https://myfriendscoffee.com/",
+        "licence": "by 2.0",
+        "author": "John Beans",
+        "page": "https://www.flickr.com/photos/147592390@N06/47636613921"
       },
       {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:Espresso Coffee.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Dheksamahesa24",
-        "page": "https://commons.wikimedia.org/wiki/File:Espresso_Coffee.jpg"
+        "file": "photo-3.jpg",
+        "source": "flickr",
+        "title": "green ceramic cappuccino cup - Credit to https://myfriendscoffee.com/",
+        "licence": "by 2.0",
+        "author": "John Beans",
+        "page": "https://www.flickr.com/photos/147592390@N06/32680883127"
       },
       {
-        "file": "commons-4.jpg",
-        "source": "wikimedia",
-        "title": "File:1958 CoffeeSet Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1958_CoffeeSet_Masahiro-Mori.jpg"
+        "file": "photo-4.jpg",
+        "source": "wordpress",
+        "title": "White cappuccino cup with heart-shaped latte art on a matching saucer with a silver spoon, set on a red table.",
+        "licence": "cc0 1.0",
+        "author": "diaz827",
+        "page": "https://wordpress.org/photos/photo/7356aa1826/"
       },
       {
-        "file": "commons-5.jpg",
-        "source": "wikimedia",
-        "title": "File:1961 CoffeeSetRolledWithBamboo Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1961_CoffeeSetRolledWithBamboo_Masahiro-Mori.jpg"
+        "file": "photo-5.jpg",
+        "source": "flickr",
+        "title": "Cappuccinos and coffee cake, baked in capp cups",
+        "licence": "by 2.0",
+        "author": "insidious_plots",
+        "page": "https://www.flickr.com/photos/70928775@N00/4561130216"
       },
       {
-        "file": "commons-6.jpg",
-        "source": "wikimedia",
-        "title": "File:1967 A-typeCoffeeCup Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1967_A-typeCoffeeCup_Masahiro-Mori.jpg"
+        "file": "photo-6.jpg",
+        "source": "flickr",
+        "title": "El millor cafè del meu mon, a la fi de la vall d'Atxondo ('El mejor café de mi mundo se encuentra al final del valle de Atxondo','The best coffe of my world, in the end of Atxondo's Valley')",
+        "licence": "by 2.0",
+        "author": "Mario Martí",
+        "page": "https://www.flickr.com/photos/25851862@N06/3102111193"
       },
       {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:1974 F-typeCoffeeCup Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1974_F-typeCoffeeCup_Masahiro-Mori.jpg"
+        "file": "photo-7.jpg",
+        "source": "flickr",
+        "title": "a time for a cup of coffee",
+        "licence": "by 2.0",
+        "author": "OiMax",
+        "page": "https://www.flickr.com/photos/72396314@N00/2260643716"
       },
       {
-        "file": "commons-11.jpg",
-        "source": "wikimedia",
-        "title": "File:1984 ShellCoffeeSetMug Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1984_ShellCoffeeSetMug_Masahiro-Mori.jpg"
+        "file": "photo-8.jpg",
+        "source": "flickr",
+        "title": "cup of coffee",
+        "licence": "by 2.0",
+        "author": "Seniju",
+        "page": "https://www.flickr.com/photos/71719899@N06/8916268628"
       },
       {
-        "file": "commons-12.jpg",
-        "source": "wikimedia",
-        "title": "File:1985 SekkiKumo-K-typeCoffeeCupMug Masahiro-Mori.jpg",
-        "licence": "CC BY 3.0",
-        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
-        "page": "https://commons.wikimedia.org/wiki/File:1985_SekkiKumo-K-typeCoffeeCupMug_Masahiro-Mori.jpg"
+        "file": "photo-9.jpg",
+        "source": "flickr",
+        "title": "Coffe cup - ND0_4669",
+        "licence": "by 2.0",
+        "author": "Nicola since 1972",
+        "page": "https://www.flickr.com/photos/15216811@N06/8564995905"
       },
       {
-        "file": "commons-13.jpg",
-        "source": "wikimedia",
-        "title": "File:Bali 009 - Ubud - tea and coffee.jpg",
-        "licence": "CC BY 2.0",
-        "author": "mckaysavage",
-        "page": "https://commons.wikimedia.org/wiki/File:Bali_009_-_Ubud_-_tea_and_coffee.jpg"
+        "file": "photo-10.jpg",
+        "source": "flickr",
+        "title": "Le Creuset Cappuccino cup",
+        "licence": "by 2.0",
+        "author": "Schill",
+        "page": "https://www.flickr.com/photos/12289718@N00/16685129395"
       }
     ],
     "fried": [
