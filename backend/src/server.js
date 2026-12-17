@@ -6,6 +6,7 @@ const db = require('./db');
 const persist = require('./db/persist');
 const { runSeed } = require('./seed');
 const merchantSeedService = require('./services/merchantSeed.service');
+const demoOrdersService = require('./services/demoOrders.service');
 
 /**
  * Boot order: bring the database up (migrations), load the store from it, seed
@@ -36,6 +37,11 @@ async function boot() {
     console.log(
       `seeded ${seeded.merchants} merchants, ${seeded.categories} categories, ${seeded.dishes} dishes`,
     );
+  }
+  const demoOrders = demoOrdersService.seedIfEmpty();
+  if (!demoOrders.skipped) {
+    // eslint-disable-next-line no-console
+    console.log(`seeded ${demoOrders.orders} demo orders on the merchant restaurants`);
   }
   await persist.flush();
 

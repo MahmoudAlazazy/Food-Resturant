@@ -67,8 +67,8 @@ test('the merchant sees only its own orders, with the customer the dashboard sho
   assert.equal(list.headers.get('cache-control'), 'no-store');
   assert.equal(list.body.data.total, 1);
   assert.equal(list.body.data.items[0].orderNumber, placed.id);
-  assert.equal(list.body.data.items[0].customerName, 'Amine');
-  assert.equal(list.body.data.items[0].customerPhone, '+213 550 12 34 56');
+  assert.equal(list.body.data.items[0].customerName, 'Ahmed Mostafa');
+  assert.equal(list.body.data.items[0].customerPhone, '+20 100 123 4567');
   assert.match(list.body.data.items[0].deliveryAddress, /Home/);
 
   // The other merchant runs a different restaurant and sees nothing of it.

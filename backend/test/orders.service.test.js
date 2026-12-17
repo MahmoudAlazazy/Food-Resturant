@@ -200,7 +200,7 @@ test('a dish without a discount keeps its catalog price everywhere', () => {
 test('an order carries the address and the card it was placed with', () => {
   const order = ordersService.byId(DEMO, 'order-1832');
   assert.equal(order.address.label, 'Home');
-  assert.equal(order.address.line, '12 Rue Didouche Mourad');
+  assert.equal(order.address.line, '24 El Nil Street, Mohandessin');
   assert.equal(order.paymentMethod.brand, 'Visa');
   assert.equal(order.paymentMethod.last4, '4242');
 });
