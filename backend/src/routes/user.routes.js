@@ -5,11 +5,13 @@ const catalogController = require('../controllers/catalog.controller');
 const ordersController = require('../controllers/orders.controller');
 const accountController = require('../controllers/account.controller');
 const locationsController = require('../controllers/locations.controller');
+const reviewsController = require('../controllers/reviews.controller');
 const validate = require('../middleware/validate');
 const authenticate = require('../middleware/authenticate');
 const { listQuery } = require('../dtos/catalog.dto');
 const { placeOrder, cart, ordersQuery } = require('../dtos/orders.dto');
 const { profile, address, addressPatch, paymentMethod, paymentMethodPatch } = require('../dtos/account.dto');
+const { createReview } = require('../dtos/reviews.dto');
 
 /**
  * Everything the shopper does. Browsing is open; the cart, the orders, the
@@ -25,8 +27,11 @@ router.get('/dishes', validate(listQuery, 'query'), catalogController.dishes);
 router.get('/dishes/:id', catalogController.dish);
 router.get('/offers', catalogController.offers);
 router.get('/locations', locationsController.tree);
+router.get('/restaurants/:id/reviews', reviewsController.list);
 
 router.use(authenticate);
+
+router.post('/restaurants/:id/reviews', validate(createReview), reviewsController.create);
 
 router.get('/cart', ordersController.cart);
 router.put('/cart', validate(cart), ordersController.putCart);

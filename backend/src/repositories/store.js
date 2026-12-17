@@ -71,6 +71,7 @@ const store = {
   restaurantAccounts: [],
   nextRestaurantAccountId: 1,
   nextRestaurantId: 1,
+  reviews: [],
   uploads: {},
 };
 
@@ -88,6 +89,7 @@ function reset() {
   store.restaurantAccounts = [];
   store.nextRestaurantAccountId = 1;
   store.nextRestaurantId = 1;
+  store.reviews = [];
   store.uploads = {};
 }
 

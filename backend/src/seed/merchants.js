@@ -12,7 +12,7 @@ const MERCHANTS = [
   {
     key: 'napoli',
     name: 'Trattoria Napoli',
-    email: 'napoli-qa@madar.test',
+    email: 'trattoria@madar.test',
     cover: 'le-patio.jpg',
     categories: [
       {
@@ -60,7 +60,7 @@ const MERCHANTS = [
   {
     key: 'grillhouse',
     name: 'Shawarma & Grill House',
-    email: 'grill-qa@madar.test',
+    email: 'grill@madar.test',
     cover: 'maison-grill.jpg',
     categories: [
       {
@@ -108,7 +108,7 @@ const MERCHANTS = [
   {
     key: 'crispy',
     name: 'Crispy Chicken Co.',
-    email: 'crispy-qa@madar.test',
+    email: 'crispy@madar.test',
     cover: 'kasbah-kitchen.jpg',
     categories: [
       {
@@ -154,7 +154,7 @@ const MERCHANTS = [
   {
     key: 'sweetsip',
     name: 'Sweet & Sip',
-    email: 'sweetsip-qa@madar.test',
+    email: 'sweetsip@madar.test',
     cover: 'dar-pasta.jpg',
     categories: [
       {

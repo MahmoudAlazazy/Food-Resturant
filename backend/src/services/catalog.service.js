@@ -5,6 +5,13 @@ const locationsService = require('./locations.service');
 const ApiError = require('../errors/ApiError');
 const { withDiscount, applyDiscount } = require('../domain/pricing');
 
+/** A restaurant as the app reads it: the stored rating and the review count. */
+const withReviews = (restaurant) => ({
+  ...restaurant,
+  rating: restaurant.rating ?? 0,
+  reviewCount: restaurant.ratingCount ?? 0,
+});
+
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
   categories() {
@@ -38,7 +45,7 @@ const catalogService = {
         restaurant.dishIds.some((dishId) => dishIds.has(dishId)),
       );
     }
-    return list;
+    return list.map(withReviews);
   },
 
   restaurant(id) {
@@ -47,7 +54,7 @@ const catalogService = {
       throw ApiError.notFound('restaurant_not_found', `No restaurant with id ${id}`);
     }
     return {
-      ...restaurant,
+      ...withReviews(restaurant),
       menu: restaurant.dishIds
         .map((dishId) => catalogRepository.dishById(dishId))
         .filter((dish) => Boolean(dish) && dish.isAvailable !== false)
@@ -112,7 +119,8 @@ const catalogService = {
       nearbyRestaurants: catalogRepository
         .restaurants()
         .filter((restaurant) => inArea(restaurant.id))
-        .slice(0, 4),
+        .slice(0, 4)
+        .map(withReviews),
     };
   },
 };

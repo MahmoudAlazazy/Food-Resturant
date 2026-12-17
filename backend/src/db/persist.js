@@ -325,6 +325,28 @@ function saveRestaurantAccount(account) {
   );
 }
 
+function saveReview(review) {
+  enqueue((pool) =>
+    pool.query(
+      `insert into reviews (id, restaurant_id, user_id, rating, comment, position, created_at, data)
+       values ($1, $2, $3, $4, $5, coalesce((select max(position) from reviews), -1) + 1, $6::timestamptz, $7::jsonb)
+       on conflict (id) do update
+         set rating = excluded.rating,
+             comment = excluded.comment,
+             data = excluded.data`,
+      [
+        review.id,
+        review.restaurantId,
+        review.userId,
+        Number(review.rating),
+        review.comment ?? '',
+        review.createdAt ?? null,
+        json(review),
+      ],
+    ),
+  );
+}
+
 function saveUpload(id, stored) {
   enqueue((pool) =>
     pool.query(
@@ -380,7 +402,7 @@ function writeSeed(store) {
     try {
       await client.query('begin');
       await client.query(`truncate
-        cart_items, addresses, payment_methods, orders, accounts, users,
+        reviews, cart_items, addresses, payment_methods, orders, accounts, users,
         categories, dishes, offers, restaurants, governorates, centers,
         restaurant_accounts, counters`);
       for (const [index, row] of snapshot.governorates.entries()) {
@@ -530,6 +552,7 @@ module.exports = {
   saveOrder,
   saveCart,
   saveRestaurantAccount,
+  saveReview,
   saveUpload,
   saveCounter,
   writeSeed,

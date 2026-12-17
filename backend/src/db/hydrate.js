@@ -22,7 +22,7 @@ async function hydrate() {
     db.query('select data from centers order by position asc'),
   ]);
 
-  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters] =
+  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters, reviews] =
     await Promise.all([
       db.query('select id, data from users order by position asc'),
       db.query('select user_id, profile from accounts'),
@@ -32,6 +32,7 @@ async function hydrate() {
       db.query('select user_id, data from orders order by position asc'),
       db.query('select data from restaurant_accounts order by position asc'),
       db.query('select key, value from counters'),
+      db.query('select data from reviews order by position asc'),
     ]);
 
   const counts = {
@@ -44,6 +45,7 @@ async function hydrate() {
     users: users.rows.length,
     orders: orders.rows.length,
     restaurantAccounts: restaurantAccounts.rows.length,
+    reviews: reviews.rows.length,
   };
 
   const empty = counts.users === 0 && counts.restaurants === 0 && counts.dishes === 0;
@@ -57,6 +59,7 @@ async function hydrate() {
   store.centers = centers.rows.map((row) => row.data);
   store.users = users.rows.map((row) => row.data);
   store.restaurantAccounts = restaurantAccounts.rows.map((row) => row.data);
+  store.reviews = reviews.rows.map((row) => row.data);
 
   const profileOf = new Map(accounts.rows.map((row) => [row.user_id, row.profile]));
   store.accounts = {};

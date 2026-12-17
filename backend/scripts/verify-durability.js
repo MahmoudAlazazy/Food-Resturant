@@ -147,7 +147,7 @@ async function snapshot(file) {
 
   const merchantLogin = await call('/restaurant/auth/login', {
     method: 'POST',
-    body: { email: 'napoli-qa@madar.test', password: 'strongpass123' },
+    body: { email: 'trattoria@madar.test', password: 'strongpass123' },
   });
   const merchantToken = merchantLogin.json?.data?.token ?? merchantLogin.json?.token;
   checks.push(ok('sign in as a seeded merchant', merchantLogin.status === 200, `${merchantLogin.status}`));
