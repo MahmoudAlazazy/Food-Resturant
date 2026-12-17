@@ -31,4 +31,28 @@ abstract final class AppRoutes {
   static const String paymentMethods = '/payment-methods';
   static const String help = '/help';
   static const String settings = '/settings';
+
+  /// The route the browser asked for, so a link to a screen opens that screen.
+  ///
+  /// Flutter web puts the route in the fragment (`/#/cart`) or, with the path
+  /// strategy, in the path. The app's own screens live under `/main/...`, so the
+  /// plain names a person would type are mapped to them. A URL that names no
+  /// screen answers [splash], which is where the app starts.
+  static String fromUrl([Uri? at]) {
+    final Uri base = at ?? Uri.base;
+    final String raw = base.fragment.isNotEmpty ? base.fragment : base.path;
+    String path = raw.trim();
+    if (path.isEmpty || path == '/') {
+      return splash;
+    }
+    path = path.replaceAll(RegExp(r'/+$'), '');
+    const Map<String, String> aliases = <String, String>{
+      '/home': mainExplore,
+      '/explore': mainExplore,
+      '/favorites': mainFavorites,
+      '/cart': mainCart,
+      '/profile': mainProfile,
+    };
+    return aliases[path] ?? path;
+  }
 }

@@ -53,6 +53,20 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Future<void> _decide() async {
+    // A link that names a screen opens that screen. The first-run carousel and
+    // the sign in screen are what the app shows when the URL asked for nothing
+    // in particular, never a replacement for a screen somebody linked to.
+    final String wanted = AppRoutes.fromUrl();
+    if (wanted != AppRoutes.splash && wanted != AppRoutes.onboarding) {
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        wanted,
+        (Route<dynamic> route) => false,
+      );
+      return;
+    }
     final bool seen = await OnboardingStorage.seen();
     // The saved session is read asynchronously; wait for it so a reload with a
     // session lands in the app instead of the sign in screen.
