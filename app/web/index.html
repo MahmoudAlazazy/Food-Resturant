@@ -53,6 +53,64 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Two things keep a returning visitor on the current build:
+    //  1. The build ships no service worker we want, so any registration left
+    //     over from an older deploy is dropped once, together with its caches.
+    //  2. Flutter stamps each build with a fresh service worker version inside
+    //     flutter_bootstrap.js. When that stamp moves, the cached bundle is
+    //     dropped and the page reloads once.
+    // Without this, an old bundle keeps calling retired API paths and the app
+    // sits on "Loading from the server" until the visitor clears site data.
+    (function () {
+      var BUILD = 'madar.build';
+      var DROPPED = 'madar.sw.dropped';
+
+      var reloadOnce = function (flag) {
+        if (sessionStorage.getItem(flag)) return false;
+        sessionStorage.setItem(flag, '1');
+        location.reload();
+        return true;
+      };
+
+      var checkBuild = function () {
+        fetch('flutter_bootstrap.js?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : null; })
+          .then(function (text) {
+            var match = text && /serviceWorkerVersion:\s*"([^"]+)"/.exec(text);
+            var build = match && match[1];
+            if (!build || localStorage.getItem(BUILD) === build) return;
+            localStorage.setItem(BUILD, build);
+            reloadOnce('madar.build.reload');
+          })
+          .catch(function () {});
+      };
+
+      var dropCaches = function (done) {
+        if (!window.caches) return done();
+        caches.keys()
+          .then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          })
+          .then(done, done);
+      };
+
+      if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistrations) {
+        checkBuild();
+        return;
+      }
+      navigator.serviceWorker.getRegistrations()
+        .then(function (regs) {
+          if (!regs.length) return checkBuild();
+          if (sessionStorage.getItem(DROPPED)) return checkBuild();
+          sessionStorage.setItem(DROPPED, '1');
+          Promise.all(regs.map(function (r) { return r.unregister(); }))
+            .then(function () { dropCaches(function () { location.reload(); }); },
+                  function () { dropCaches(function () { location.reload(); }); });
+        })
+        .catch(checkBuild);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
