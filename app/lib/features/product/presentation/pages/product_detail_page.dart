@@ -22,6 +22,7 @@ import '../../../cart/presentation/state/cart_providers.dart';
 import '../../../catalog/domain/entities/dish_size.dart';
 import '../../../catalog/domain/entities/product_detail.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
+import '../../../favorites/presentation/state/favorites_providers.dart';
 import '../widgets/product_gallery_strip.dart';
 import '../widgets/product_info_tile.dart';
 
@@ -288,13 +289,14 @@ class _BadgeRow extends StatelessWidget {
   }
 }
 
-class _TitleRow extends StatelessWidget {
+class _TitleRow extends ConsumerWidget {
   const _TitleRow({required this.detail});
 
   final ProductDetail detail;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool saved = ref.watch(favoriteDishIdsProvider).contains(detail.dish.id);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
@@ -307,17 +309,28 @@ class _TitleRow extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(7)),
-            border: Border.all(color: AppColors.primary, width: 1.5),
-          ),
-          child: const Icon(
-            Icons.bookmark_border,
-            size: 15,
-            color: AppColors.primary,
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => ref.read(favoritesProvider.notifier).toggleDish(
+                dishId: detail.dish.id,
+                name: detail.dish.name,
+                image: detail.dish.image,
+                rating: detail.dish.shownRating,
+                reviewCount: detail.dish.reviewCount ?? 0,
+                priceLabel: detail.restaurantName,
+              ),
+          child: Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(7)),
+              border: Border.all(color: AppColors.primary, width: 1.5),
+            ),
+            child: Icon(
+              saved ? Icons.bookmark : Icons.bookmark_border,
+              size: 15,
+              color: AppColors.primary,
+            ),
           ),
         ),
       ],

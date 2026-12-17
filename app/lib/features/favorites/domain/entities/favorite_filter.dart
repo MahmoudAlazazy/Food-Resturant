@@ -11,10 +11,15 @@ extension FavoriteFilterX on FavoriteFilter {
         FavoriteFilter.others => 'Others',
       };
 
-  bool matches(FavoriteItem item) => switch (this) {
-        FavoriteFilter.all => true,
-        FavoriteFilter.pizzas => item.category == FavoriteCategory.pizza,
-        FavoriteFilter.grills => item.category == FavoriteCategory.grill,
-        FavoriteFilter.others => item.category == FavoriteCategory.other,
-      };
+  bool matches(FavoriteItem item) {
+    if (!item.isFavorite) {
+      return false;
+    }
+    return switch (this) {
+      FavoriteFilter.all => true,
+      FavoriteFilter.pizzas => item.category == FavoriteCategory.pizza,
+      FavoriteFilter.grills => item.category == FavoriteCategory.grill,
+      FavoriteFilter.others => item.category == FavoriteCategory.other,
+    };
+  }
 }
