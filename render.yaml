@@ -26,11 +26,26 @@ services:
       export PATH="$PATH:/opt/flutter/bin" &&
       flutter config --enable-web &&
       flutter pub get &&
-      flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL
+      flutter build web --release --pwa-strategy=none --dart-define=API_BASE_URL=$API_BASE_URL
     staticPublishPath: app/build/web
     envVars:
       - key: API_BASE_URL
         value: https://madar-food-api.onrender.com/api
+    headers:
+      # A returning visitor must always get the current build: the entry point
+      # and the compiled bundle are revalidated instead of served from cache.
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache, must-revalidate
+      - path: /flutter_bootstrap.js
+        name: Cache-Control
+        value: no-cache, must-revalidate
+      - path: /main.dart.js
+        name: Cache-Control
+        value: no-cache, must-revalidate
+      - path: /version.json
+        name: Cache-Control
+        value: no-cache, must-revalidate
     routes:
       - type: rewrite
         source: /*

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/di/repository_providers.dart';
 import '../../../../core/errors/app_failure.dart';
+import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/state/profile_providers.dart';
 import '../../data/repositories/api_checkout_repository.dart';
@@ -25,9 +26,13 @@ final placeOrderUseCaseProvider = Provider<PlaceOrder>(
   (ref) => PlaceOrder(ref.watch(checkoutRepositoryProvider)),
 );
 
-final checkoutOptionsProvider = FutureProvider<CheckoutOptions>(
-  (ref) => ref.watch(getCheckoutOptionsUseCaseProvider)(),
-);
+final checkoutOptionsProvider = FutureProvider<CheckoutOptions>((ref) {
+  // Cards belong to the signed in shopper; a different account reloads them.
+  if (ref.watch(sessionUserProvider)?.email == null) {
+    return const CheckoutOptions(payments: <PaymentMethod>[]);
+  }
+  return ref.watch(getCheckoutOptionsUseCaseProvider)();
+});
 
 final selectedPaymentProvider = NotifierProvider<SelectedPayment, String>(
   SelectedPayment.new,

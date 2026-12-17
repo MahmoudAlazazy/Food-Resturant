@@ -66,7 +66,10 @@ String resolveAddressId(List<Address> addresses, String selected) {
 class AddressesNotifier extends AsyncNotifier<List<Address>> {
   @override
   Future<List<Address>> build() async {
-    if (!ref.watch(signedInProvider)) {
+    // The list belongs to the shopper who is signed in: a different account
+    // must not open the addresses of the previous one.
+    if (!ref.watch(signedInProvider) ||
+        ref.watch(sessionUserProvider)?.email == null) {
       return const <Address>[];
     }
     return ref.watch(addressesRepositoryProvider).list();

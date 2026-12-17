@@ -22,7 +22,10 @@ class CartNotifier extends AsyncNotifier<CartState> {
   Future<CartState> build() async {
     final CartRepository repository = ref.watch(cartRepositoryProvider);
     // Nothing to fetch before a session exists, and the cart belongs to it.
-    if (!ref.watch(signedInProvider)) {
+    // The cart belongs to the shopper who is signed in, so another account
+    // never sees the previous one's lines.
+    if (!ref.watch(signedInProvider) ||
+        ref.watch(sessionUserProvider)?.email == null) {
       return const CartState();
     }
     return await repository.fetch() ?? const CartState();
