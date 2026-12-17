@@ -139,7 +139,8 @@ test('the docs describe four surfaces, the owner panel among them', async () => 
   // Everything except signing in needs the owner token.
   for (const path of adminPaths) {
     if (path === '/api/admin/auth/login') continue;
-    const operation = body.paths[path].get ?? body.paths[path].patch;
+    const entry = body.paths[path];
+    const operation = entry.get ?? entry.patch ?? entry.post ?? entry.delete;
     assert.deepEqual(operation.security, [{ BearerAuth: [] }], path);
   }
   assert.deepEqual(body.paths['/api/restaurant/orders'].get.security, [{ BearerAuth: [] }]);

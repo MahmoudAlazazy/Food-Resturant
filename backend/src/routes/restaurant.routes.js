@@ -28,6 +28,9 @@ const router = Router();
 router.post('/auth/register', validate(authDto.register), authController.register);
 router.post('/auth/login', validate(authDto.login), authController.login);
 
+// The push public key is not a secret: a browser needs it to subscribe.
+router.get('/push/public-key', notifications.merchant.publicKey);
+
 router.use(restaurantAuth);
 
 router.get('/auth/me', authController.me);
@@ -55,7 +58,6 @@ router.post('/uploads', uploadsController.create);
 router.get('/notifications', notifications.merchant.list);
 router.post('/notifications/read-all', notifications.merchant.markAllRead);
 router.post('/notifications/:id/read', notifications.merchant.markRead);
-router.get('/push/public-key', notifications.merchant.publicKey);
 router.post('/push/subscriptions', notifications.merchant.subscribe);
 router.delete('/push/subscriptions', notifications.merchant.unsubscribe);
 

@@ -177,6 +177,31 @@ const openapi = {
         responses: { 200: { description: 'the merchant, with status and suspendedAt' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
       },
     },
+    '/api/admin/messages': {
+      post: {
+        tags: ['Admin'],
+        summary: 'Send one message to a customer or a merchant',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['recipientType', 'recipientId', 'title', 'body'],
+                properties: {
+                  recipientType: { type: 'string', enum: ['user', 'merchant'] },
+                  recipientId: { type: 'string', example: 'demo-merchant-7' },
+                  title: { type: 'string', example: 'تنبيه' },
+                  body: { type: 'string', example: 'راجع قائمتك قبل المساء' },
+                },
+              },
+            },
+          },
+        },
+        responses: { 201: { description: 'the stored notification' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
     '/api/admin/customers': {
       get: {
         tags: ['Admin'],
@@ -244,6 +269,57 @@ const openapi = {
           { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20 } },
         ],
         responses: { 200: { description: '{ data: [dish with orderCount and restaurantName], meta }' } },
+      },
+    },
+    '/api/user/notifications': {
+      get: {
+        tags: ['User'],
+        summary: 'The bell: messages the owner sent, with an unread count',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20 } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages, unreadCount } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/notifications/{id}/read': {
+      post: {
+        tags: ['User'],
+        summary: 'Mark one message read',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: '{ data: { id, readAt } }' }, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/user/notifications/read-all': {
+      post: {
+        tags: ['User'],
+        summary: 'Mark every message read',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: '{ data: { marked, readAt } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/push/public-key': {
+      get: {
+        tags: ['User'],
+        summary: 'The VAPID public key a browser subscribes with',
+        responses: { 200: { description: '{ data: { publicKey } }' } },
+      },
+    },
+    '/api/user/push/subscriptions': {
+      post: {
+        tags: ['User'],
+        summary: 'Register this browser for push',
+        security: [{ BearerAuth: [] }],
+        responses: { 201: { description: '{ data: { endpoint, registered } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+      delete: {
+        tags: ['User'],
+        summary: 'Drop a push subscription',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'endpoint', in: 'query', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '{ data: { endpoint, removed } }' }, 401: UNAUTHORIZED },
       },
     },
     '/api/user/offers': { get: { tags: ['User'], summary: 'Offers', responses: { 200: OK } } },

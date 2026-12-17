@@ -31,6 +31,9 @@ router.get('/offers', catalogController.offers);
 router.get('/locations', locationsController.tree);
 router.get('/restaurants/:id/reviews', reviewsController.list);
 
+// The push public key is not a secret: a browser needs it to subscribe.
+router.get('/push/public-key', notifications.user.publicKey);
+
 router.use(authenticate);
 
 router.post('/restaurants/:id/reviews', validate(createReview), reviewsController.create);
@@ -59,7 +62,6 @@ router.delete('/payment-methods/:id', accountController.deletePaymentMethod);
 router.get('/notifications', authenticate, notifications.user.list);
 router.post('/notifications/read-all', authenticate, notifications.user.markAllRead);
 router.post('/notifications/:id/read', authenticate, notifications.user.markRead);
-router.get('/push/public-key', notifications.user.publicKey);
 router.post('/push/subscriptions', authenticate, notifications.user.subscribe);
 router.delete('/push/subscriptions', authenticate, notifications.user.unsubscribe);
 
