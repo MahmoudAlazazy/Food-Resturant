@@ -187,3 +187,34 @@ test('search folds Arabic letters and ignores phone spacing', async () => {
   assert.ok(text.matches('مشويات', ['مشويات الأمانة']));
   assert.equal(text.matches('بيتزا', ['مشويات الأمانة']), false);
 });
+
+test('an order against a suspended merchant is refused with 403', async () => {
+  const token = await signIn();
+  const list = await call('GET', '/api/admin/merchants?pageSize=1&sort=reviews', { token });
+  const merchantId = list.body.data[0].id;
+  const menu = await call('GET', `/api/user/dishes?restaurantId=${merchantId}&pageSize=1`);
+  const dish = menu.body.data[0];
+
+  // a shopper with a phone can order while the merchant is open
+  const shopper = await call('POST', '/api/auth/login', {
+    body: { email: 'amine@madar.food', password: 'MadarFood2026!' },
+  });
+  const shopperToken = shopper.body.data.token;
+  await call('PATCH', '/api/auth/me', { token: shopperToken, body: { phone: '01012345678' } });
+  const address = await call('POST', '/api/user/addresses', {
+    token: shopperToken,
+    body: { label: 'home', line1: '1 Nile Street', city: 'Cairo', phone: '01012345678' },
+  });
+  const addressId = (address.body.data ?? address.body)?.id;
+  const order = { items: [{ dishId: dish.id, quantity: 1 }], addressId };
+
+  const before = await call('POST', '/api/user/orders', { token: shopperToken, body: order });
+  assert.ok([200, 201].includes(before.status), `expected an order, got ${before.status}`);
+
+  await call('PATCH', `/api/admin/merchants/${merchantId}`, { token, body: { status: 'suspended' } });
+  const after = await call('POST', '/api/user/orders', { token: shopperToken, body: order });
+  assert.equal(after.status, 403);
+  assert.equal(after.body.error.code, 'merchant_suspended');
+
+  await call('PATCH', `/api/admin/merchants/${merchantId}`, { token, body: { status: 'active' } });
+});

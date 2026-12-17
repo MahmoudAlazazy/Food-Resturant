@@ -61,6 +61,7 @@ const openapi = {
     { name: 'User', description: 'What the customer does: browse, cart, orders, addresses, cards' },
     { name: 'Restaurant', description: 'What the merchant does, always inside its own restaurant' },
     { name: 'Uploads', description: 'Product photos' },
+    { name: 'Admin', description: 'The platform owner: sign in, stats, merchants, customers' },
   ],
   paths: {
     '/health': { get: { tags: ['Auth'], summary: 'Liveness', responses: { 200: OK } } },
@@ -109,6 +110,88 @@ const openapi = {
     '/api/auth/reset-password': { post: { tags: ['Auth'], summary: 'Set a new password', responses: { 200: OK, 400: VALIDATION } } },
 
     // ---- User
+    '/api/admin/auth/login': {
+      post: {
+        tags: ['Admin'],
+        summary: 'The owner signs in',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password'],
+                properties: {
+                  email: { type: 'string', example: 'owner@madar.food' },
+                  password: { type: 'string', example: 'the owner password' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: '{ data: { token, owner } }' },
+          401: { description: 'invalid_credentials' },
+          400: VALIDATION,
+        },
+      },
+    },
+    '/api/admin/stats': {
+      get: {
+        tags: ['Admin'],
+        summary: 'The whole Overview in one call',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: 'merchants, customers, orders, reviews, governorates, topMerchants' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/merchants': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page of merchants',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'name, address or phone; Arabic letters are folded' },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+          { name: 'governorateId', in: 'query', schema: { type: 'string' } },
+          { name: 'status', in: 'query', schema: { type: 'string', enum: ['active', 'suspended'] } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['reviews', 'rating', 'newest'], default: 'reviews' } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/merchants/{id}': {
+      patch: {
+        tags: ['Admin'],
+        summary: 'Suspend or restore a merchant',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['suspended', 'active'] } } },
+            },
+          },
+        },
+        responses: { 200: { description: 'the merchant, with status and suspendedAt' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/admin/customers': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page of customers with their order counts',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'name, email or phone' },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+          { name: 'city', in: 'query', schema: { type: 'string' } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['newest', 'orders'], default: 'newest' } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+    },
     '/api/user/home': { get: { tags: ['User'], summary: 'Home feed', responses: { 200: OK } } },
     '/api/user/categories': { get: { tags: ['User'], summary: 'Categories', responses: { 200: OK } } },
     '/api/user/restaurants': {

@@ -127,14 +127,21 @@ test('stats count only this restaurant and only delivered food', async () => {
   assert.equal(other.orderCount, 0);
 });
 
-test('the docs describe the three surfaces and carry no admin namespace', async () => {
+test('the docs describe four surfaces, the owner panel among them', async () => {
   const { body } = await get('/docs.json', null);
   assert.deepEqual(
     body.tags.map((tag) => tag.name),
-    ['Auth', 'User', 'Restaurant', 'Uploads'],
+    ['Auth', 'User', 'Restaurant', 'Uploads', 'Admin'],
   );
   const paths = Object.keys(body.paths);
-  assert.ok(!paths.some((path) => path.includes('/admin')), 'no admin paths');
+  const adminPaths = paths.filter((path) => path.includes('/admin'));
+  assert.ok(adminPaths.length >= 4, 'the owner panel is documented');
+  // Everything except signing in needs the owner token.
+  for (const path of adminPaths) {
+    if (path === '/api/admin/auth/login') continue;
+    const operation = body.paths[path].get ?? body.paths[path].patch;
+    assert.deepEqual(operation.security, [{ BearerAuth: [] }], path);
+  }
   assert.deepEqual(body.paths['/api/restaurant/orders'].get.security, [{ BearerAuth: [] }]);
   assert.deepEqual(body.paths['/api/user/orders'].get.security, [{ BearerAuth: [] }]);
   assert.equal(body.paths['/api/user/restaurants'].get.security, undefined);
