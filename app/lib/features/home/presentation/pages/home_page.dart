@@ -103,8 +103,6 @@ class HomePage extends ConsumerWidget {
                     arguments: offer.dishId,
                   ),
                 ),
-                const SizedBox(height: 14),
-                const OfferDots(),
               ],
               const SizedBox(height: 22),
               Padding(
