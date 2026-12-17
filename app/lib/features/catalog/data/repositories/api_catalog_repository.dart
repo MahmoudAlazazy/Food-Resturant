@@ -30,7 +30,7 @@ class ApiCatalogRepository implements CatalogRepository {
   @override
   Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId}) async {
     final Map<String, dynamic> home = await _client.get(
-      '/home${_area(governorateId: governorateId, unitId: unitId)}',
+      '/user/home${_area(governorateId: governorateId, unitId: unitId)}',
     );
     return HomeFeed(
       offers: _offers(_list(home['offers'])),
@@ -43,10 +43,10 @@ class ApiCatalogRepository implements CatalogRepository {
   Future<ExploreFeed> fetchExploreFeed({String? governorateId, String? unitId}) async {
     final String area = _area(governorateId: governorateId, unitId: unitId);
     final List<Map<String, dynamic>> dishes = _list(
-      (await _client.get('/dishes$area')).putIfAbsent('items', () => <dynamic>[]),
+      (await _client.get('/user/dishes$area')).putIfAbsent('items', () => <dynamic>[]),
     );
     final List<Map<String, dynamic>> restaurants = _list(
-      (await _client.get('/restaurants$area')).putIfAbsent(
+      (await _client.get('/user/restaurants$area')).putIfAbsent(
         'items',
         () => <dynamic>[],
       ),
@@ -61,9 +61,9 @@ class ApiCatalogRepository implements CatalogRepository {
 
   @override
   Future<ProductDetail> fetchProductDetail(String dishId) async {
-    final Map<String, dynamic> json = await _client.get('/dishes/$dishId');
+    final Map<String, dynamic> json = await _client.get('/user/dishes/$dishId');
     final Map<String, dynamic> restaurant = await _client.get(
-      '/restaurants/${json['restaurantId']}',
+      '/user/restaurants/${json['restaurantId']}',
     );
     final List<DishSize> sizes = _sizes(json, restaurant);
     return ProductDetail(
@@ -88,7 +88,7 @@ class ApiCatalogRepository implements CatalogRepository {
   @override
   Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) async {
     final List<Map<String, dynamic>> json = _list(
-      (await _client.get('/restaurants')).putIfAbsent('items', () => <dynamic>[]),
+      (await _client.get('/user/restaurants')).putIfAbsent('items', () => <dynamic>[]),
     );
     final List<Restaurant> restaurants = json.map(_restaurant).toList();
     return switch (filter) {
@@ -103,7 +103,7 @@ class ApiCatalogRepository implements CatalogRepository {
   @override
   Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId) async {
     final Map<String, dynamic> json = await _client.get(
-      '/restaurants/$restaurantId',
+      '/user/restaurants/$restaurantId',
     );
     final List<dynamic> menu = json['menu'] as List<dynamic>? ?? <dynamic>[];
     return RestaurantDetail(

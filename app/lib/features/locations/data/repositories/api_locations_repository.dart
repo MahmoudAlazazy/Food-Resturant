@@ -10,7 +10,7 @@ class ApiLocationsRepository implements LocationsRepository {
 
   @override
   Future<List<Governorate>> tree() async {
-    final Map<String, dynamic> json = await _client.get('/locations');
+    final Map<String, dynamic> json = await _client.get('/user/locations');
     final Object? items = json['items'];
     if (items is! List) {
       return const <Governorate>[];

@@ -12,7 +12,7 @@ class ApiOrdersRepository implements OrdersRepository {
 
   @override
   Future<OrdersFeed> fetchOrders() async {
-    final Map<String, dynamic> json = await _client.get('/me/orders');
+    final Map<String, dynamic> json = await _client.get('/user/orders');
     final List<dynamic> items = json['items'] as List<dynamic>? ?? <dynamic>[];
     final List<Order> orders = items
         .whereType<Map<String, dynamic>>()
@@ -27,7 +27,7 @@ class ApiOrdersRepository implements OrdersRepository {
   @override
   Future<Order> cancel(String id) async {
     final Map<String, dynamic> json = await _client.post(
-      '/orders/$id/cancel',
+      '/user/orders/$id/cancel',
       const <String, dynamic>{},
     );
     return _order(json);

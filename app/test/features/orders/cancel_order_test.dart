@@ -132,7 +132,7 @@ void main() {
     final ApiOrdersRepository repository = ApiOrdersRepository(
       ApiClient(
         client: MockClient((http.Request request) async {
-          expect(request.url.path, '/api/me/orders');
+          expect(request.url.path, '/api/user/orders');
           return http.Response(
             '{"data":[{"id":"order-1","status":"cancelled"},'
             '{"id":"order-2","status":"preparing"}]}',
@@ -153,7 +153,7 @@ void main() {
     final ApiOrdersRepository repository = ApiOrdersRepository(
       ApiClient(
         client: MockClient((http.Request request) async {
-          expect(request.url.path, '/api/orders/order-9/cancel');
+          expect(request.url.path, '/api/user/orders/order-9/cancel');
           expect(request.method, 'POST');
           return http.Response(
             '{"error":{"code":"order_not_cancellable",'

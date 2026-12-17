@@ -14,7 +14,7 @@ class ApiAddressesRepository implements AddressesRepository {
 
   @override
   Future<List<Address>> list() async {
-    final Map<String, dynamic> json = await _client.get('/me/addresses');
+    final Map<String, dynamic> json = await _client.get('/user/addresses');
     final List<dynamic> items = json['items'] as List<dynamic>? ?? <dynamic>[];
     return items
         .whereType<Map<String, dynamic>>()
@@ -25,7 +25,7 @@ class ApiAddressesRepository implements AddressesRepository {
   @override
   Future<Address> create(AddressDraft draft) async {
     final Map<String, dynamic> json = await _client.post(
-      '/me/addresses',
+      '/user/addresses',
       draft.toJson(),
     );
     return Address.fromJson(json);
@@ -34,7 +34,7 @@ class ApiAddressesRepository implements AddressesRepository {
   @override
   Future<Address> update(String id, AddressDraft draft) async {
     final Map<String, dynamic> json = await _client.patch(
-      '/me/addresses/$id',
+      '/user/addresses/$id',
       draft.toJson(),
     );
     return Address.fromJson(json);
@@ -42,12 +42,12 @@ class ApiAddressesRepository implements AddressesRepository {
 
   @override
   Future<void> delete(String id) async {
-    await _client.delete('/me/addresses/$id');
+    await _client.delete('/user/addresses/$id');
   }
 
   @override
   Future<void> setDefault(String id) async {
-    await _client.patch('/me/addresses/$id', <String, dynamic>{
+    await _client.patch('/user/addresses/$id', <String, dynamic>{
       'isDefault': true,
     });
   }

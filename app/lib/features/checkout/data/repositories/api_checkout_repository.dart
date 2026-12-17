@@ -15,7 +15,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
     // The addresses come from their own feature, so checkout only asks for the
     // cards it has to offer.
     final Map<String, dynamic> payments = await _client.get(
-      '/me/payment-methods',
+      '/user/payment-methods',
     );
     return CheckoutOptions(
       payments: (payments['items'] as List<dynamic>? ?? <dynamic>[])
@@ -37,7 +37,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
     required List<PlaceOrderLine> lines,
     String restaurantId = '',
   }) async {
-    final Map<String, dynamic> json = await _client.post('/orders', <String, dynamic>{
+    final Map<String, dynamic> json = await _client.post('/user/orders', <String, dynamic>{
       if (restaurantId.isNotEmpty) 'restaurantId': restaurantId,
       'items': lines.map((PlaceOrderLine line) => line.toJson()).toList(),
     });
@@ -49,7 +49,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
     required String brand,
     String last4 = '',
   }) async {
-    await _client.post('/me/payment-methods', <String, dynamic>{
+    await _client.post('/user/payment-methods', <String, dynamic>{
       'brand': brand,
       'last4': last4,
     });
@@ -57,21 +57,21 @@ class ApiCheckoutRepository implements CheckoutRepository {
 
   @override
   Future<void> renamePaymentMethod(String id, String brand) async {
-    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+    await _client.patch('/user/payment-methods/$id', <String, dynamic>{
       'brand': brand,
     });
   }
 
   @override
   Future<void> setDefaultPaymentMethod(String id) async {
-    await _client.patch('/me/payment-methods/$id', <String, dynamic>{
+    await _client.patch('/user/payment-methods/$id', <String, dynamic>{
       'isDefault': true,
     });
   }
 
   @override
   Future<void> deletePaymentMethod(String id) async {
-    await _client.delete('/me/payment-methods/$id');
+    await _client.delete('/user/payment-methods/$id');
   }
 
 }

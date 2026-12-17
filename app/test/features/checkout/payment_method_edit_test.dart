@@ -16,7 +16,7 @@ void main() {
     final ApiCheckoutRepository repository = ApiCheckoutRepository(
       _client((http.Request request) async {
         expect(request.method, 'PATCH');
-        expect(request.url.path, '/api/me/payment-methods/card-2');
+        expect(request.url.path, '/api/user/payment-methods/card-2');
         expect(request.body, '{"brand":"Visa work"}');
         return http.Response('{"data":{}}', 200);
       }),
@@ -29,7 +29,7 @@ void main() {
     final ApiCheckoutRepository repository = ApiCheckoutRepository(
       _client((http.Request request) async {
         expect(request.method, 'PATCH');
-        expect(request.url.path, '/api/me/payment-methods/card-2');
+        expect(request.url.path, '/api/user/payment-methods/card-2');
         expect(request.body, '{"isDefault":true}');
         return http.Response('{"data":{}}', 200);
       }),
@@ -42,7 +42,7 @@ void main() {
     final ApiCheckoutRepository repository = ApiCheckoutRepository(
       _client((http.Request request) async {
         expect(request.method, 'DELETE');
-        expect(request.url.path, '/api/me/payment-methods/card-2');
+        expect(request.url.path, '/api/user/payment-methods/card-2');
         return http.Response('{"data":{}}', 200);
       }),
     );

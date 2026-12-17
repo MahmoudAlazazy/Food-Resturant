@@ -12,7 +12,7 @@ class ApiProfileRepository implements ProfileRepository {
 
   @override
   Future<UserProfile> fetchProfile() async {
-    final Map<String, dynamic> json = await _client.get('/me');
+    final Map<String, dynamic> json = await _client.get('/auth/me');
     const UserProfile fallback = LocalProfileData.profile;
     return UserProfile(
       name: json['name'] as String? ?? fallback.name,
@@ -25,6 +25,6 @@ class ApiProfileRepository implements ProfileRepository {
 
   @override
   Future<void> savePhone(String phone) async {
-    await _client.patch('/me', <String, dynamic>{'phone': phone});
+    await _client.patch('/auth/me', <String, dynamic>{'phone': phone});
   }
 }

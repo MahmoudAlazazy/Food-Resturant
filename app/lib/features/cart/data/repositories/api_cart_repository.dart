@@ -12,7 +12,7 @@ class ApiCartRepository implements CartRepository {
 
   @override
   Future<CartState?> fetch() async {
-    final Map<String, dynamic> json = await _client.get('/me/cart');
+    final Map<String, dynamic> json = await _client.get('/user/cart');
     return CartState(
       lines: _lines(json['lines']),
       deliveryFeeEgp: (json['deliveryFeeEgp'] as num?)?.toInt() ?? 0,
@@ -23,7 +23,7 @@ class ApiCartRepository implements CartRepository {
 
   @override
   Future<void> save(CartState cart) async {
-    await _client.put('/me/cart', <String, dynamic>{
+    await _client.put('/user/cart', <String, dynamic>{
       'lines': <Map<String, dynamic>>[
         for (final CartLine line in cart.lines)
           <String, dynamic>{

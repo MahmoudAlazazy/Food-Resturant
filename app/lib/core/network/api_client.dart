@@ -54,8 +54,10 @@ class ApiClient {
         );
       }
       // The sign in and sign up calls never carry a session: a 401 from them
-      // means the credentials were refused, not that a session ended.
-      final bool carriesSession = !path.startsWith('/auth/');
+      // means the credentials were refused, not that a session ended. The
+      // profile call sits under /auth and does carry one.
+      final bool carriesSession =
+          !path.startsWith('/auth/') || path == '/auth/me';
       final String? token = carriesSession ? _session?.token : null;
       if (token != null && token.isNotEmpty) {
         request.headers['authorization'] = 'Bearer $token';
