@@ -48,7 +48,9 @@ class ApiCartRepository implements CartRepository {
             dishId: dishId,
             restaurantId: json['restaurantId'] as String? ?? '',
             name: json['name'] as String? ?? '',
-            image: CatalogImageMap.dish(dishId),
+            image: (json['image'] as String? ?? '').trim().isEmpty
+                ? CatalogImageMap.dish(dishId)
+                : (json['image'] as String).trim(),
             sizeLabel: json['size'] as String? ?? '',
             variantLabel: json['variant'] as String? ?? '',
             unitPriceEgp: (json['unitPriceEgp'] as num?)?.toInt() ?? 0,

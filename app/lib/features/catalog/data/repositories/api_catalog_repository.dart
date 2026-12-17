@@ -29,6 +29,23 @@ class ApiCatalogRepository implements CatalogRepository {
     return '?governorateId=$governorateId$center';
   }
 
+  /// The photo the API carries for this row, or the bundled one for the ids
+  /// the app ships with.
+  String _photo(Map<String, dynamic> json, String bundled) {
+    final String url = (json['image'] as String? ?? '').trim();
+    return url.isEmpty ? bundled : url;
+  }
+
+  /// The cuisine the API reports for the row, falling back to the category
+  /// name only when the payload has no cuisine of its own.
+  String _cuisineOf(Map<String, dynamic> json) {
+    final String name = (json['cuisine'] as String? ?? '').trim();
+    if (name.isNotEmpty) {
+      return name;
+    }
+    return _cuisine(json['categoryId'] as String?);
+  }
+
   @override
   Future<HomeFeed> fetchHomeFeed({String? governorateId, String? unitId}) async {
     final Map<String, dynamic> home = await _client.get(
@@ -70,19 +87,20 @@ class ApiCatalogRepository implements CatalogRepository {
     final List<DishSize> sizes = _sizes(json, restaurant);
     return ProductDetail(
       dish: _dish(json),
-      heroImage: CatalogImageMap.dish(dishId),
+      heroImage: _photo(json, CatalogImageMap.dish(dishId)),
       gallery: <String>[
-        CatalogImageMap.dish(dishId),
-        CatalogImageMap.restaurant(json['restaurantId'] as String? ?? ''),
+        _photo(json, CatalogImageMap.dish(dishId)),
+        _photo(restaurant, CatalogImageMap.restaurant(json['restaurantId'] as String? ?? '')),
       ],
       restaurantId: json['restaurantId'] as String? ?? '',
       restaurantName: restaurant['name'] as String? ?? '',
-      restaurantImage: CatalogImageMap.restaurant(
-        json['restaurantId'] as String? ?? '',
+      restaurantImage: _photo(
+        restaurant,
+        CatalogImageMap.restaurant(json['restaurantId'] as String? ?? ''),
       ),
       address: restaurant['address'] as String? ?? '',
       preparationMinutes: (restaurant['deliveryMinutes'] as num?)?.toInt() ?? 30,
-      cuisine: _cuisine(json['categoryId'] as String?),
+      cuisine: _cuisineOf(restaurant),
       sizes: sizes,
     );
   }
@@ -132,7 +150,7 @@ class ApiCatalogRepository implements CatalogRepository {
             (Map<String, dynamic> dish) => MenuItem(
               id: dish['id'] as String? ?? '',
               name: dish['name'] as String? ?? '',
-              image: CatalogImageMap.dish(dish['id'] as String? ?? ''),
+              image: _photo(dish, CatalogImageMap.dish(dish['id'] as String? ?? '')),
               priceEgp: (dish['finalPriceEgp'] as num?)?.toInt() ??
                   (dish['priceEgp'] as num?)?.toInt() ??
                   0,
@@ -191,7 +209,7 @@ class ApiCatalogRepository implements CatalogRepository {
     return Dish(
       id: id,
       name: json['name'] as String? ?? '',
-      image: CatalogImageMap.dish(id),
+      image: _photo(json, CatalogImageMap.dish(id)),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
       priceEgp: price,
       finalPriceEgp: finalPrice,
@@ -241,7 +259,7 @@ class ApiCatalogRepository implements CatalogRepository {
             title: offer['title'] as String? ?? '',
             subtitle: offer['subtitle'] as String? ?? '',
             ctaLabel: 'Order now',
-            image: CatalogImageMap.dish(offer['dishId'] as String? ?? ''),
+            image: _photo(offer, CatalogImageMap.dish(offer['dishId'] as String? ?? '')),
           ),
         )
         .toList();
@@ -253,7 +271,7 @@ class ApiCatalogRepository implements CatalogRepository {
     return ExploreDish(
       id: id,
       name: json['name'] as String? ?? '',
-      image: CatalogImageMap.dish(id),
+      image: _photo(json, CatalogImageMap.dish(id)),
       priceEgp: (json['finalPriceEgp'] as num?)?.toInt() ?? price,
     );
   }
@@ -264,7 +282,7 @@ class ApiCatalogRepository implements CatalogRepository {
     return ExploreRestaurant(
       id: id,
       name: json['name'] as String? ?? '',
-      image: CatalogImageMap.restaurant(id),
+      image: _photo(json, CatalogImageMap.restaurant(id)),
       deliveryMin: minutes,
       deliveryMax: minutes + 10,
     );
@@ -277,8 +295,8 @@ class ApiCatalogRepository implements CatalogRepository {
     return Restaurant(
       id: id,
       name: json['name'] as String? ?? '',
-      cuisine: _cuisine(json['categoryId'] as String?),
-      image: CatalogImageMap.restaurant(id),
+      cuisine: _cuisineOf(json),
+      image: _photo(json, CatalogImageMap.restaurant(id)),
       rating: rating.toDouble(),
       reviewCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
       deliveryMin: minutes,

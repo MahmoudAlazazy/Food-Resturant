@@ -47,7 +47,9 @@ class ApiOrdersRepository implements OrdersRepository {
       id: json['id'] as String? ?? '',
       number: number,
       restaurantName: restaurant?['name'] as String? ?? '',
-      image: CatalogImageMap.restaurant(restaurantId),
+      image: (restaurant?['image'] as String? ?? '').trim().isEmpty
+          ? CatalogImageMap.restaurant(restaurantId)
+          : (restaurant!['image'] as String).trim(),
       totalEgp: (json['totalEgp'] as num?)?.toInt() ?? 0,
       restaurantId: json['restaurantId'] as String? ?? '',
       status: OrderStatus.fromApi(json['status']),
