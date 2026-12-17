@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../state/auth_error_messages.dart';
 import '../state/auth_providers.dart';
+import '../state/pending_auth_flow.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_form_scaffold.dart';
 import '../widgets/auth_submit_button.dart';
@@ -43,6 +44,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     if (!sent || !mounted) {
       return;
     }
+    ref.read(pendingEmailProvider.notifier).set(email);
     Navigator.of(context).pushNamed(AppRoutes.verifyCode, arguments: email);
   }
 

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/customer_avatar.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
@@ -73,13 +74,7 @@ class ProfilePage extends ConsumerWidget {
                       Navigator.of(context).pushNamed(AppRoutes.profileDetails),
                   child: Row(
                     children: <Widget>[
-                      ClipOval(
-                        child: SizedBox(
-                          width: 100,
-                          height: 100,
-                          child: AppImage(asset: profile.avatar),
-                        ),
-                      ),
+                      CustomerAvatar(size: 100, name: profile.name),
                       const SizedBox(width: AppSpacing.xl),
                       Expanded(
                         child: Column(

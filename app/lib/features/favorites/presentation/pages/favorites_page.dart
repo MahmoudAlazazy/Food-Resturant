@@ -86,7 +86,9 @@ class FavoritesPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
-              child: ListView.separated(
+              child: items.isEmpty
+                  ? const _NoFavorites()
+                  : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screenHorizontal,
                   0,
@@ -129,5 +131,35 @@ class FavoritesPage extends ConsumerWidget {
           );
         }
     }
+  }
+}
+
+/// Nothing saved under this filter: say so instead of an empty page.
+class _NoFavorites extends StatelessWidget {
+  const _NoFavorites();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Icon(
+              Icons.favorite_border,
+              size: 34,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              AppStrings.favoritesEmpty,
+              textAlign: TextAlign.center,
+              style: AppTypography.caption,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

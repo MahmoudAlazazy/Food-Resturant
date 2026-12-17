@@ -48,6 +48,8 @@ class Order {
     required this.restaurantName,
     required this.image,
     required this.totalEgp,
+    this.subtotalEgp = 0,
+    this.deliveryFeeEgp = 0,
     this.restaurantId = '',
     this.status = OrderStatus.preparing,
     this.items = const <OrderItem>[],
@@ -63,6 +65,12 @@ class Order {
   final String restaurantName;
   final String image;
   final int totalEgp;
+
+  /// What the dishes cost before the delivery fee, as the API reports it.
+  final int subtotalEgp;
+
+  /// The delivery fee the order carried, as the API reports it.
+  final int deliveryFeeEgp;
 
   /// The kitchen the order came from.
   final String restaurantId;

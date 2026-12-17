@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/customer_avatar.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../domain/entities/user_profile.dart';
 import '../state/profile_providers.dart';
@@ -83,13 +84,7 @@ class _IdentityCard extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          ClipOval(
-            child: SizedBox(
-              width: 64,
-              height: 64,
-              child: AppImage(asset: profile.avatar),
-            ),
-          ),
+          CustomerAvatar(size: 64, name: profile.name),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(

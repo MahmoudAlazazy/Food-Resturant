@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/pages/help_page.dart';
@@ -11,6 +12,7 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_code_page.dart';
+import '../../features/auth/presentation/state/pending_auth_flow.dart';
 import '../../features/catalog/domain/entities/dishes_scope.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
 import '../../features/dishes/presentation/pages/categories_page.dart';
@@ -31,6 +33,8 @@ import '../../features/restaurants/presentation/pages/restaurants_page.dart';
 import '../../features/search/presentation/pages/search_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../constants/app_strings.dart';
+import '../theme/app_colors.dart';
+import 'app_navigator.dart';
 import 'app_routes.dart';
 
 
@@ -48,14 +52,9 @@ abstract final class AppRouter {
       case AppRoutes.forgotPassword:
         return _page(const ForgotPasswordPage(), settings);
       case AppRoutes.verifyCode:
-        return _page(
-          VerifyCodePage(
-            email: _stringArgument(settings, AppStrings.demoAccountEmail),
-          ),
-          settings,
-        );
+        return _page(const _VerifyCodeRoute(), settings);
       case AppRoutes.resetPassword:
-        return _page(ResetPasswordPage(args: _resetArgs(settings)), settings);
+        return _page(_ResetPasswordRoute(args: _resetArgs(settings)), settings);
       case AppRoutes.authSuccess:
         return _page(AuthSuccessPage(args: _successArgs(settings)), settings);
       case AppRoutes.main:
@@ -126,7 +125,17 @@ abstract final class AppRouter {
       case AppRoutes.orderPlaced:
         return _page(OrderPlacedPage(args: _placedArgs(settings)), settings);
       case AppRoutes.orderDetail:
-        return _page(OrderDetailPage(order: _orderArgument(settings)), settings);
+        return _page(
+          OrderDetailPage(
+            order: settings.arguments is Order
+                ? settings.arguments! as Order
+                : null,
+            orderId: settings.arguments is String
+                ? settings.arguments! as String
+                : '',
+          ),
+          settings,
+        );
       case AppRoutes.addresses:
         return _page(const AddressesPage(), settings);
       case AppRoutes.addAddress:
@@ -170,10 +179,7 @@ abstract final class AppRouter {
     if (arguments is ResetPasswordArgs) {
       return arguments;
     }
-    return const ResetPasswordArgs(
-      email: AppStrings.demoAccountEmail,
-      code: '',
-    );
+    return const ResetPasswordArgs(email: '', code: '');
   }
 
   static AuthSuccessArgs _successArgs(RouteSettings settings) {
@@ -197,25 +203,65 @@ abstract final class AppRouter {
     return const OrderPlacedArgs(number: '1833', totalEgp: 0);
   }
 
-  static Order _orderArgument(RouteSettings settings) {
-    final Object? arguments = settings.arguments;
-    if (arguments is Order) {
-      return arguments;
-    }
-    return const Order(
-      id: 'order-1832',
-      number: '1832',
-      restaurantName: 'Pizza 31',
-      image: 'assets/images/order_pizza.jpg',
-      totalEgp: 1040,
-      status: OrderStatus.delivered,
-    );
-  }
+
 
   static MainTab _mainTab(Object? arguments) {
     if (arguments is MainTab) {
       return arguments;
     }
     return MainTab.home;
+  }
+}
+
+/// The code screen only exists inside a flow the shopper started: with nothing
+/// pending there is no address to name, so it returns to the entry point.
+class _VerifyCodeRoute extends ConsumerWidget {
+  const _VerifyCodeRoute();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String email = ref.watch(pendingEmailProvider);
+    if (email.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (Route<dynamic> route) => false,
+        );
+      });
+      return const _BlankPage();
+    }
+    return VerifyCodePage(email: email);
+  }
+}
+
+/// The same rule for the last step: no address from this session, no screen.
+class _ResetPasswordRoute extends ConsumerWidget {
+  const _ResetPasswordRoute({required this.args});
+
+  final ResetPasswordArgs args;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String email = ref.watch(pendingEmailProvider);
+    if (email.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (Route<dynamic> route) => false,
+        );
+      });
+      return const _BlankPage();
+    }
+    return ResetPasswordPage(args: args);
+  }
+}
+
+/// Nothing to draw for the one frame before the redirect lands.
+class _BlankPage extends StatelessWidget {
+  const _BlankPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(backgroundColor: AppColors.background);
   }
 }

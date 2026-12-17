@@ -5,7 +5,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/customer_avatar.dart';
 
 /// Avatar and the delivery area, which opens the place picker.
 class HomeHeader extends StatelessWidget {
@@ -18,13 +18,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        const ClipOval(
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: AppImage(asset: AppAssets.avatar),
-          ),
-        ),
+        const CustomerAvatar(size: 44),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: InkWell(

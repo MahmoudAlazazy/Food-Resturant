@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_strings.dart';
+import 'core/routing/app_navigator.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -14,10 +15,6 @@ import 'features/cart/presentation/state/cart_providers.dart';
 import 'features/favorites/presentation/state/favorites_providers.dart';
 import 'features/orders/presentation/state/orders_providers.dart';
 import 'features/profile/presentation/state/profile_providers.dart';
-
-/// The app's navigator. A session that ends on any screen has to be able to
-/// leave that screen, and the widgets that notice are not the ones routing.
-final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 class MadarFoodApp extends ConsumerWidget {
   const MadarFoodApp({super.key});
@@ -61,10 +58,34 @@ class MadarFoodApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       scrollBehavior: const AppScrollBehavior(),
-      initialRoute: AppRoutes.splash,
+      initialRoute: initialRouteFromUrl(),
       onGenerateRoute: AppRouter.onGenerateRoute,
       builder: (BuildContext context, Widget? child) =>
           AppFrame(child: child ?? const SizedBox.shrink()),
     );
   }
+}
+
+/// The route the browser asked for, so a link to a screen opens that screen.
+///
+/// Flutter web puts the route in the fragment (`/#/cart`) or, with the path
+/// strategy, in the path. The app's own screens live under `/main/...`, so the
+/// plain names a person would type are mapped to them. A URL that names no
+/// screen falls back to the splash, which is where the app starts.
+String initialRouteFromUrl() {
+  final Uri base = Uri.base;
+  final String raw = base.fragment.isNotEmpty ? base.fragment : base.path;
+  String path = raw.trim();
+  if (path.isEmpty || path == '/') {
+    return AppRoutes.splash;
+  }
+  path = path.replaceAll(RegExp(r'/+$'), '');
+  const Map<String, String> aliases = <String, String>{
+    '/home': AppRoutes.mainExplore,
+    '/explore': AppRoutes.mainExplore,
+    '/favorites': AppRoutes.mainFavorites,
+    '/cart': AppRoutes.mainCart,
+    '/profile': AppRoutes.mainProfile,
+  };
+  return aliases[path] ?? path;
 }

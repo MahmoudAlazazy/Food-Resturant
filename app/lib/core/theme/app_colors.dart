@@ -24,5 +24,5 @@ abstract final class AppColors {
   static const Color authFieldBorder = Color(0xFF2C2F2D);
   static const Color authOutline = Color(0xFF3C403E);
   static const Color danger = Color(0xFFFF5C5C);
-  static const Color desktopBackdrop = Color(0xFF050606);
+  static const Color desktopBackdrop = Color(0xFF202226);
 }

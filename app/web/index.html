@@ -44,7 +44,7 @@
   <title>madar_food</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body style="margin:0;background:#0d0d0d">
+<body style="margin:0;background:#202226">
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -111,27 +111,19 @@
         .catch(checkBuild);
     })();
   </script>
-  <div id="madar-build" style="position:fixed;right:8px;bottom:6px;z-index:9999;
-       font:10px/1.3 ui-monospace,monospace;color:#9AA0A6;
-       background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:6px;
-       pointer-events:none">build ...</div>
   <script>
-    // The build the page is actually running: the ETag of the bundle it loaded.
-    // A stale build is then visible at a glance instead of costing a round.
+    // The build the page is actually running, in the console only: the ETag of
+    // the bundle it loaded. Nothing is drawn on screen.
     (function () {
-      var stamp = document.getElementById('madar-build');
-      var show = function (text) { if (stamp) stamp.textContent = text; };
       fetch('main.dart.js', { method: 'HEAD' })
         .then(function (r) {
           var etag = (r.headers.get('etag') || '').replace(/[^0-9a-zA-Z]/g, '');
           var modified = r.headers.get('last-modified');
           var when = modified ? new Date(modified) : null;
-          var time = when && !isNaN(when)
-            ? when.toISOString().slice(11, 16) + 'Z'
-            : '';
-          show('build ' + (etag.slice(0, 8) || '?') + (time ? ' - ' + time : ''));
+          var time = when && !isNaN(when) ? when.toISOString().slice(11, 16) + 'Z' : '';
+          console.info('madar build ' + (etag.slice(0, 8) || '?') + (time ? ' - ' + time : ''));
         })
-        .catch(function () { show('build unknown'); });
+        .catch(function () { console.info('madar build unknown'); });
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>

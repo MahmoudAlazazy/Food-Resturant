@@ -112,6 +112,8 @@ abstract final class AppStrings {
   static const String favoritesPizzas = 'Pizzas';
   static const String favoritesGrills = 'Grills';
   static const String favoritesOthers = 'Others';
+  static const String favoritesEmpty =
+      'Nothing saved here yet. Tap the heart on a dish or a restaurant and it lands in this list.';
 
   // Cart
   static const String cartTitle = 'Your Cart';
@@ -120,6 +122,11 @@ abstract final class AppStrings {
   static const String subtotal = 'Subtotal';
   static const String deliveryFee = 'Delivery Fee';
   static const String total = 'Total';
+  static const String loadingOrders = 'Reading your orders...';
+  static const String orderNotOnAccount =
+      'This order is not on your account. Open your orders to see the ones that are.';
+  static const String myOrders = 'My orders';
+
   static const String checkout = 'Checkout';
 
   // Profile
