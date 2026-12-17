@@ -179,5 +179,8 @@ abstract interface class CatalogRepository
     required bool metadata,
   });
   Future<void> removeCategory(String id);
+
+  /// Turns an image path the API returned into a URL this app can load.
+  String imageUrl(String path);
   Future<String> uploadImage(List<int> bytes, String filename, String mimeType);
 }

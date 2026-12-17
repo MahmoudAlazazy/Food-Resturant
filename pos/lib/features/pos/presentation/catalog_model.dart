@@ -202,6 +202,16 @@ class CatalogModel extends ChangeNotifier {
     await load();
   }
 
+  /// Re-reads the order counts, revenue and top dishes.
+  Future<void> refreshCounts() async {
+    try {
+      counts = await actions.loadOrderCounts();
+      notifyListeners();
+    } on Object {
+      /* Keep the numbers already on screen. */
+    }
+  }
+
   /// The shop was edited on the Settings screen. The session already carries
   /// the new name, so the shell only has to redraw.
   void settingsSaved() => notifyListeners();
@@ -211,8 +221,11 @@ class CatalogModel extends ChangeNotifier {
     await load();
   }
 
+  /// Resolves an image path from any endpoint against the API origin.
+  String imageUrl(String path) => actions.imageUrl(path);
+
   String categoryImage(MenuCategory category) {
-    if (category.image.isNotEmpty) return category.image;
+    if (category.image.isNotEmpty) return imageUrl(category.image);
     final searchName = category.name.toLowerCase().replaceFirst(
       RegExp(r's$'),
       '',
@@ -228,7 +241,7 @@ class CatalogModel extends ChangeNotifier {
                 ? b.ratingCount.compareTo(a.ratingCount)
                 : bMatches.compareTo(aMatches);
           });
-    return examples.isEmpty ? '' : examples.first.image;
+    return examples.isEmpty ? '' : imageUrl(examples.first.image);
   }
 
   @override

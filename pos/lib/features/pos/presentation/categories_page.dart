@@ -726,7 +726,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ProductImage(url),
+                    ProductImage(model.imageUrl(url)),
                     Positioned(
                       right: 6,
                       top: 6,

@@ -9,6 +9,7 @@ class CatalogActions {
 
   Future<Catalog> load() => repo.load();
   Future<PosOrderCounts> loadOrderCounts() => repo.loadOrderCounts();
+  String imageUrl(String path) => repo.imageUrl(path);
   RestaurantAccount? get account => repo.account;
   Future<RestaurantAccount> signIn(
     String email,

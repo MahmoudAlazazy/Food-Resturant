@@ -5,15 +5,13 @@ import 'pos_style.dart';
 
 const managePath = '/products';
 const addPath = '/products/add';
+/// Only the pages that exist. Anything else is not offered in the menu and
+/// does not answer on its own route.
 const pages = <String, (String, IconData)>{
   '/categories': ('Categories', Icons.sell_outlined),
   '/orders': ('Orders', Icons.shopping_bag_outlined),
-  '/history': ('History', Icons.schedule),
-  '/feedback': ('Feedback', Icons.chat_bubble_outline_rounded),
   '/reports': ('Reports', Icons.bar_chart_outlined),
   '/settings': ('Settings', Icons.settings_outlined),
-  '/payment-details': ('Payment Details', Icons.credit_card_outlined),
-  '/customization': ('Customization', Icons.palette_outlined),
 };
 
 class PosShell extends StatelessWidget {
@@ -182,6 +180,7 @@ class _TopBar extends StatelessWidget {
                 signIn();
               } else {
                 model.signOut();
+                navigate('/login');
               }
             },
             itemBuilder: (_) => [
@@ -404,69 +403,6 @@ class _Sidebar extends StatelessWidget {
                 for (final entry in pages.entries.skip(1))
                   _link(entry.key, entry.value.$1, entry.value.$2),
               ],
-              const SizedBox(height: 8),
-              Container(
-                decoration: surface(radius: 16, color: const Color(0xFFF0F5F7)),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: constraints.maxHeight < 785 ? 68 : 113,
-                      child: Image.asset(
-                        'assets/pos/food-promo.webp',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.center,
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(13, 8, 13, 0),
-                      child: Text(
-                        'Delicious food\nfaster service',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.25,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(13, 2, 3, 3),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 15,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: green,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.circle,
-                            size: 7,
-                            color: Color(0xFFDCE3EC),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.circle,
-                            size: 7,
-                            color: Color(0xFFDCE3EC),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            tooltip: 'Manage products',
-                            onPressed: () => navigate(managePath),
-                            icon: const Icon(Icons.chevron_right, color: green),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         );

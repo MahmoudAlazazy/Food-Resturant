@@ -140,6 +140,9 @@ class RemoteCatalog implements CatalogRepository {
     _store.write(null);
   }
 
+  @override
+  String imageUrl(String path) => _transport.resolveImage(path);
+
   List<Map<String, dynamic>> _rows(Object? value) {
     if (value is! List) {
       throw const CatalogFailure('The catalog returned an unexpected list.');
@@ -275,11 +278,30 @@ class RemoteCatalog implements CatalogRepository {
     final counts = value['counts'];
     int read(String key) =>
         counts is Map && counts[key] is num ? (counts[key] as num).toInt() : 0;
+    final dishes = value['topDishes'];
     return PosOrderCounts(
       all: value['orderCount'] is num ? (value['orderCount'] as num).toInt() : 0,
       preparing: read('preparing'),
       onTheWay: read('on_the_way'),
       delivered: read('delivered'),
+      revenueEgp: value['revenueEgp'] is num
+          ? (value['revenueEgp'] as num).toInt()
+          : 0,
+      topDishes: dishes is List
+          ? [
+              for (final row in dishes.whereType<Map<Object?, Object?>>())
+                if (row['name'] is String)
+                  TopDish(
+                    name: row['name'] as String,
+                    quantity: row['quantity'] is num
+                        ? (row['quantity'] as num).toInt()
+                        : 0,
+                    revenueEgp: row['revenueEgp'] is num
+                        ? (row['revenueEgp'] as num).toInt()
+                        : 0,
+                  ),
+            ]
+          : const [],
     );
   }
 

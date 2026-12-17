@@ -144,9 +144,13 @@ class CoverImageField extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: preview == null
             ? const Center(
-                child: Text(
-                  'No image',
-                  style: TextStyle(fontSize: 12, color: hintInk),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    'No cover\nphoto yet',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11.5, color: hintInk),
+                  ),
                 ),
               )
             : Stack(

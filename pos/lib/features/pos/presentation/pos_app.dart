@@ -9,6 +9,7 @@ import 'pos_shell.dart';
 import 'pos_style.dart';
 import 'product_forms.dart';
 import 'products_page.dart';
+import 'reports_page.dart';
 import 'settings_page.dart';
 
 class PosApp extends StatelessWidget {
@@ -131,7 +132,7 @@ class _PosScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: ProductImage(p.image),
+                    child: ProductImage(model.imageUrl(p.image)),
                   ),
                 ),
                 const SizedBox(height: 15),
@@ -251,6 +252,8 @@ class _PosScreen extends StatelessWidget {
       );
     } else if (path == '/orders') {
       child = OrdersPage(model);
+    } else if (path == '/reports') {
+      child = ReportsPage(model);
     } else if (path == '/settings') {
       child = SettingsPage(
         model,
@@ -269,42 +272,15 @@ class _PosScreen extends StatelessWidget {
         },
       );
     } else {
-      final page = pages[path];
-      child = SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PageHeading(
-              page?.$1 ?? 'Page not found',
-              'Madar POS workspace',
-              page?.$2 ?? Icons.search_off,
-            ),
-            Container(
-              decoration: surface(),
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    page == null
-                        ? 'This page does not exist.'
-                        : '${page.$1} is not connected yet.',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 19,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: () => navigate(managePath),
-                    child: const Text('Back to Products'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      // Anything the menu does not offer lands on the menu itself, so a route
+      // that no longer exists cannot answer with a placeholder page.
+      child = ProductsPage(
+        model,
+        add: () => navigate(addPath),
+        view: view,
+        edit: edit,
+        remove: remove,
+        export: () => export(model.export()),
       );
     }
     // The sign-in screen is the whole app: no sidebar, no top bar, nothing of
