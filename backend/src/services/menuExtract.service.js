@@ -2,7 +2,7 @@
 
 const config = require('../config');
 const ApiError = require('../errors/ApiError');
-const vision = require('./vision.service');
+const menuReader = require('./menuReader.service');
 const menuPhotoService = require('./menuPhoto.service');
 const { nextUploadId } = require('../domain/media');
 const { cleanName, cleanDescription, normalizeSizes, parsePrice } = require('../domain/menuText');
@@ -58,9 +58,6 @@ function readPage(reading, page, pageIndex) {
       );
       if (priceEgp === null) uncertain.add('price');
       if (sized.unreadable) uncertain.add('sizes');
-      const confidence = Number.isFinite(raw?.confidence)
-        ? Math.min(1, Math.max(0, Number(raw.confidence)))
-        : null;
       dishes.push({
         key: `p${pageIndex + 1}-${dishes.length + 1}`,
         page: pageIndex + 1,
@@ -72,7 +69,6 @@ function readPage(reading, page, pageIndex) {
         photoBox: raw?.photo ?? null,
         image: null,
         photoIssue: raw?.photo ? null : 'not_on_menu',
-        confidence,
         uncertain: [...uncertain],
       });
       dishCount += 1;
@@ -92,7 +88,7 @@ function readPage(reading, page, pageIndex) {
  */
 const menuExtractService = {
   async extract({ files, readPage: readPageOverride }) {
-    const reader = readPageOverride ?? ((page) => vision.readMenuPage(page));
+    const reader = readPageOverride ?? ((page) => menuReader.read(page));
     if (!files || files.length === 0) {
       throw ApiError.badRequest('pages_missing', 'Send at least one menu photo as "pages"');
     }
@@ -104,11 +100,11 @@ const menuExtractService = {
         throw ApiError.badRequest('page_type', 'Use JPG, PNG or WEBP photos of the menu');
       }
     }
-    if (!readPageOverride && !vision.configured) {
+    if (!readPageOverride && !menuReader.available) {
       throw new ApiError(
         503,
-        'vision_not_configured',
-        'Menu reading is not configured on this server yet',
+        'reader_not_available',
+        'Menu reading is not available on this server yet',
       );
     }
 
@@ -143,7 +139,7 @@ const menuExtractService = {
           uploadId: page.id,
           url: page.url,
           status: 'unreadable',
-          reason: failure.code === 'vision_not_configured' ? 'reader_not_configured' : failure.message,
+          reason: failure.message,
           itemsFound: 0,
         };
       }
@@ -206,22 +202,10 @@ const menuExtractService = {
         } catch (error) {
           dish.photoIssue = error.code ?? 'crop_failed';
         }
-        delete dish.photoBox;
       }
     }
 
     const dishes = merged.flatMap((category) => category.dishes);
-    const usage = readings.reduce(
-      (total, entry) => {
-        if (!entry?.usage) return total;
-        return {
-          inputTokens: total.inputTokens + entry.usage.inputTokens,
-          outputTokens: total.outputTokens + entry.usage.outputTokens,
-          usd: Number((total.usd + entry.usage.usd).toFixed(6)),
-        };
-      },
-      { inputTokens: 0, outputTokens: 0, usd: 0 },
-    );
 
     return {
       pages: pageReports.map(({ categories, ...rest }) => rest),
@@ -234,8 +218,7 @@ const menuExtractService = {
         withoutPhoto: dishes.filter((dish) => !dish.image).length,
         duplicates,
       },
-      model: vision.model,
-      usage,
+      reader: readPageOverride ? 'stub' : menuReader.name,
     };
   },
 };

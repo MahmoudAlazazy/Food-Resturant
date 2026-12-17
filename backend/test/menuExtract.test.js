@@ -154,7 +154,7 @@ test('a page is read into dishes with their own cropped picture', async () => {
   assert.match(draft.categories[0].dishes[0].image, /\/api\/uploads\/u-.*\.jpg$/);
   assert.equal(draft.categories[0].dishes[1].photoIssue, 'not_on_menu');
   assert.equal(draft.categories[0].dishes[1].image, null);
-  assert.equal(draft.usage.usd, 0.0013);
+  assert.equal(draft.reader, 'stub');
   // The page stays available, so the review screen can show it behind the rows.
   assert.match(draft.pages[0].url, /\/api\/uploads\/u-.*\.png$/);
 });
@@ -221,7 +221,7 @@ test('the endpoint says plainly when no model is configured', async () => {
   });
   const payload = await response.json();
   assert.equal(response.status, 503);
-  assert.equal(payload.error.code, 'vision_not_configured');
+  assert.equal(payload.error.code, 'reader_not_available');
 });
 
 test('the endpoint refuses a page that is not an image', async () => {
