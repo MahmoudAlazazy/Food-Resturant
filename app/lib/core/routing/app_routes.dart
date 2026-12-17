@@ -41,6 +41,11 @@ abstract final class AppRoutes {
   static String fromUrl([Uri? at]) {
     final Uri base = at ?? Uri.base;
     final String raw = base.fragment.isNotEmpty ? base.fragment : base.path;
+    return fromPath(raw);
+  }
+
+  /// The same answer for a path already taken apart from its URL.
+  static String fromPath(String raw) {
     String path = raw.trim();
     if (path.isEmpty || path == '/') {
       return splash;
