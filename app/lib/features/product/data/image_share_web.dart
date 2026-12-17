@@ -17,7 +17,7 @@ Future<ImageShareOutcome> shareImageBytes({
     files: <web.File>[_file(bytes, fileName)].toJS,
     title: title,
   );
-  if (navigator.canShare(payload)) {
+  if (_takesFiles(navigator, payload)) {
     try {
       await navigator.share(payload).toDart;
       return ImageShareOutcome.shared;
@@ -29,6 +29,16 @@ Future<ImageShareOutcome> shareImageBytes({
   }
   _download(bytes, fileName);
   return ImageShareOutcome.saved;
+}
+
+/// Browsers without a share sheet do not even define `canShare`, so asking
+/// them is what decides between the sheet and a download.
+bool _takesFiles(web.Navigator navigator, web.ShareData payload) {
+  try {
+    return navigator.canShare(payload);
+  } on Object {
+    return false;
+  }
 }
 
 web.File _file(Uint8List bytes, String fileName) {
