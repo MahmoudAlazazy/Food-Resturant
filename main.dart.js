@@ -83673,10 +83673,10 @@ o=p.c
 o=o!=null?o:null
 n=o==null
 m=p.a
-l=n?m.Mf("dishes"):m.th("admin/dishes?includeHidden=true",o)
-n=n?m.Mf("categories"):m.th("admin/categories?includeHidden=true",o)
+l=n?m.Mf("user/dishes"):m.th("restaurant/products?includeHidden=true",o)
+n=n?m.Mf("user/categories"):m.th("restaurant/categories?includeHidden=true",o)
 s=3
-return A.C(A.k2(A.b([l,n,m.Mf("restaurants")],t.Y_),t.X),$async$de)
+return A.C(A.k2(A.b([l,n,m.Mf("user/restaurants")],t.Y_),t.X),$async$de)
 case 3:k=b
 m=J.bE(k)
 n=p.HG(m.h(k,0))
@@ -83695,7 +83695,7 @@ return A.L($async$de,r)},
 kq(a,b){return this.a2R(a,b)},
 a2R(a,b){var s=0,r=A.M(t.H),q=this,p,o,n,m,l
 var $async$kq=A.G(function(c,d){if(c===1)return A.J(d,r)
-for(;;)switch(s){case 0:o=b?"admin/dishes/"+A.eU(2,a.a,B.S,!1):"admin/dishes"
+for(;;)switch(s){case 0:o=b?"restaurant/products/"+A.eU(2,a.a,B.S,!1):"restaurant/products"
 n=b?"PATCH":"POST"
 m=q.kH()
 l=A.q(t.N,t.X)
@@ -83730,7 +83730,7 @@ var $async$Cg=A.G(function(d,e){if(d===1)return A.J(e,r)
 for(;;)switch(s){case 0:j=A.b(["page="+a,"pageSize="+b],t.s)
 if(c!=null)j.push("status="+A.eU(1,c,B.S,!0))
 s=3
-return A.C(p.a.th("admin/orders?"+B.c.bl(j,"&"),p.kH()),$async$Cg)
+return A.C(p.a.th("restaurant/orders?"+B.c.bl(j,"&"),p.kH()),$async$Cg)
 case 3:o=e
 if(!t.f.b(o)){q=B.C_
 s=1
@@ -83748,7 +83748,7 @@ return A.L($async$Cg,r)},
 Cf(){var s=0,r=A.M(t.Ro),q,p=this,o,n,m
 var $async$Cf=A.G(function(a,b){if(a===1)return A.J(b,r)
 for(;;)switch(s){case 0:s=3
-return A.C(p.a.th("admin/stats",p.kH()),$async$Cf)
+return A.C(p.a.th("restaurant/stats",p.kH()),$async$Cf)
 case 3:m=b
 if(!t.f.b(m)){q=B.BZ
 s=1
@@ -83764,7 +83764,7 @@ awd(a){var s=0,r=A.M(t.f2),q,p=this,o,n
 var $async$Ce=A.G(function(b,c){if(b===1)return A.J(c,r)
 for(;;)switch(s){case 0:n=A
 s=3
-return A.C(p.a.th("admin/orders/"+A.eU(2,a,B.S,!1),p.kH()),$async$Ce)
+return A.C(p.a.th("restaurant/orders/"+A.eU(2,a,B.S,!1),p.kH()),$async$Ce)
 case 3:o=n.aDE(c)
 if(o==null)throw A.i(B.Hw)
 q=o
@@ -83779,7 +83779,7 @@ for(;;)switch(s){case 0:o=A.eU(2,a,B.S,!1)
 n=p.kH()
 m=A
 s=3
-return A.C(p.a.kk("admin/orders/"+o+"/status",A.ao(["status",b],t.N,t.X),"PATCH",n),$async$tP)
+return A.C(p.a.kk("restaurant/orders/"+o+"/status",A.ao(["status",b],t.N,t.X),"PATCH",n),$async$tP)
 case 3:n=m.aDE(d)
 q=n==null?A.a2(B.Hu):n
 s=1
@@ -83790,7 +83790,7 @@ D(a,b){return this.ayW(0,b)},
 ayW(a,b){var s=0,r=A.M(t.H),q=this
 var $async$D=A.G(function(c,d){if(c===1)return A.J(d,r)
 for(;;)switch(s){case 0:s=2
-return A.C(q.a.a1m("admin/dishes/"+A.eU(2,b,B.S,!1),"DELETE",q.kH()),$async$D)
+return A.C(q.a.a1m("restaurant/products/"+A.eU(2,b,B.S,!1),"DELETE",q.kH()),$async$D)
 case 2:return A.K(null,r)}})
 return A.L($async$D,r)},
 xL(a,b){return this.a3d(a,b)},
@@ -83799,13 +83799,13 @@ var $async$xL=A.G(function(c,d){if(c===1)return A.J(d,r)
 for(;;)switch(s){case 0:p=A.eU(2,a,B.S,!1)
 o=q.kH()
 s=2
-return A.C(q.a.kk("admin/dishes/"+p,A.ao(["isAvailable",b],t.N,t.X),"PATCH",o),$async$xL)
+return A.C(q.a.kk("restaurant/products/"+p,A.ao(["isAvailable",b],t.N,t.X),"PATCH",o),$async$xL)
 case 2:return A.K(null,r)}})
 return A.L($async$xL,r)},
 xz(a,b,c){return this.a2T(a,b,c)},
 a2T(a,b,c){var s=0,r=A.M(t.H),q=this,p,o,n,m,l
 var $async$xz=A.G(function(d,e){if(d===1)return A.J(e,r)
-for(;;)switch(s){case 0:p=b?"admin/categories/"+A.eU(2,a.a,B.S,!1):"admin/categories"
+for(;;)switch(s){case 0:p=b?"restaurant/categories/"+A.eU(2,a.a,B.S,!1):"restaurant/categories"
 o=b?"PATCH":"POST"
 n=q.kH()
 m=A.q(t.N,t.X)
@@ -83824,7 +83824,7 @@ lm(a){return this.ayZ(a)},
 ayZ(a){var s=0,r=A.M(t.H),q=this
 var $async$lm=A.G(function(b,c){if(b===1)return A.J(c,r)
 for(;;)switch(s){case 0:s=2
-return A.C(q.a.a1m("admin/categories/"+A.eU(2,a,B.S,!1),"DELETE",q.kH()),$async$lm)
+return A.C(q.a.a1m("restaurant/categories/"+A.eU(2,a,B.S,!1),"DELETE",q.kH()),$async$lm)
 case 2:return A.K(null,r)}})
 return A.L($async$lm,r)},
 xl(a,b,c){return this.aAb(a,b,c)},
