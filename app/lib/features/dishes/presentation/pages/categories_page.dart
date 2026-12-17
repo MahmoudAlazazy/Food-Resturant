@@ -83,13 +83,7 @@ class CategoriesPage extends ConsumerWidget {
                                 onTap: () {},
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.lg),
-                            Expanded(
-                              child: Text(
-                                category.label,
-                                style: AppTypography.cardTitle,
-                              ),
-                            ),
+                            const Spacer(),
                             const Icon(
                               Icons.chevron_right,
                               size: 20,

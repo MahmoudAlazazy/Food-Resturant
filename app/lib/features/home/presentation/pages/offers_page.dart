@@ -93,6 +93,22 @@ class _OfferCard extends StatelessWidget {
           fit: StackFit.expand,
           children: <Widget>[
             AppImage(asset: offer.image),
+            // The photo can be bright anywhere, so the words sit on a scrim.
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 90,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[Color(0x00000000), AppColors.overlay],
+                  ),
+                ),
+              ),
+            ),
             Positioned(
               left: AppSpacing.lg,
               right: AppSpacing.lg,
