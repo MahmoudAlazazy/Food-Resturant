@@ -176,15 +176,19 @@ class _OfferBanner extends StatelessWidget {
                       child: Container(
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
-                        alignment: Alignment.center,
                         decoration: const BoxDecoration(
                           color: AppColors.background,
                           borderRadius: AppRadii.pillRadius,
                         ),
-                        child: Text(
-                          offer.ctaLabel,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.captionStrong,
+                        // The pill hugs its label as it always did; the label
+                        // sits centred inside it.
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            offer.ctaLabel,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.captionStrong,
+                          ),
                         ),
                       ),
                     ),
