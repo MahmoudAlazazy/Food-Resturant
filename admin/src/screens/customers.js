@@ -1,7 +1,7 @@
-import { request } from '../api.js?v=5';
-import { session } from '../session.js?v=5';
-import * as ui from '../ui.js?v=5';
-import * as fmt from '../format.js?v=5';
+import { request } from '../api.js?v=6';
+import { session } from '../session.js?v=6';
+import * as ui from '../ui.js?v=6';
+import * as fmt from '../format.js?v=6';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
@@ -43,21 +43,29 @@ export function render() {
     <div class="card table-card" style="margin-top:12px">
       <div class="hd"><div><h3>All customers</h3>${rows && rows.length ? `<div class="cnt">${nf(rows.length)} results · newest accounts first</div>` : ''}</div></div>
       ${rows && rows.length
-        ? `<table class="fixed"><thead><tr><th style="width:34%">Customer</th><th style="width:19%">Phone</th><th style="width:13%">City</th><th style="width:10%">Orders</th><th style="width:14%">Joined</th><th style="width:10%">Status</th></tr></thead>
-        <tbody>${body}</tbody></table>`
+        ? `<table class="fixed" id="customer-table"><thead><tr><th style="width:34%">Customer</th><th style="width:19%">Phone</th><th style="width:13%">City</th><th style="width:10%">Orders</th><th style="width:14%">Joined</th><th style="width:10%">Status</th></tr></thead>
+        <tbody>${body}</tbody></table>
+        <div class="table-empty class-hidden" id="customer-empty">${emptyState('No customers match that search.', 'Clear the search to see the full list.', '')}</div>`
         : `<div class="table-empty">${error
             ? emptyState('Customers are not connected yet', 'The panel reads them from', '/admin/customers')
             : emptyState('No customers yet', 'Accounts appear here once people order.', '')}</div>`}
     </div>`;
 }
 
-export function bindCustomers() {
+export function bind() {
   const search = document.getElementById('customer-search');
   if (!search) return;
+  const table = document.getElementById('customer-table');
+  const empty = document.getElementById('customer-empty');
   search.addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('.table-card tbody tr').forEach((tr) => {
-      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    let shown = 0;
+    document.querySelectorAll('#customer-table tbody tr').forEach((tr) => {
+      const hit = !q || tr.textContent.toLowerCase().includes(q);
+      tr.style.display = hit ? '' : 'none';
+      if (hit) shown += 1;
     });
+    if (table) table.classList.toggle('class-hidden', shown === 0);
+    if (empty) empty.classList.toggle('class-hidden', shown > 0);
   });
 }

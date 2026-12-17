@@ -1,14 +1,15 @@
-import { request } from '../api.js?v=5';
-import { session } from '../session.js?v=5';
-import * as ui from '../ui.js?v=5';
-import * as fmt from '../format.js?v=5';
+import { request } from '../api.js?v=6';
+import { session } from '../session.js?v=6';
+import * as ui from '../ui.js?v=6';
+import * as fmt from '../format.js?v=6';
+import { repaint, repaintLocal } from '../view.js?v=6';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
 
 const messageState = { recipient: null, recipients: [], subject: '', body: '', history: [], canSend: false };
 
-import { loadCatalog } from '../store.js?v=5';
+import { loadCatalog } from '../store.js?v=6';
 
 async function loadRecipients() {
   const list = [];
@@ -28,8 +29,8 @@ export async function load() {
   try {
     const res = await request('/admin/messages?page=1&pageSize=5');
     messageState.history = res.data || [];
-    messageState.canSend = true;
-  } catch (_) { messageState.canSend = false; }
+  } catch (_) { /* no history endpoint yet: the list stays as it is */ }
+  messageState.canSend = Boolean(session.token);
 }
 
 export function render() {
@@ -99,7 +100,7 @@ function recipientListHtml(q) {
   </div>`).join('');
 }
 
-export function bindMessages() {
+export function bind() {
   const search = document.getElementById('recipient-search');
   const list = document.getElementById('recipient-list');
   const subject = document.getElementById('msg-subject');
@@ -118,20 +119,20 @@ export function bindMessages() {
     count.textContent = e.target.value.length + ' / 500';
   });
   const clear = document.getElementById('clear-recipient');
-  if (clear) clear.addEventListener('click', () => { messageState.recipient = null; render(); });
+  if (clear) clear.addEventListener('click', () => { messageState.recipient = null; repaintLocal(); });
   document.getElementById('msg-cancel').addEventListener('click', () => {
-    messageState.subject = ''; messageState.body = ''; messageState.recipient = null; render();
+    messageState.subject = ''; messageState.body = ''; messageState.recipient = null; repaintLocal();
   });
   const send = document.getElementById('msg-send');
   if (send && messageState.canSend) send.addEventListener('click', sendMessage);
 }
 
-export function bindRecipientRows() {
+function bindRecipientRows() {
   document.querySelectorAll('[data-recipient]').forEach((row) => {
     row.addEventListener('click', () => {
       const id = row.getAttribute('data-recipient');
       messageState.recipient = messageState.recipients.find((r) => r.id === id) || null;
-      render();
+      repaintLocal();
     });
   });
 }
@@ -152,9 +153,16 @@ async function sendMessage() {
         body: messageState.body.trim(),
       },
     });
+    messageState.history.unshift({
+      recipientName: messageState.recipient.name,
+      recipientType: messageState.recipient.type,
+      subject: messageState.subject.trim(),
+      status: 'Sent',
+      sentAt: new Date().toISOString(),
+    });
     messageState.subject = ''; messageState.body = ''; messageState.recipient = null;
     toast('Message sent.');
-    render();
+    repaintLocal();
   } catch (e) {
     toast(e.message, true);
     btn.disabled = false;

@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=5';
-import { session } from '../session.js?v=5';
-import * as ui from '../ui.js?v=5';
-import * as fmt from '../format.js?v=5';
+import { request } from '../api.js?v=6';
+import { session } from '../session.js?v=6';
+import * as ui from '../ui.js?v=6';
+import * as fmt from '../format.js?v=6';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
-import { store, loadStats, catalogSummary } from '../store.js?v=5';
+import { store, loadStats, catalogSummary } from '../store.js?v=6';
 
 let overviewSummary = null;
 
@@ -13,6 +13,8 @@ export async function load() {
   await loadStats();
   overviewSummary = await catalogSummary().catch(() => null);
 }
+
+export function bind() { /* the overview has no controls of its own; its links are plain anchors */ }
 
 export function render() {
   const stats = store.stats;
