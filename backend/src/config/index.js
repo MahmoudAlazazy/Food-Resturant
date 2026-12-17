@@ -41,6 +41,11 @@ const config = Object.freeze({
   vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
   vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? '',
   vapidSubject: process.env.VAPID_SUBJECT ?? 'mailto:owner@madar.food',
+  // The model that reads a photographed menu page. The key lives only here, in
+  // the environment; the browser never sees it. Empty means menu reading is off
+  // and the endpoint says so instead of returning a made-up reading.
+  geminiApiKey: process.env.GEMINI_API_KEY ?? '',
+  menuVisionModel: process.env.MENU_VISION_MODEL ?? 'gemini-2.5-flash',
 });
 
 module.exports = config;

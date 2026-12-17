@@ -702,6 +702,43 @@ const openapi = {
       },
     },
 
+    '/api/restaurant/menu/extract': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Read photographed menu pages into a draft table',
+        description:
+          'Send one to six photos of a paper menu as multipart field `pages`. Each page is read into sections, dishes, ' +
+          'prices and sizes, and every dish that has a picture printed on the page gets that picture cropped out and stored, ' +
+          'with its url returned as `image`. Nothing is written to the catalogue: the merchant corrects the draft and sends ' +
+          'it to POST /api/restaurant/menu/import. Every page comes back in `pages` with a status: `read`, `empty`, or ' +
+          '`unreadable` with the reason (glare, blur, cut off), and an unreadable page contributes no rows at all. A field ' +
+          'the reader was unsure of is listed in that dish\'s `uncertain` and its confidence is returned, so the review ' +
+          'screen can ask for it instead of guessing. Prices are parsed from Arabic-Indic digits and currency words into ' +
+          'whole EGP; a price it cannot read is null, never invented. `usage` reports the tokens and the cost in USD.',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                properties: {
+                  pages: { type: 'array', items: { type: 'string', format: 'binary' } },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: OK,
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+          502: { description: 'vision_failed, vision_timeout, vision_empty' },
+          503: { description: 'vision_not_configured' },
+        },
+      },
+    },
+
     '/api/restaurant/menu/photo': {
       post: {
         tags: ['Restaurant'],
