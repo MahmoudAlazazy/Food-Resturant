@@ -1,5 +1,5 @@
 /* Presentational pieces shared by the shell and the screens. */
-import { esc } from './format.js';
+import { esc } from './format.js?v=3';
 
 export function toast(message, isError) {
   const el = document.createElement('div');
