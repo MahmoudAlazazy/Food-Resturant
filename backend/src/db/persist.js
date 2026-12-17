@@ -357,6 +357,31 @@ function saveReview(review) {
   );
 }
 
+function savePage(page) {
+  enqueue((pool) =>
+    pool.query(
+      `insert into pages (slug, title, body, published, updated_at, updated_by, data)
+       values ($1, $2, $3, $4, $5::timestamptz, $6, $7::jsonb)
+       on conflict (slug) do update
+         set title = excluded.title,
+             body = excluded.body,
+             published = excluded.published,
+             updated_at = excluded.updated_at,
+             updated_by = excluded.updated_by,
+             data = excluded.data`,
+      [
+        page.slug,
+        page.title,
+        page.body,
+        page.published !== false,
+        page.updatedAt ?? new Date().toISOString(),
+        page.updatedBy ?? 'owner',
+        json(page),
+      ],
+    ),
+  );
+}
+
 function saveNotification(notification) {
   enqueue((pool) =>
     pool.query(
@@ -621,6 +646,7 @@ module.exports = {
   saveCart,
   saveRestaurantAccount,
   saveReview,
+  savePage,
   saveNotification,
   savePushSubscription,
   deletePushSubscription,

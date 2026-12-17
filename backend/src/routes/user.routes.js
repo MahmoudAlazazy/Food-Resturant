@@ -3,6 +3,7 @@
 const { Router } = require('express');
 const catalogController = require('../controllers/catalog.controller');
 const notifications = require('../controllers/notifications.controller');
+const pages = require('../controllers/pages.controller');
 const ordersController = require('../controllers/orders.controller');
 const accountController = require('../controllers/account.controller');
 const locationsController = require('../controllers/locations.controller');
@@ -30,6 +31,8 @@ router.get('/dishes/popular', validate(listQuery, 'query'), catalogController.po
 router.get('/dishes/:id', catalogController.dish);
 router.get('/offers', catalogController.offers);
 router.get('/locations', locationsController.tree);
+// The platform's own pages: public, and only when published.
+router.get('/pages/:slug', pages.published);
 router.get('/restaurants/:id/reviews', reviewsController.list);
 
 // The push public key is not a secret: a browser needs it to subscribe.

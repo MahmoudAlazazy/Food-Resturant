@@ -407,3 +407,66 @@ test('a cuisine that does not exist returns an empty page, not everything', asyn
   assert.equal(response.body.meta.total, 0);
   assert.deepEqual(response.body.data, []);
 });
+
+
+test('the four platform pages are readable without signing in', async () => {
+  for (const slug of ['privacy-policy', 'terms', 'about', 'refund-policy']) {
+    const response = await call('GET', `/api/user/pages/${slug}`);
+    assert.equal(response.status, 200, slug);
+    const page = response.body.data;
+    assert.equal(page.slug, slug);
+    assert.ok(page.title.length > 0);
+    assert.ok(page.body.length > 20, 'a page is never blank');
+    assert.ok(page.updatedAt);
+  }
+  const missing = await call('GET', '/api/user/pages/does-not-exist');
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body.error.code, 'page_not_found');
+});
+
+test('the owner rewrites a page and Arabic survives byte for byte', async () => {
+  const token = await signIn();
+  const original = await call('GET', '/api/admin/pages/terms', { token });
+  const body = 'سطر أول\nسطر ثانٍ بعلامات: «اختبار» — وشرطة\n\nسطر رابع';
+  const saved = await call('PUT', '/api/admin/pages/terms', {
+    token,
+    body: { title: 'شروط جديدة', body },
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.data.title, 'شروط جديدة');
+  assert.equal(saved.body.data.body, body, 'the text is stored exactly as sent');
+  assert.equal(saved.body.data.updatedBy, 'owner');
+
+  const published = await call('GET', '/api/user/pages/terms');
+  assert.equal(published.body.data.body, body);
+  assert.equal(published.body.data.title, 'شروط جديدة');
+});
+
+test('unpublishing a page hides it from the app but not from the owner', async () => {
+  const token = await signIn();
+  const hidden = await call('PUT', '/api/admin/pages/about', { token, body: { published: false } });
+  assert.equal(hidden.status, 200);
+  assert.equal(hidden.body.data.published, false);
+
+  const publicRead = await call('GET', '/api/user/pages/about');
+  assert.equal(publicRead.status, 404);
+
+  const adminRead = await call('GET', '/api/admin/pages/about', { token });
+  assert.equal(adminRead.status, 200);
+  assert.equal(adminRead.body.data.published, false);
+
+  await call('PUT', '/api/admin/pages/about', { token, body: { published: true } });
+  const back = await call('GET', '/api/user/pages/about');
+  assert.equal(back.status, 200);
+});
+
+test('the page editor refuses an empty body and needs the owner token', async () => {
+  const token = await signIn();
+  const empty = await call('PUT', '/api/admin/pages/terms', { token, body: {} });
+  assert.equal(empty.status, 400);
+  assert.equal(empty.body.error.code, 'validation_failed');
+  const anonymous = await call('PUT', '/api/admin/pages/terms', { body: { title: 'x' } });
+  assert.equal(anonymous.status, 401);
+  const list = await call('GET', '/api/admin/pages', { token });
+  assert.equal(list.body.data.length, 4);
+});

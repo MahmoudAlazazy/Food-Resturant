@@ -6,6 +6,7 @@ const adminAuth = require('../middleware/adminAuth');
 const validate = require('../middleware/validate');
 const dto = require('../dtos/admin.dto');
 const notifications = require('../controllers/notifications.controller');
+const pages = require('../controllers/pages.controller');
 
 /**
  * The platform owner's surface. Signing in is the only open route; every other
@@ -25,5 +26,8 @@ router.patch(
 router.get('/customers', adminAuth, validate(dto.customersQuery, 'query'), controller.customers);
 router.post('/messages', adminAuth, validate(dto.message), notifications.send);
 router.get('/push/status', adminAuth, notifications.pushStatus);
+router.get('/pages', adminAuth, pages.list);
+router.get('/pages/:slug', adminAuth, pages.bySlug);
+router.put('/pages/:slug', adminAuth, validate(dto.page), pages.update);
 
 module.exports = router;

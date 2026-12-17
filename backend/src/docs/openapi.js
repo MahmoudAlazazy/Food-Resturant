@@ -202,6 +202,45 @@ const openapi = {
         responses: { 201: { description: 'the stored notification' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
       },
     },
+    '/api/admin/pages': {
+      get: {
+        tags: ['Admin'],
+        summary: 'Every platform page, published or not',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: '{ data: [ { slug, title, body, published, updatedAt, updatedBy } ] }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/pages/{slug}': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page for the editor',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'the page' }, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+      put: {
+        tags: ['Admin'],
+        summary: 'Rewrite a page',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  title: { type: 'string' },
+                  body: { type: 'string', description: 'stored exactly as sent' },
+                  published: { type: 'boolean' },
+                },
+              },
+            },
+          },
+        },
+        responses: { 200: { description: 'the page as saved' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
     '/api/admin/customers': {
       get: {
         tags: ['Admin'],
@@ -327,6 +366,14 @@ const openapi = {
         security: [{ BearerAuth: [] }],
         parameters: [{ name: 'endpoint', in: 'query', required: true, schema: { type: 'string' } }],
         responses: { 200: { description: '{ data: { endpoint, removed } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/pages/{slug}': {
+      get: {
+        tags: ['User'],
+        summary: 'A platform page (privacy-policy, terms, about, refund-policy)',
+        parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '{ data: { slug, title, body, updatedAt } }' }, 404: NOT_FOUND },
       },
     },
     '/api/user/offers': { get: { tags: ['User'], summary: 'Offers', responses: { 200: OK } } },

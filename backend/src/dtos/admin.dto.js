@@ -108,4 +108,36 @@ function message(body) {
   return { value, errors };
 }
 
-module.exports = { login, merchantsQuery, customersQuery, merchantStatus, message };
+/**
+ * A page the owner rewrites. The body is Arabic prose: it is length-checked and
+ * otherwise stored exactly as typed, newlines and all.
+ */
+function page(body) {
+  const errors = [];
+  const value = {};
+  if (body.title !== undefined) {
+    const title = text(body.title, { field: 'title', min: 1, max: 160 });
+    if (title.error) errors.push(title.error);
+    else value.title = title.value;
+  }
+  if (body.body !== undefined) {
+    if (typeof body.body !== 'string' || body.body.trim() === '' || body.body.length > 20000) {
+      errors.push({ field: 'body', message: 'must be text between 1 and 20000 characters' });
+    } else {
+      value.body = body.body;
+    }
+  }
+  if (body.published !== undefined) {
+    if (typeof body.published !== 'boolean') {
+      errors.push({ field: 'published', message: 'must be true or false' });
+    } else {
+      value.published = body.published;
+    }
+  }
+  if (Object.keys(value).length === 0) {
+    errors.push({ field: 'body', message: 'send a title, a body or the published flag' });
+  }
+  return { value, errors };
+}
+
+module.exports = { login, merchantsQuery, customersQuery, merchantStatus, message, page };

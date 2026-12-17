@@ -22,7 +22,7 @@ async function hydrate() {
     db.query('select data from centers order by position asc'),
   ]);
 
-  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters, reviews, notifications, pushSubscriptions] =
+  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters, reviews, notifications, pushSubscriptions, pages] =
     await Promise.all([
       db.query('select id, data from users order by position asc'),
       db.query('select user_id, profile from accounts'),
@@ -35,6 +35,7 @@ async function hydrate() {
       db.query('select data from reviews order by position asc'),
       db.query('select data from notifications order by sent_at asc'),
       db.query('select data from push_subscriptions order by created_at asc'),
+      db.query('select data from pages order by slug asc'),
     ]);
 
   const counts = {
@@ -70,6 +71,13 @@ async function hydrate() {
   store.reviews = reviews.rows.map((row) => row.data);
   store.notifications = notifications.rows.map((row) => row.data);
   store.pushSubscriptions = pushSubscriptions.rows.map((row) => row.data);
+  // The database wins where it has a page; the defaults stay for anything the
+  // owner has never touched, so a page is never blank.
+  const stored = new Map(pages.rows.map((row) => [row.data.slug, row.data]));
+  store.pages = store.pages.map((page) => stored.get(page.slug) ?? page);
+  for (const [slug, page] of stored) {
+    if (!store.pages.some((row) => row.slug === slug)) store.pages.push(page);
+  }
 
   const profileOf = new Map(accounts.rows.map((row) => [row.user_id, row.profile]));
   store.accounts = {};
