@@ -560,7 +560,13 @@ class _OrdersPageState extends State<OrdersPage> {
   String timeOf(PosOrder order) {
     final at = order.placedAt?.toLocal();
     if (at == null) return '';
-    return '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final hour = at.hour.toString().padLeft(2, '0');
+    final minute = at.minute.toString().padLeft(2, '0');
+    return '${at.day} ${months[at.month - 1]} · $hour:$minute';
   }
 }
 

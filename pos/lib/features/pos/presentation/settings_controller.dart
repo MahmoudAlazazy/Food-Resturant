@@ -30,7 +30,12 @@ class SettingsController extends ChangeNotifier {
 
   RestaurantProfile? profile;
   LocalImage? picked;
+
+  /// The cover the owner picked here, or empty when the shop has none of its
+  /// own. A stock photo that shipped with the demo data is not shown as if it
+  /// were this restaurant's.
   String imageUrl = '';
+  String _storedImage = '';
   bool isOpen = true;
   bool loading = true;
   bool busy = false;
@@ -63,7 +68,8 @@ class SettingsController extends ChangeNotifier {
     address.text = value.address;
     fee.text = '${value.deliveryFee}';
     minutes.text = '${value.deliveryMinutes}';
-    imageUrl = value.image;
+    _storedImage = value.image;
+    imageUrl = value.image.contains('/uploads/') ? value.image : '';
     isOpen = value.isOpen;
     picked = null;
   }
@@ -131,7 +137,8 @@ class SettingsController extends ChangeNotifier {
         RestaurantProfileDraft(
           restaurantName: name.text.trim(),
           address: address.text.trim(),
-          image: imageUrl.trim(),
+          // Keep the cover the shop already had unless this screen replaced it.
+          image: imageUrl.trim().isEmpty ? _storedImage : imageUrl.trim(),
           deliveryFee: int.parse(fee.text.trim()),
           deliveryMinutes: int.parse(minutes.text.trim()),
           isOpen: isOpen,

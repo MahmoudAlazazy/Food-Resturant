@@ -493,7 +493,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
     }
     final url = imageUrl.trim();
     if (url.isNotEmpty && ProductValidation.image(url) == null) {
-      return NetworkImage(url);
+      return NetworkImage(widget.model.imageUrl(url));
     }
     return null;
   }
@@ -530,7 +530,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   )
                 // A saved URL renders through the same widget the cards use,
                 // which falls back to an <img> element instead of needing CORS.
-                : ProductImage(imageUrl.trim()),
+                : ProductImage(widget.model.imageUrl(imageUrl.trim())),
           ),
         ),
         if (provider != null)

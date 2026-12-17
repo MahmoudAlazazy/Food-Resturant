@@ -19,6 +19,22 @@ class PosHttp {
   final http.Client _client;
   final String _base;
 
+  /// The API answers image fields as paths such as /images/pool/dessert/1.jpg.
+  /// Absolute URLs are left alone; a leading slash resolves against the API's
+  /// own origin, so a path from any endpoint loads.
+  String resolveImage(String path) {
+    final value = path.trim();
+    if (value.isEmpty) return '';
+    final parsed = Uri.tryParse(value);
+    if (parsed != null && parsed.hasScheme) return value;
+    final base = Uri.tryParse(_base);
+    if (base == null) return value;
+    if (value.startsWith('/')) {
+      return base.replace(path: value, query: '', fragment: '').toString();
+    }
+    return '$_base/$value';
+  }
+
   Future<Object?> request(
     String path, {
     String method = 'GET',

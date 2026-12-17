@@ -137,6 +137,7 @@ class ProductsPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 7),
                 child: _ProductRow(
                   p,
+                  model.imageUrl(p.image),
                   () => view(p),
                   () => edit(p),
                   () => remove(p),
@@ -158,6 +159,7 @@ class ProductsPage extends StatelessWidget {
                 final p = model.visible[index];
                 return _ProductCard(
                   p,
+                  model.imageUrl(p.image),
                   () => view(p),
                   () => edit(p),
                   () => remove(p),
@@ -390,12 +392,16 @@ class ProductImage extends StatelessWidget {
 class _ProductCard extends StatelessWidget {
   const _ProductCard(
     this.p,
+    this.image,
     this.view,
     this.edit,
     this.remove, {
     required this.imageHeight,
   });
   final Product p;
+
+  /// The photograph already resolved against the API origin.
+  final String image;
   final double imageHeight;
   final VoidCallback view, edit, remove;
   @override
@@ -410,7 +416,7 @@ class _ProductCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ProductImage(p.image),
+              ProductImage(image),
               Positioned(top: 9, right: 9, child: StatusBadge(p.active)),
             ],
           ),
@@ -494,8 +500,11 @@ class _Rating extends StatelessWidget {
 }
 
 class _ProductRow extends StatelessWidget {
-  const _ProductRow(this.p, this.view, this.edit, this.remove);
+  const _ProductRow(this.p, this.image, this.view, this.edit, this.remove);
   final Product p;
+
+  /// The photograph already resolved against the API origin.
+  final String image;
   final VoidCallback view, edit, remove;
   @override
   Widget build(BuildContext context) => Container(
@@ -512,7 +521,7 @@ class _ProductRow extends StatelessWidget {
                   height: 50,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(9),
-                    child: ProductImage(p.image),
+                    child: ProductImage(image),
                   ),
                 ),
                 const SizedBox(width: 10),

@@ -109,21 +109,37 @@ class PosOrderPage {
   );
 }
 
-/// How many orders sit in each status.
+/// What /restaurant/stats answers: how many orders sit in each status, what
+/// they brought in, and which dishes sold most. All of it is all-time, which
+/// is why the Reports page says so.
 class PosOrderCounts {
   const PosOrderCounts({
     required this.all,
     required this.preparing,
     required this.onTheWay,
     required this.delivered,
+    this.revenueEgp = 0,
+    this.topDishes = const [],
   });
   final int all, preparing, onTheWay, delivered;
+  final int revenueEgp;
+  final List<TopDish> topDishes;
   static const empty = PosOrderCounts(
     all: 0,
     preparing: 0,
     onTheWay: 0,
     delivered: 0,
   );
+}
+
+class TopDish {
+  const TopDish({
+    required this.name,
+    required this.quantity,
+    required this.revenueEgp,
+  });
+  final String name;
+  final int quantity, revenueEgp;
 }
 
 /// The statuses a restaurant can move an order through, in order.
