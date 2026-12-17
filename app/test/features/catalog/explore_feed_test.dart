@@ -7,6 +7,7 @@ import 'package:madar_food/features/catalog/domain/entities/product_detail.dart'
 import 'package:madar_food/features/catalog/domain/entities/restaurant.dart';
 import 'package:madar_food/features/catalog/domain/entities/restaurant_detail.dart';
 import 'package:madar_food/features/catalog/domain/entities/restaurant_filter.dart';
+import 'package:madar_food/features/catalog/domain/entities/restaurants_page.dart';
 import 'package:madar_food/features/catalog/domain/repositories/catalog_repository.dart';
 import 'package:madar_food/features/catalog/presentation/state/catalog_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,8 +46,14 @@ class FakeCatalogRepository implements CatalogRepository {
       throw UnimplementedError();
 
   @override
-  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) =>
-      throw UnimplementedError();
+  Future<RestaurantsPage> fetchRestaurants(
+    RestaurantFilter filter, {
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      Future<RestaurantsPage>.value(
+        const RestaurantsPage(items: <Restaurant>[], page: 1, hasMore: false),
+      );
 
   @override
   Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId) =>

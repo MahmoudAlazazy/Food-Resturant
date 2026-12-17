@@ -9,6 +9,7 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurants_page.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/catalog_image_map.dart';
 
@@ -86,18 +87,33 @@ class ApiCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) async {
-    final List<Map<String, dynamic>> json = _list(
-      (await _client.get('/user/restaurants')).putIfAbsent('items', () => <dynamic>[]),
+  Future<RestaurantsPage> fetchRestaurants(
+    RestaurantFilter filter, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final Map<String, dynamic> json = await _client.get(
+      '/user/restaurants?page=$page&pageSize=$pageSize',
     );
-    final List<Restaurant> restaurants = json.map(_restaurant).toList();
-    return switch (filter) {
+    final List<Map<String, dynamic>> items = _list(
+      json.putIfAbsent('items', () => <dynamic>[]),
+    );
+    final Map<String, dynamic> meta =
+        (json['meta'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final int totalPages = (meta['totalPages'] as num?)?.toInt() ?? page;
+    final List<Restaurant> restaurants = items.map(_restaurant).toList();
+    final List<Restaurant> matching = switch (filter) {
       RestaurantFilter.all => restaurants,
       RestaurantFilter.topRated =>
         restaurants.where((Restaurant item) => item.rating >= 4.6).toList(),
       RestaurantFilter.offers =>
         restaurants.where((Restaurant item) => item.hasOffers).toList(),
     };
+    return RestaurantsPage(
+      items: matching,
+      page: page,
+      hasMore: page < totalPages,
+    );
   }
 
   @override

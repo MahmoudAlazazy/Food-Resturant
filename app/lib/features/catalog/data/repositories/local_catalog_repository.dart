@@ -6,6 +6,7 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurants_page.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/local_catalog_data.dart';
 
@@ -45,15 +46,20 @@ class LocalCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<List<Restaurant>> fetchRestaurants(RestaurantFilter filter) async {
+  Future<RestaurantsPage> fetchRestaurants(
+    RestaurantFilter filter, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     const List<Restaurant> all = LocalCatalogData.restaurants;
-    return switch (filter) {
+    final List<Restaurant> matching = switch (filter) {
       RestaurantFilter.all => all,
       RestaurantFilter.topRated =>
         all.where((Restaurant item) => item.isTopRated).toList(),
       RestaurantFilter.offers =>
         all.where((Restaurant item) => item.hasOffers).toList(),
     };
+    return RestaurantsPage(items: matching, page: 1, hasMore: false);
   }
 
   @override

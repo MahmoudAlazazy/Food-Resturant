@@ -13,6 +13,7 @@ import '../../../../core/widgets/filter_pill.dart';
 import '../../../catalog/domain/entities/restaurant.dart';
 import '../../../catalog/domain/entities/restaurant_filter.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
+import '../widgets/restaurant_list_loading_row.dart';
 import '../widgets/restaurant_list_tile.dart';
 
 /// Restaurants list with the three filter pills.
@@ -82,20 +83,30 @@ class RestaurantsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: AsyncView<List<Restaurant>>(
+              child: AsyncView<RestaurantsState>(
                 value: ref.watch(restaurantsProvider),
                 onRetry: () => ref.invalidate(restaurantsProvider),
-                builder: (List<Restaurant> restaurants) => ListView.builder(
+                builder: (RestaurantsState state) => ListView.builder(
                   padding: AppSpacing.screen,
-                  itemCount: restaurants.length,
-                  itemBuilder: (BuildContext context, int index) =>
-                      RestaurantListTile(
-                    restaurant: restaurants[index],
-                    onTap: () => Navigator.of(context).pushNamed(
-                      AppRoutes.restaurant,
-                      arguments: restaurants[index].id,
-                    ),
-                  ),
+                  itemCount: state.items.length + (state.hasMore ? 1 : 0),
+                  itemBuilder: (BuildContext context, int index) {
+                    if (index >= state.items.length) {
+                      // The loading row at the end is what asks for the next
+                      // page, so the list never shows a spinner over the top.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        ref.read(restaurantsProvider.notifier).loadMore();
+                      });
+                      return const RestaurantListLoadingRow();
+                    }
+                    final Restaurant restaurant = state.items[index];
+                    return RestaurantListTile(
+                      restaurant: restaurant,
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.restaurant,
+                        arguments: restaurant.id,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

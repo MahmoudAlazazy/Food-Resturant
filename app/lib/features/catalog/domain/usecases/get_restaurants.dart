@@ -1,5 +1,5 @@
-import '../entities/restaurant.dart';
 import '../entities/restaurant_filter.dart';
+import '../entities/restaurants_page.dart';
 import '../repositories/catalog_repository.dart';
 
 class GetRestaurants {
@@ -7,6 +7,10 @@ class GetRestaurants {
 
   final CatalogRepository _repository;
 
-  Future<List<Restaurant>> call(RestaurantFilter filter) =>
-      _repository.fetchRestaurants(filter);
+  Future<RestaurantsPage> call(
+    RestaurantFilter filter, {
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      _repository.fetchRestaurants(filter, page: page, pageSize: pageSize);
 }

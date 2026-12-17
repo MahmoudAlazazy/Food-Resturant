@@ -9,6 +9,7 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurants_page.dart';
 import '../../domain/usecases/get_explore_feed.dart';
 import '../../domain/usecases/get_home_feed.dart';
 import '../../domain/usecases/get_product_detail.dart';
@@ -51,11 +52,71 @@ final productDetailProvider = FutureProvider.family<ProductDetail, String>(
   (ref, String dishId) => ref.watch(getProductDetailUseCaseProvider)(dishId),
 );
 
-final restaurantsProvider = FutureProvider<List<Restaurant>>(
-  (ref) => ref.watch(getRestaurantsUseCaseProvider)(
-        ref.watch(restaurantFilterProvider),
-      ),
+/// The restaurants list, one page at a time: the first page on open, the next
+/// page when the list reaches its end.
+final restaurantsProvider =
+    AsyncNotifierProvider<RestaurantsNotifier, RestaurantsState>(
+  RestaurantsNotifier.new,
 );
+
+class RestaurantsState {
+  const RestaurantsState({
+    required this.items,
+    required this.hasMore,
+    this.loadingMore = false,
+  });
+
+  final List<Restaurant> items;
+  final bool hasMore;
+  final bool loadingMore;
+
+  RestaurantsState copyWith({bool? loadingMore}) => RestaurantsState(
+        items: items,
+        hasMore: hasMore,
+        loadingMore: loadingMore ?? this.loadingMore,
+      );
+}
+
+class RestaurantsNotifier extends AsyncNotifier<RestaurantsState> {
+  int _page = 1;
+  RestaurantFilter _filter = RestaurantFilter.all;
+  bool _loading = false;
+
+  @override
+  Future<RestaurantsState> build() async {
+    final RestaurantFilter filter = ref.watch(restaurantFilterProvider);
+    final RestaurantsPage first =
+        await ref.watch(getRestaurantsUseCaseProvider)(filter);
+    _page = first.page;
+    _filter = filter;
+    return RestaurantsState(items: first.items, hasMore: first.hasMore);
+  }
+
+  /// Loads the next page. Safe to call while a page is already on its way.
+  Future<void> loadMore() async {
+    final RestaurantsState? current = state.value;
+    if (current == null || !current.hasMore || _loading) {
+      return;
+    }
+    _loading = true;
+    state = AsyncData<RestaurantsState>(current.copyWith(loadingMore: true));
+    try {
+      final RestaurantsPage next =
+          await ref.read(getRestaurantsUseCaseProvider)(_filter, page: _page + 1);
+      _page = next.page;
+      state = AsyncData<RestaurantsState>(
+        RestaurantsState(
+          items: <Restaurant>[...current.items, ...next.items],
+          hasMore: next.hasMore,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData<RestaurantsState>(current.copyWith(loadingMore: false));
+    } finally {
+      _loading = false;
+    }
+  }
+}
 
 final restaurantDetailProvider = FutureProvider.family<RestaurantDetail, String>(
   (ref, String restaurantId) =>

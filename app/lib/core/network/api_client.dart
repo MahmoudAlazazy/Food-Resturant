@@ -95,7 +95,11 @@ class ApiClient {
         return Map<String, dynamic>.from(decoded['data'] as Map);
       }
       if (decoded is Map<String, dynamic> && decoded['data'] is List) {
-        return <String, dynamic>{'items': decoded['data']};
+        return <String, dynamic>{
+          'items': decoded['data'],
+          if (decoded['meta'] is Map)
+            'meta': Map<String, dynamic>.from(decoded['meta'] as Map),
+        };
       }
       return <String, dynamic>{};
     } on TimeoutException {
