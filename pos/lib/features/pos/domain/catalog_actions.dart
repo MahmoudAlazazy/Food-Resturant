@@ -32,6 +32,9 @@ class CatalogActions {
   }) => repo.saveCategory(draft, editing: editing, metadata: metadata);
   Future<void> removeCategory(MenuCategory category) =>
       repo.removeCategory(category.id);
+  Future<RestaurantProfile> loadProfile() => repo.loadProfile();
+  Future<RestaurantProfile> saveProfile(RestaurantProfileDraft draft) =>
+      repo.saveProfile(draft);
 
   static List<Product> filter(
     List<Product> products,

@@ -358,6 +358,41 @@ class RemoteCatalog implements CatalogRepository {
   }
 
   @override
+  Future<RestaurantProfile> loadProfile() async {
+    final value = await _transport.request(
+      'restaurant/profile',
+      token: _requireToken(),
+    );
+    final profile = RestaurantProfile.fromJson(value);
+    if (profile == null) {
+      throw const CatalogFailure('The restaurant profile could not be read.');
+    }
+    return profile;
+  }
+
+  @override
+  Future<RestaurantProfile> saveProfile(RestaurantProfileDraft draft) async {
+    final token = _requireToken();
+    final value = await _transport.request(
+      'restaurant/profile',
+      method: 'PATCH',
+      token: token,
+      body: draft.toJson(),
+    );
+    final profile = RestaurantProfile.fromJson(value);
+    if (profile == null) {
+      throw const CatalogFailure('The restaurant profile could not be read.');
+    }
+    // The shop name is also the name on the account, so the session carries
+    // the new one straight away.
+    final account = RestaurantAccount.fromJson(
+      value is Map ? value['account'] : null,
+    );
+    if (account != null) _persist(token, account);
+    return profile;
+  }
+
+  @override
   Future<String> uploadImage(
     List<int> bytes,
     String filename,

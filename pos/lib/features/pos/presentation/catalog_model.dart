@@ -153,6 +153,14 @@ class CatalogModel extends ChangeNotifier {
     await load();
   }
 
+  Future<RestaurantProfile> loadProfile() => actions.loadProfile();
+
+  Future<RestaurantProfile> saveProfile(RestaurantProfileDraft draft) async {
+    final profile = await actions.saveProfile(draft);
+    notifyListeners();
+    return profile;
+  }
+
   Future<void> removeCategory(MenuCategory category) async {
     await actions.removeCategory(category);
     await load();
