@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -20,50 +21,57 @@ class ProductRestaurantSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            SizedBox(
-              width: 70,
-              height: 50,
-              child: AppImage(
-                asset: detail.restaurantImage,
-                borderRadius: AppRadii.smRadius,
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pushNamed(
+            AppRoutes.restaurant,
+            arguments: detail.restaurantId,
+          ),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 70,
+                height: 50,
+                child: AppImage(
+                  asset: detail.restaurantImage,
+                  borderRadius: AppRadii.smRadius,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(detail.restaurantName, style: AppTypography.cardTitle),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.location_on,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xxs),
-                      Flexible(
-                        child: Text(
-                          detail.address,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.caption,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(detail.restaurantName, style: AppTypography.cardTitle),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: AppColors.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: AppSpacing.xxs),
+                        Flexible(
+                          child: Text(
+                            detail.address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              size: 22,
-              color: AppColors.textSecondary,
-            ),
-          ],
+              const Icon(
+                Icons.chevron_right,
+                size: 22,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         const Divider(color: AppColors.divider, height: 1),

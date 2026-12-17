@@ -136,6 +136,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         ImageShareOutcome.dismissed => AppStrings.shareImageDismissed,
         ImageShareOutcome.unsupported => AppStrings.shareImageUnsupported,
       });
+    } on Object {
+      // A platform that cannot render or hand over the picture still has to
+      // tell the shopper instead of doing nothing at all.
+      _report(AppStrings.shareImageFailed);
     } finally {
       if (mounted) {
         setState(() => _sharing = false);

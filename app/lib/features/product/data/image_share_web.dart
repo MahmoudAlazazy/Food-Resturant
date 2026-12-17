@@ -1,4 +1,5 @@
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
@@ -34,6 +35,9 @@ Future<ImageShareOutcome> shareImageBytes({
 /// Browsers without a share sheet do not even define `canShare`, so asking
 /// them is what decides between the sheet and a download.
 bool _takesFiles(web.Navigator navigator, web.ShareData payload) {
+  if (!navigator.has('canShare')) {
+    return false;
+  }
   try {
     return navigator.canShare(payload);
   } on Object {
