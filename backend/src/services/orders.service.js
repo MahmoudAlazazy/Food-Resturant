@@ -66,10 +66,22 @@ const ordersService = {
   withTotals(order) {
     return {
       ...order,
+      items: (order.items ?? []).map((item) => this.withItemImage(item)),
       ...orderTotals(order.items),
       restaurant: catalogRepository.restaurantById(order.restaurantId),
       ...this.accountOf(order),
     };
+  },
+
+  /**
+   * An order line carries the dish photo the app draws in the history. It is
+   * read from the catalog at response time, not copied into the stored order,
+   * so an old order picks up the same photo the dish page shows today and a
+   * dish that has since left the catalog answers null instead of a dead URL.
+   */
+  withItemImage(item) {
+    const dish = catalogRepository.dishById(item.dishId);
+    return { ...item, image: publicUrl(dish ? dish.image : null) };
   },
 
   /** The delivery address and the card an order was placed with, resolved for

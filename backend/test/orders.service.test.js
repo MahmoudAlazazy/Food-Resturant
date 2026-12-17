@@ -167,6 +167,38 @@ test('a cart line whose dish has no image says null instead of a broken url', ()
   assert.equal(cart.subtotalEgp, 640, 'the price is untouched by the missing photo');
 });
 
+test('an order line carries the same image the dish endpoint returns', () => {
+  const catalogService = require('../src/services/catalog.service');
+  const order = ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 1 }] });
+  assert.equal(order.items[0].image, catalogService.dish('margherita').image);
+  assert.ok(order.items[0].image.endsWith('/images/dishes/margherita.jpg'), order.items[0].image);
+  assert.equal(order.items[0].unitPriceEgp, 640, 'the price is untouched');
+});
+
+test('a stored order from before the change still reads with an image', () => {
+  const catalogService = require('../src/services/catalog.service');
+  const stored = store.accounts[DEMO].orders.find((order) =>
+    order.items.some((item) => item.dishId === 'margherita'),
+  );
+  assert.ok(stored, 'the seed holds an order with margherita');
+  const storedItem = stored.items.find((item) => item.dishId === 'margherita');
+  assert.ok(!('image' in storedItem), 'the stored row keeps no image of its own');
+
+  const read = ordersService.byId(DEMO, stored.id);
+  const readItem = read.items.find((item) => item.dishId === 'margherita');
+  assert.equal(readItem.image, catalogService.dish('margherita').image);
+  assert.ok(!('image' in storedItem), 'reading an order does not write to it');
+});
+
+test('an order line whose dish left the catalog says null instead of a dead url', () => {
+  const order = ordersService.place(DEMO, { items: [{ dishId: 'margherita', quantity: 2 }] });
+  store.dishes = store.dishes.filter((dish) => dish.id !== 'margherita');
+  const read = ordersService.byId(DEMO, order.id);
+  assert.equal(read.items[0].image, null);
+  assert.equal(read.items[0].unitPriceEgp, 640);
+  assert.equal(read.subtotalEgp, 1280);
+});
+
 test('setCart keeps the size and the variant the app sent', () => {
   const cart = ordersService.setCart(DEMO, [
     { dishId: 'grilled-chicken', size: 'Large', variant: 'Extra spicy', quantity: 2 },
