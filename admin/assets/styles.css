@@ -392,8 +392,11 @@ button.btn-green{border:none;font-family:inherit;cursor:pointer}
   .card{border-radius:15px}
   .table-card{overflow-x:auto}
   .table-card table{min-width:620px}
-  .table-card .hd{min-width:620px}
-  .table-card .pager{min-width:620px}
+  .table-card .hd{min-width:0;position:sticky;left:0}
+  .table-card .pager{min-width:0;position:sticky;left:0;flex-wrap:wrap;gap:6px}
+  .table-card .pager .sp{display:none}
+  .table-card .pager .pg{flex:0 0 auto}
+  .table-card .pager #merchant-range{flex:1 1 100%}
   .chart-card,.att,.gov{min-height:0;width:auto}
   .gov-row{grid-template-columns:88px 1fr 34px}
   .filters{flex-wrap:wrap}
