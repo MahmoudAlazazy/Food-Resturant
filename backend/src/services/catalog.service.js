@@ -20,7 +20,8 @@ const catalogService = {
     }));
   },
 
-  restaurants({ q, categoryId, governorateId, centerId }) {
+  /** One page of restaurants plus the window, so a 700-shop list stays small. */
+  restaurants({ q, categoryId, governorateId, centerId, page = 1, pageSize = 20 }) {
     let list = catalogRepository.restaurants();
     const area = locationsService.restaurantIds({ governorateId, centerId });
     if (area) {
@@ -45,7 +46,18 @@ const catalogService = {
         restaurant.dishIds.some((dishId) => dishIds.has(dishId)),
       );
     }
-    return list.map(withReviews);
+    return this.page(list.map(withReviews), page, pageSize);
+  },
+
+  /** The slice the caller asked for, with the numbers a client needs to page on. */
+  page(rows, page, pageSize) {
+    const total = rows.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
+    const start = (page - 1) * pageSize;
+    return {
+      data: rows.slice(start, start + pageSize),
+      meta: { page, pageSize, total, totalPages },
+    };
   },
 
   restaurant(id) {
@@ -62,7 +74,7 @@ const catalogService = {
     };
   },
 
-  dishes({ restaurantId, categoryId, q, governorateId, centerId }) {
+  dishes({ restaurantId, categoryId, q, governorateId, centerId, page = 1, pageSize = 20 }) {
     // A dish the merchant marked unavailable never reaches the app.
     let list = catalogRepository
       .dishes()
@@ -82,7 +94,7 @@ const catalogService = {
       const needle = q.toLowerCase();
       list = list.filter((dish) => dish.name.toLowerCase().includes(needle));
     }
-    return list;
+    return this.page(list, page, pageSize);
   },
 
   dish(id) {

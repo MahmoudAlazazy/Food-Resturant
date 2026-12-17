@@ -2,7 +2,17 @@
 
 const { isPositiveInt, text } = require('./validators');
 
-/** Query of GET /restaurants and GET /dishes. */
+/** A whole number from a query string, defaulted when it is absent. */
+function paging(raw, field, fallback, min, max) {
+  if (raw === undefined) return { value: fallback };
+  const number = Number(raw);
+  if (!Number.isInteger(number) || number < min || number > max) {
+    return { error: { field, message: `must be a whole number from ${min} to ${max}` } };
+  }
+  return { value: number };
+}
+
+/** Query of GET /restaurants and GET /dishes, including the page window. */
 function listQuery(query) {
   const errors = [];
   const value = {};
@@ -11,6 +21,13 @@ function listQuery(query) {
     if (result.error) errors.push(result.error);
     else value.q = result.value;
   }
+  const page = paging(query.page, 'page', 1, 1, 10000);
+  if (page.error) errors.push(page.error);
+  else value.page = page.value;
+  const pageSize = paging(query.pageSize, 'pageSize', 20, 1, 100);
+  if (pageSize.error) errors.push(pageSize.error);
+  else value.pageSize = pageSize.value;
+
   for (const key of ['categoryId', 'restaurantId', 'governorateId', 'centerId']) {
     if (query[key] !== undefined) {
       if (typeof query[key] !== 'string' || query[key].length > 60) {

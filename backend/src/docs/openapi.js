@@ -118,8 +118,14 @@ const openapi = {
         parameters: [
           { name: 'q', in: 'query', schema: { type: 'string' } },
           { name: 'categoryId', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1, minimum: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, minimum: 1, maximum: 100 } },
         ],
-        responses: { 200: OK },
+        responses: {
+          200: {
+            description: 'one page: { data: [...], meta: { page, pageSize, total, totalPages } }',
+          },
+        },
       },
     },
     '/api/user/restaurants/{id}': {
@@ -133,8 +139,14 @@ const openapi = {
           { name: 'restaurantId', in: 'query', schema: { type: 'string' } },
           { name: 'categoryId', in: 'query', schema: { type: 'string' } },
           { name: 'q', in: 'query', schema: { type: 'string' } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1, minimum: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, minimum: 1, maximum: 100 } },
         ],
-        responses: { 200: OK },
+        responses: {
+          200: {
+            description: 'one page: { data: [...], meta: { page, pageSize, total, totalPages } }',
+          },
+        },
       },
     },
     '/api/user/dishes/{id}': {

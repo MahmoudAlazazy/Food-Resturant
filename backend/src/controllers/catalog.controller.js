@@ -11,13 +11,15 @@ const catalogController = {
     res.json({ data: catalogService.home(req.query) });
   },
   restaurants(req, res) {
-    res.json({ data: catalogService.restaurants(req.query) });
+    const { data, meta } = catalogService.restaurants(req.query);
+    res.json({ data, meta });
   },
   restaurant(req, res) {
     res.json({ data: catalogService.restaurant(req.params.id) });
   },
   dishes(req, res) {
-    res.json({ data: catalogService.dishes(req.query) });
+    const { data, meta } = catalogService.dishes(req.query);
+    res.json({ data, meta });
   },
   dish(req, res) {
     res.json({ data: catalogService.dish(req.params.id) });
