@@ -1,5 +1,4 @@
 import '../../../../core/network/api_client.dart';
-import '../../../catalog/data/datasources/catalog_image_map.dart';
 import '../../domain/cart_state.dart';
 import '../../domain/repositories/cart_repository.dart';
 
@@ -48,9 +47,10 @@ class ApiCartRepository implements CartRepository {
             dishId: dishId,
             restaurantId: json['restaurantId'] as String? ?? '',
             name: json['name'] as String? ?? '',
-            image: (json['image'] as String? ?? '').trim().isEmpty
-                ? CatalogImageMap.dish(dishId)
-                : (json['image'] as String).trim(),
+            // The line carries the same photo the dish page does. An empty one
+            // means the dish has no photo at all, and the tile draws its
+            // neutral placeholder instead of borrowing another dish's picture.
+            image: (json['image'] as String? ?? '').trim(),
             sizeLabel: json['size'] as String? ?? '',
             variantLabel: json['variant'] as String? ?? '',
             unitPriceEgp: (json['unitPriceEgp'] as num?)?.toInt() ?? 0,
