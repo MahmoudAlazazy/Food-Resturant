@@ -336,7 +336,11 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- responsive ---------- */
 @media (max-width:1279px){
-  .header-inner{margin-inline:32px}
+  .header-inner{margin-inline:32px;direction:ltr}
+  .header-left{flex:0 0 auto}
+  .header-right{order:2;margin-left:auto}
+  .logo{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+  .menu-toggle{order:0}
   .main-nav{display:none}
   .menu-toggle{display:flex}
   .header-left{justify-content:flex-start}
