@@ -16,6 +16,9 @@ const restaurantOrdersController = require('../controllers/restaurantOrders.cont
 const ordersDto = require('../dtos/orders.dto');
 const restaurantOrdersDto = require('../dtos/restaurantOrders.dto');
 const uploadsController = require('../controllers/uploads.controller');
+const menuPhotoController = require('../controllers/menuPhoto.controller');
+const menuPhotoDto = require('../dtos/menuPhoto.dto');
+const asyncHandler = require('../middleware/asyncHandler');
 
 /**
  * Everything the merchant does, and only inside its own restaurant: the
@@ -40,6 +43,10 @@ router.patch('/profile', validate(profileDto.update), profileController.update);
 
 // The paper-menu importer writes a whole menu in one call.
 router.post('/menu/import', validate(menuImportDto.importMenu), catalogController.importMenu);
+
+// One dish photo cut out of a menu page the merchant uploaded. The page is left
+// as it is; the crop is stored as its own upload and becomes the dish image.
+router.post('/menu/photo', validate(menuPhotoDto.cropRegion), asyncHandler(menuPhotoController.crop));
 
 router.get('/categories', validate(catalogDto.restaurantListQuery, 'query'), catalogController.categories);
 router.post('/categories', validate(catalogDto.createCategory), catalogController.createCategory);

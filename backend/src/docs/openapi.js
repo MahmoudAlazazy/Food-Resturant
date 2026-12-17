@@ -702,6 +702,35 @@ const openapi = {
       },
     },
 
+    '/api/restaurant/menu/photo': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Crop one dish photo out of an uploaded menu page',
+        description:
+          'The paper-menu reader detects a dish picture on a page the merchant uploaded, and this turns that region into a ' +
+          'real photo. `box` is the region as a fraction of the page (0 to 1 on each axis), which is resolution independent, ' +
+          'so the same box works for a phone photo or a scan. The page itself is left untouched: the crop is stored as its ' +
+          'own upload and its url is what you pass as `image` to POST /api/restaurant/menu/import. A region that is off the ' +
+          'page, too small to use, or a long thin line of text is refused with 400 (crop_outside_page, crop_too_small, ' +
+          'crop_aspect) rather than stretched into a blurry photo, so mark that dish as having no photo instead.',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: { uploadId: 'u-m4x1k9-a8f3qd', box: { x: 0.22, y: 0.24, width: 0.36, height: 0.3 } },
+            },
+          },
+        },
+        responses: {
+          201: CREATED,
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+          404: { description: 'upload_not_found' },
+        },
+      },
+    },
+
     // ---- Uploads
     '/api/uploads/{file}': {
       get: {

@@ -30,4 +30,12 @@ function publicUrl(url) {
   return value;
 }
 
-module.exports = { publicUrl };
+/**
+ * The id a stored image is addressed by. Unguessable and filesystem safe, so the
+ * same rule serves a merchant's upload and a photo cropped out of a menu page.
+ */
+function nextUploadId() {
+  return `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+module.exports = { publicUrl, nextUploadId };
