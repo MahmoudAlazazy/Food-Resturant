@@ -127,6 +127,32 @@ test('registering sets the password used by the next sign in', async () => {
   assert.equal(withNew.body.data.user.name, 'Mona');
 });
 
+test('an account made without a phone can sign in, but cannot order until the profile has one', async () => {
+  const created = await call('POST', '/api/auth/register', {
+    body: { name: 'Nadia', email: 'nadia@madar.food', password: 'NadiaPass2026' },
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body).slice(0, 300));
+  assert.equal(created.body.data.user.phone, null);
+  const token = created.body.data.token;
+
+  const refused = await call('POST', '/api/orders', {
+    token,
+    body: { items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }] },
+  });
+  assert.equal(refused.status, 400);
+  assert.equal(refused.body.error.code, 'phone_required');
+
+  const saved = await call('PATCH', '/api/me', { token, body: { phone: '+201000000009' } });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.data.phone, '+201000000009');
+
+  const placed = await call('POST', '/api/orders', {
+    token,
+    body: { items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }] },
+  });
+  assert.equal(placed.status, 201, JSON.stringify(placed.body).slice(0, 300));
+});
+
 test('reset-password names the field it is missing', async () => {
   const response = await fetch(`${base}/api/auth/reset-password`, {
     method: 'POST',

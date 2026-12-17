@@ -16,13 +16,18 @@ function login(body) {
 function register(body) {
   const errors = [];
   const value = {};
-  for (const [field, options] of [
-    ['name', { field: 'name', max: 60 }],
-    ['phone', { field: 'phone', min: 6, max: 24 }],
-  ]) {
-    const result = text(body[field], options);
-    if (result.error) errors.push(result.error);
-    else value[field] = result.value;
+  const name = text(body.name, { field: 'name', max: 60 });
+  if (name.error) errors.push(name.error);
+  else value.name = name.value;
+  // The phone is optional at sign up: an order needs it, so the app asks for it
+  // from the profile before checkout.
+  const rawPhone = typeof body.phone === 'string' ? body.phone.trim() : body.phone;
+  if (rawPhone === undefined || rawPhone === null || rawPhone === '') {
+    value.phone = null;
+  } else {
+    const phone = text(body.phone, { field: 'phone', min: 6, max: 24 });
+    if (phone.error) errors.push(phone.error);
+    else value.phone = phone.value;
   }
   if (!isEmail(body.email)) errors.push({ field: 'email', message: 'must be a valid email' });
   else value.email = body.email;

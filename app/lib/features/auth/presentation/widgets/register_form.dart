@@ -60,7 +60,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
     setState(() {
       _nameError = AuthValidators.name(_name.text);
       _emailError = AuthValidators.email(_email.text);
-      _phoneError = AuthValidators.phone(_phone.text);
+      _phoneError = AuthValidators.optionalPhone(_phone.text);
       _passwordError = AuthValidators.password(_password.text);
       _confirmError = AuthValidators.confirmPassword(
         _confirm.text,

@@ -29,12 +29,16 @@ class ApiAuthRepository implements AuthRepository {
     required String phone,
     required String password,
   }) async {
-    final Map<String, dynamic> json = await _client.post('/auth/register', <String, dynamic>{
+    final Map<String, dynamic> body = <String, dynamic>{
       'name': name,
       'email': email,
-      'phone': phone,
       'password': password,
-    });
+    };
+    // A shopper may sign up without a number; the order asks for it later.
+    if (phone.trim().isNotEmpty) {
+      body['phone'] = phone.trim();
+    }
+    final Map<String, dynamic> json = await _client.post('/auth/register', body);
     return _session(json);
   }
 

@@ -31,7 +31,7 @@ const authService = {
     const user = usersRepository.insert({
       name,
       email,
-      phone,
+      phone: phone ?? null,
       passwordHash: passwordService.hash(password),
     });
     return { token: tokenService.issue(user.id), user: accountRepository.profile(user.id) };

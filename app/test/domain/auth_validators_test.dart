@@ -44,6 +44,19 @@ void main() {
     });
   });
 
+  group('optionalPhone', () {
+    test('lets the shopper sign up with no number', () {
+      expect(AuthValidators.optionalPhone(''), isNull);
+      expect(AuthValidators.optionalPhone('   '), isNull);
+    });
+
+    test('still refuses a number that is not one', () {
+      expect(AuthValidators.optionalPhone('+21355'), FieldError.invalidPhone);
+      expect(AuthValidators.optionalPhone('call me'), FieldError.invalidPhone);
+      expect(AuthValidators.optionalPhone('+213550123456'), isNull);
+    });
+  });
+
   group('password', () {
     test('refuses empty, short, letter-only and digit-only values', () {
       expect(AuthValidators.password(''), FieldError.required);

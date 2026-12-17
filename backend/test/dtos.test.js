@@ -20,7 +20,27 @@ test('register accepts a complete body and trims the name', () => {
 test('register reports every missing field at once', () => {
   const { errors } = authDto.register({});
   const fields = errors.map((error) => error.field).sort();
-  assert.deepEqual(fields, ['email', 'name', 'password', 'phone']);
+  assert.deepEqual(fields, ['email', 'name', 'password']);
+});
+
+test('register takes an account with no phone', () => {
+  const { value, errors } = authDto.register({
+    name: 'Amine',
+    email: 'amine@madar.food',
+    password: 'MadarFood2026!',
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(value.phone, null);
+});
+
+test('register still refuses a phone that is too short', () => {
+  const { errors } = authDto.register({
+    name: 'Amine',
+    email: 'amine@madar.food',
+    phone: '123',
+    password: 'MadarFood2026!',
+  });
+  assert.deepEqual(errors, [{ field: 'phone', message: 'must be between 6 and 24 characters' }]);
 });
 
 test('register refuses a short password', () => {

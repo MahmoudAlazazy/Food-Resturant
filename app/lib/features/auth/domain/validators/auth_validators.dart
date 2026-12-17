@@ -38,6 +38,11 @@ abstract final class AuthValidators {
     return _phone.hasMatch(trimmed) ? null : FieldError.invalidPhone;
   }
 
+  /// The phone is optional at sign up. An order needs it, so the app asks for
+  /// it from the profile before checkout.
+  static FieldError? optionalPhone(String value) =>
+      value.trim().isEmpty ? null : phone(value);
+
   static FieldError? password(String value) {
     if (value.isEmpty) {
       return FieldError.required;
