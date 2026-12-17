@@ -475,7 +475,7 @@ class _AddToCartBar extends StatelessWidget {
                       child: Row(
                         children: <Widget>[
                           Text(
-                            formatEgp(originalPrice!),
+                            formatEgp(originalPrice! * quantity),
                             style: AppTypography.caption.copyWith(
                               decoration: TextDecoration.lineThrough,
                               color: AppColors.textTertiary,
@@ -494,7 +494,8 @@ class _AddToCartBar extends StatelessWidget {
                     ),
                   PrimaryButton(
                     label: AppStrings.add,
-                    trailingLabel: '\u00b7 ${formatEgp(price)}',
+                    trailingLabel:
+                        '\u00b7 ${formatEgp(price * quantity)}',
                     height: 48,
                     onTap: onAdd,
                   ),
