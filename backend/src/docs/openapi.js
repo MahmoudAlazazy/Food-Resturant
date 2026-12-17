@@ -181,6 +181,13 @@ const openapi = {
       post: {
         tags: ['Restaurant'],
         summary: 'Import a whole menu (the paper-menu reader writes here)',
+        description:
+          'One call writes the whole table the paper-menu reader produced: sections, dishes, prices, sizes and photos. ' +
+          'The restaurant always comes from the merchant token, so any restaurantId in the body is ignored and one merchant ' +
+          'can never write into another catalogue. Ids are derived from the names, so sending the same menu twice creates ' +
+          'nothing the second time and reports it under skipped. Validation is all-or-nothing: one bad row rejects the whole ' +
+          'import with a 400 that names the field, and nothing is written. Upload each photo with POST /api/restaurant/uploads ' +
+          'first and pass the returned url as image.',
         security: [{ BearerAuth: [] }],
         requestBody: {
           required: true,
@@ -189,6 +196,22 @@ const openapi = {
               schema: {
                 type: 'object',
                 required: ['categories'],
+                example: {
+                  categories: [
+                    {
+                      name: 'العصائر',
+                      dishes: [
+                        {
+                          name: 'عصير مانجو',
+                          priceEgp: 45,
+                          description: 'مانجو بلدي طازج',
+                          image: 'https://madar-food-api.onrender.com/api/uploads/u-example.jpg',
+                          sizes: [{ label: 'وسط', extraEgp: 0 }, { label: 'كبير', extraEgp: 15 }],
+                        },
+                      ],
+                    },
+                  ],
+                },
                 properties: {
                   categories: {
                     type: 'array',
