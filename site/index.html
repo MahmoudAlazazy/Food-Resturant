@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدار فود — اطلب من أفضل مطاعم المدينة</title>
+<meta name="description" content="مدار فود منصة طلب أكل بتجمع مطاعم وأطباق المدينة في مكان واحد: أسعار واضحة، تقييمات حقيقية، ووقت توصيل متوقع قبل ما تطلب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-bar"></div>
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="القائمة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      </button>
+      <a class="logo" href="#top" aria-label="مدار فود">
+        <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 34h32" /><path d="M10 34a14 14 0 0 1 28 0" /><path d="M24 15v-4" /><circle cx="24" cy="9" r="2"/>
+        </svg>
+        <span class="logo-text"><span>مدار فود</span><small>MADAR FOOD</small></span>
+      </a>
+      <nav class="main-nav" id="mainNav">
+        <ul>
+          <li><a class="nav-link active" href="#top">الرئيسية</a></li>
+          <li><a class="nav-link" href="#menu">المنيو</a></li>
+          <li><a class="nav-link" href="#offers">العروض</a></li>
+          <li><a class="nav-link" href="#restaurants">المطاعم</a></li>
+          <li class="has-more">
+            <button class="nav-link more-btn" id="moreBtn" aria-expanded="false">المزيد
+              <svg viewBox="0 0 24 24" class="icon chev"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="more-menu" id="moreMenu">
+              <ul>
+                <li><a href="#why">ليه مدار فود</a></li>
+                <li><a href="#services">خدماتنا</a></li>
+                <li><a href="#blog">المدونة</a></li>
+                <li><a href="#footer">تواصل معنا</a></li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="lang-pill" title="العربية" aria-label="اللغة العربية">AR</span>
+      <a class="btn-outline-pill" href="#menu">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+        اطلب الآن
+      </a>
+      <a class="btn-solid-pill" href="https://madar-food-app.onrender.com/" target="_blank" rel="noopener">تسجيل الدخول</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img class="hero-image" src="assets/img/hero.jpg" alt="طبق بيتزا طازة من مطاعم مدار فود">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 class="hero-title">اطلب أكل بيتك من مطاعم المدينة لحد باب البيت</h1>
+        <p class="hero-subtitle">مدار فود منصة متخصصة في طلب الأكل من مطاعم المدينة. بنجمعلك المطاعم والأطباق في مكان واحد، بأسعار واضحة وتقييمات حقيقية ووقت توصيل متوقع، عشان تطلب بثقة من غير ما تلف على أكتر من موقع.</p>
+        <div class="hero-actions">
+          <a class="gradient-button hero-button" href="#menu">تصفح المنيو</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-section">
+      <div class="mode-toggle-wrap">
+        <div class="mode-toggle">
+          <button class="mode-btn active" data-mode="delivery">توصيل</button>
+          <button class="mode-btn" data-mode="pickup">استلام</button>
+        </div>
+      </div>
+      <form class="search-card" id="searchForm">
+        <div class="search-inner">
+          <label class="search-field">
+            <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+            <span class="sf-body">
+              <span class="sf-label">نوع الطبق</span>
+              <select id="fCuisine"><option value="">اختر النوع</option></select>
+            </span>
+          </label>
+          <label class="search-field">
+            <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
+            <span class="sf-body">
+              <span class="sf-label">اختر المطعم</span>
+              <select id="fRestaurant"><option value="">كل المطاعم</option></select>
+            </span>
+          </label>
+          <label class="search-field">
+            <span class="sf-icon"><svg viewBox="0 0 24 24" class="icon"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <span class="sf-body">
+              <span class="sf-label">اختر المدينة</span>
+              <select id="fCity"><option value="">كل المدن</option></select>
+            </span>
+          </label>
+          <div class="search-field price-field">
+            <span class="sf-body">
+              <span class="sf-label">السعر</span>
+              <span class="price-row">
+                <input type="number" id="fMin" placeholder="من" min="0" inputmode="numeric">
+                <span class="price-sep">:</span>
+                <input type="number" id="fMax" placeholder="إلى" min="0" inputmode="numeric">
+              </span>
+            </span>
+          </div>
+          <button class="search-submit" type="submit">
+            <svg viewBox="0 0 24 24" class="icon"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            بحث
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="choose-band">
+    <div class="container">
+      <div class="band-card reveal">
+        <img src="assets/img/band.jpg" alt="طبق مشويات من مطاعم مدار فود">
+        <div class="band-content">
+          <div class="band-main">
+            <div class="gold-dash"></div>
+            <h2 class="band-title">اختار مطعمك أو طبقتك من مطاعم مدار فود</h2>
+            <a class="gradient-button-four" href="#footer">أضف مطعمك</a>
+          </div>
+          <div class="band-side">
+            <p class="band-text">لأننا متخصصين في توصيل الأكل في المدينة، جمعنا لك المطاعم والأطباق المتاحة في مكان واحد، بمعلومات واضحة تساعدك تقارن وتطلب بسهولة، سواء كنت بتطلب لنفسك أو لعزومة.</p>
+            <div class="band-stats">
+              <div class="stat"><strong>862+</strong><span>مطعم متوفر</span></div>
+              <div class="stat"><strong>8951+</strong><span>طبق في المنيو</span></div>
+              <div class="stat"><strong>27</strong><span>محافظة بنوصلها</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cities-strip" aria-label="المدن المتاحة">
+    <div class="container">
+      <div class="cities-head">
+        <div class="gold-dash"></div>
+        <h2 class="strip-title">بنوصل لأكتر من 382 منطقة في 27 محافظة</h2>
+      </div>
+    </div>
+    <div class="cities-row" id="citiesRow"></div>
+  </section>
+
+  <section class="discover" id="restaurants">
+    <div class="container">
+      <div class="discover-panel">
+        <div class="panel-glow"></div>
+        <div class="panel-head">
+          <div class="gold-dash gold-dash-center"></div>
+          <h2 class="panel-title">اكتشف الأطباق والمطاعم<br>في كل منطقة</h2>
+        </div>
+        <div class="swiper" data-swiper="discover">
+          <div class="swiper-track" id="discoverTrack"></div>
+          <button class="swiper-arrow swiper-prev" data-dir="prev" aria-label="السابق"><svg viewBox="0 0 24 24" class="icon"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="swiper-arrow swiper-next" data-dir="next" aria-label="التالي"><svg viewBox="0 0 24 24" class="icon"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="swiper-dots" id="discoverDots"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="newest" id="menu">
+    <div class="container">
+      <div class="section-head">
+        <div class="gold-dash"></div>
+        <div class="section-head-row">
+          <h2 class="section-title">أحدث الأطباق</h2>
+          <a class="more-pill" href="#menu">المزيد</a>
+        </div>
+      </div>
+    </div>
+    <div class="cards-strip">
+      <div class="swiper" data-swiper="newest">
+        <div class="swiper-track" id="newestTrack"></div>
+        <button class="swiper-arrow swiper-prev" data-dir="prev" aria-label="السابق"><svg viewBox="0 0 24 24" class="icon"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="swiper-arrow swiper-next" data-dir="next" aria-label="التالي"><svg viewBox="0 0 24 24" class="icon"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="container"><p class="filter-note" id="filterNote" hidden></p></div>
+  </section>
+
+  <section class="why" id="why">
+    <img class="why-bg" src="assets/img/why-bg.jpg" alt="">
+    <div class="why-inner">
+      <div class="why-head">
+        <div class="gold-dash gold-dash-center"></div>
+        <h2 class="why-title">ليه تختار مدار فود؟</h2>
+        <p class="why-sub">مدار فود بوابتك للطلب من مطاعم المدينة بسهولة وأمان، من أول ما تدور لحد ما الطلب يوصلك.</p>
+      </div>
+      <div class="why-cards" id="whyCards"></div>
+    </div>
+  </section>
+
+  <section class="offers" id="offers">
+    <div class="container">
+      <div class="section-head">
+        <div class="gold-dash"></div>
+        <div class="section-head-row">
+          <h2 class="section-title">أحدث العروض</h2>
+          <a class="more-pill" href="#offers">المزيد</a>
+        </div>
+      </div>
+    </div>
+    <div class="cards-strip">
+      <div class="swiper" data-swiper="offers">
+        <div class="swiper-track" id="offersTrack"></div>
+        <button class="swiper-arrow swiper-prev" data-dir="prev" aria-label="السابق"><svg viewBox="0 0 24 24" class="icon"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="swiper-arrow swiper-next" data-dir="next" aria-label="التالي"><svg viewBox="0 0 24 24" class="icon"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="services-inner">
+      <div class="container">
+        <div class="services-head">
+          <div>
+            <div class="gold-dash"></div>
+            <h2 class="section-title">خدماتنا</h2>
+          </div>
+          <p class="services-sub">قبل أي طلب، فريقنا معاك خطوة بخطوة.. بنوفرلك كل المعلومات والخدمات اللي تحتاجها عشان تطلب بثقة وأمان.</p>
+          <a class="gradient-button" href="#footer">اتكلم مع فريقنا</a>
+        </div>
+        <div class="tile-grid" id="servicesGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="extra-services">
+    <div class="extra-inner">
+      <div class="container">
+        <div class="services-head">
+          <div>
+            <div class="gold-dash"></div>
+            <h2 class="section-title">الخدمات الإضافية</h2>
+          </div>
+          <p class="services-sub">وفر وقتك ومجهودك.. خدماتنا بتسهّل عليك الطلب لتجربة أكل أسهل وأكثر راحة.</p>
+          <a class="gradient-button" href="#footer">اطلب مساعدتنا الآن</a>
+        </div>
+        <div class="tile-grid" id="extraGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps steps-dark" id="how-order">
+    <div class="steps-inner">
+      <div class="container">
+        <div class="steps-head">
+          <h2 class="section-title light">ازاي تطلب من مدار فود بسهولة؟</h2>
+          <a class="gradient-button" href="#menu">افتح المنيو الآن</a>
+        </div>
+        <div class="steps-row">
+          <div class="step"><span class="step-num">01</span><h3>اختار مطعمك وطبقك</h3><p>دور بالمنطقة أو نوع الأكل أو السعر، وشوف الأطباق المتاحة في كل مطعم.</p></div>
+          <div class="step"><span class="step-num">02</span><h3>راجع الطلب والسعر</h3><p>هنعرضلك الأصناف ورسوم التوصيل ووقت الوصول قبل ما تأكد الطلب.</p></div>
+          <div class="step"><span class="step-num">03</span><h3>تابع لحد الباب</h3><p>بمجرد تأكيد الطلب تقدر تتابع حالته من المطبخ لحد التسليم.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps steps-cream">
+    <div class="steps-inner">
+      <div class="container">
+        <div class="steps-head">
+          <h2 class="section-title">إزاي تتابع طلبك خطوة بخطوة؟</h2>
+          <a class="gradient-button" href="#menu">اطلب دلوقتي</a>
+        </div>
+        <p class="steps-sub">مدار فود بيمشيك على الطلب بخطوات واضحة وبسيطة، من أول اختيار المنطقة لحد استلام الأكل.</p>
+        <div class="steps-row">
+          <div class="step"><span class="step-num">01</span><h3>اختار المنطقة</h3><p>حدد منطقتك عشان نشوفلك المطاعم اللي بتوصلها ووقت التوصيل المتوقع.</p></div>
+          <div class="step"><span class="step-num">02</span><h3>راجع الأصناف</h3><p>شوف تفاصيل كل صنف والسعر النهائي والرسوم قبل ما تأكد.</p></div>
+          <div class="step"><span class="step-num">03</span><h3>استلم طلبك</h3><p>هنبلغك بحالة الطلب أول بأول لحد ما يوصلك أو يبقى جاهز للاستلام.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blog" id="blog">
+    <div class="blog-inner">
+      <div class="container">
+        <div class="section-head">
+          <div class="gold-dash"></div>
+          <div class="section-head-row">
+            <h2 class="section-title">المدونة</h2>
+            <a class="more-pill" href="#blog">المزيد</a>
+          </div>
+        </div>
+        <div class="blog-tabs">
+          <button class="tab active" data-tab="tips">نصائح الأكل</button>
+          <button class="tab" data-tab="offers">عروض</button>
+          <button class="tab" data-tab="restaurants">مطاعم</button>
+        </div>
+        <div class="blog-grid">
+          <div class="blog-list" id="blogList"></div>
+          <article class="blog-feature" id="blogFeature"></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="categories">
+    <div class="categories-inner">
+      <div class="container">
+        <div class="section-head">
+          <div class="gold-dash gold-dash-center"></div>
+          <h2 class="section-title center">أطباق بحسب النوع</h2>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews">
+    <div class="reviews-inner">
+      <div class="container">
+        <div class="section-head">
+          <div class="gold-dash"></div>
+          <h2 class="section-title">آراء العملاء</h2>
+        </div>
+        <div class="reviews-empty">
+          <svg viewBox="0 0 24 24" class="icon big"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-6.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8Z"/></svg>
+          <p>لا توجد تقييمات حتى الآن</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="footer-hero">
+    <img src="assets/img/footer-hero.jpg" alt="" class="footer-hero-bg">
+    <div class="footer-hero-overlay"></div>
+    <div class="footer-hero-inner">
+      <div class="container">
+        <div class="fh-content">
+          <h2>اطلب أكلك من غير مجهود أو خليه للاستلام</h2>
+          <p>اختار مطعمك من مدار فود، وإحنا نوصلك الطلب أو نجهزه للاستلام في الوقت اللي يناسبك.</p>
+          <a class="gradient-button-four" href="#menu">افتح المنيو</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer" id="footer">
+    <div class="footer-band">
+      <div class="container footer-band-inner">
+        <p>مدار فود منصتك المتكاملة للطلب من أفضل مطاعم المدينة وأطباقها في مكان واحد.</p>
+        <div class="footer-band-actions">
+          <a class="btn-white" href="#menu">اطلب الآن</a>
+          <a class="btn-green" href="#menu">تصفح المنيو</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-main">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="logo logo-light" href="#top">
+            <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M8 34h32" /><path d="M10 34a14 14 0 0 1 28 0" /><path d="M24 15v-4" /><circle cx="24" cy="9" r="2"/>
+            </svg>
+            <span class="logo-text"><span>مدار فود</span><small>MADAR FOOD</small></span>
+          </a>
+          <p>مدار فود بيوفرلك أطباق من مطاعم المدينة في مكان واحد. بنساعدك تختار وتطلب بسهولة، وتتابع طلبك من المطبخ لحد الباب، بأسعار واضحة ومعلومات حقيقية.</p>
+          <div class="footer-note">
+            تنويه: مدار فود منصة طلب أكل بتوصل بين المطاعم والعملاء. الأسعار والصور معروضة من المطاعم، وأصحابها مسؤولين عنها وعن جودة الأكل وسلامته.
+          </div>
+        </div>
+        <div class="footer-cols">
+          <div class="fcol"><h3>المحتوى</h3><ul>
+            <li><a href="#top">الصفحة الرئيسية</a></li><li><a href="#offers">العروض</a></li>
+            <li><a href="#menu">اطلب من مطعم</a></li><li><a href="#services">الأسئلة الشائعة</a></li>
+          </ul></div>
+          <div class="fcol"><h3>الشركة</h3><ul>
+            <li><a href="#why">من نحن</a></li><li><a href="#footer">وظائف</a></li><li><a href="#blog">مدونة مدار فود</a></li>
+          </ul></div>
+          <div class="fcol"><h3>قانوني</h3><ul>
+            <li><a href="#footer">الشروط والأحكام</a></li><li><a href="#footer">سياسة الخصوصية</a></li>
+          </ul></div>
+        </div>
+      </div>
+      <button class="to-top" id="toTop" aria-label="أعلى الصفحة"><svg viewBox="0 0 24 24" class="icon"><path d="m6 15 6-6 6 6"/></svg></button>
+    </div>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
