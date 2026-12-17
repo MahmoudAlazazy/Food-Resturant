@@ -82,6 +82,31 @@ abstract final class AppRouter {
           const MainShellPage(initialTab: MainTab.profile),
           settings,
         );
+      // The plain names a person types in a link. The address bar is read
+      // twice on web - once before the app starts and once by the platform as
+      // it opens - so the name has to open the screen whichever way it arrives
+      // instead of falling through to the intro carousel.
+      case '/home':
+      case '/explore':
+        return _page(
+          const MainShellPage(initialTab: MainTab.explore),
+          settings,
+        );
+      case '/favorites':
+        return _page(
+          const MainShellPage(initialTab: MainTab.favorites),
+          settings,
+        );
+      case '/cart':
+        return _page(
+          const MainShellPage(initialTab: MainTab.cart),
+          settings,
+        );
+      case '/profile':
+        return _page(
+          const MainShellPage(initialTab: MainTab.profile),
+          settings,
+        );
       case AppRoutes.product:
         return _page(
           ProductDetailPage(dishId: _stringArgument(settings, 'margherita')),
