@@ -23,6 +23,13 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (asset.trim().isEmpty) {
+      final BorderRadius? emptyRadius = borderRadius;
+      const Widget placeholder = AppImagePlaceholder();
+      return emptyRadius == null
+          ? placeholder
+          : ClipRRect(borderRadius: emptyRadius, child: placeholder);
+    }
     final Widget image = _isRemote
         ? Image.network(
             asset,
