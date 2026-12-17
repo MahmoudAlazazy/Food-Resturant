@@ -1,7 +1,7 @@
-import { request } from '../api.js?v=4';
-import { session } from '../session.js?v=4';
-import * as ui from '../ui.js?v=4';
-import * as fmt from '../format.js?v=4';
+import { request } from '../api.js?v=5';
+import { session } from '../session.js?v=5';
+import * as ui from '../ui.js?v=5';
+import * as fmt from '../format.js?v=5';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
@@ -41,10 +41,13 @@ export function render() {
           style="border:none;outline:none;background:transparent;font:inherit;color:var(--ink);flex:1"></div>
     </div>
     <div class="card table-card" style="margin-top:12px">
-      <div class="hd"><div><h3>All customers</h3><div class="cnt">${rows ? nf(rows.length) + ' results · newest accounts first' : 'Waiting for the customers endpoint'}</div></div></div>
-      <table class="fixed"><thead><tr><th style="width:34%">Customer</th><th style="width:19%">Phone</th><th style="width:13%">City</th><th style="width:10%">Orders</th><th style="width:14%">Joined</th><th style="width:10%">Status</th></tr></thead>
-        <tbody>${body || `<tr class="row-empty"><td colspan="6">${emptyState('Customers are not connected yet', 'The panel reads them from', '/admin/customers')}</td></tr>`}</tbody></table>
-      ${rows ? '' : `<div class="pager"><div class="info">No rows to page yet</div></div>`}
+      <div class="hd"><div><h3>All customers</h3>${rows && rows.length ? `<div class="cnt">${nf(rows.length)} results · newest accounts first</div>` : ''}</div></div>
+      ${rows && rows.length
+        ? `<table class="fixed"><thead><tr><th style="width:34%">Customer</th><th style="width:19%">Phone</th><th style="width:13%">City</th><th style="width:10%">Orders</th><th style="width:14%">Joined</th><th style="width:10%">Status</th></tr></thead>
+        <tbody>${body}</tbody></table>`
+        : `<div class="table-empty">${error
+            ? emptyState('Customers are not connected yet', 'The panel reads them from', '/admin/customers')
+            : emptyState('No customers yet', 'Accounts appear here once people order.', '')}</div>`}
     </div>`;
 }
 

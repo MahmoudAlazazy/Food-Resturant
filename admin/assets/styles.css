@@ -261,6 +261,10 @@ tr.susp td:first-child{box-shadow:inset 3px 0 0 #E9A7A3}
 .skel{background:linear-gradient(90deg,#F1F3F8 25%,#E8ECF3 37%,#F1F3F8 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;border-radius:8px}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .empty{padding:34px 20px;text-align:center;color:var(--muted)}
+.table-empty{padding:34px 20px;text-align:center}
+.table-empty .empty{padding:0}
+.class-hidden{display:none !important}
+.grid-pages.one{grid-template-columns:1fr}
 .empty .ic{width:46px;height:46px;border-radius:14px;background:var(--pale);display:grid;place-items:center;margin:0 auto 10px;color:#8792A4}
 .empty .t{font-size:13.5px;font-weight:800;color:var(--ink)}
 .empty .s{font-size:12px;margin-top:5px;line-height:1.55}

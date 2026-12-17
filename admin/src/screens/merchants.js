@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=4';
-import { session } from '../session.js?v=4';
-import * as ui from '../ui.js?v=4';
-import * as fmt from '../format.js?v=4';
+import { request } from '../api.js?v=5';
+import { session } from '../session.js?v=5';
+import * as ui from '../ui.js?v=5';
+import * as fmt from '../format.js?v=5';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
-import { store, loadCatalog, loadGovernorates } from '../store.js?v=4';
+import { store, loadCatalog, loadGovernorates } from '../store.js?v=5';
 
 const merchantState = { rows: [], q: '', page: 1, pageSize: 8, fromAdmin: false, error: null };
 
@@ -29,7 +29,7 @@ function merchantRowsHtml() {
   const rows = merchantState.rows.filter((m) => !q || String(m.name || '').toLowerCase().includes(q) || String(m.address || '').toLowerCase().includes(q));
   const start = (merchantState.page - 1) * merchantState.pageSize;
   const visible = rows.slice(start, start + merchantState.pageSize);
-  if (!visible.length) return '<tr class="row-empty"><td colspan="6">No merchants match that search.</td></tr>';
+  if (!visible.length) return '';
   return visible.map((m) => {
     const suspended = m.status === 'suspended' || m.status === 'closed';
     return `<tr class="${suspended ? 'susp' : ''}">
@@ -76,8 +76,9 @@ export function render() {
     </div>
     <div class="card table-card" style="margin-top:12px">
       <div class="hd"><div><h3>All merchants</h3><div class="cnt" id="merchant-count">${nf(count)} results${merchantState.fromAdmin ? ' · suspended merchants stop taking orders immediately' : ''}</div></div></div>
-      <table class="fixed"><thead><tr><th style="width:30%">Merchant</th><th style="width:14%">Governorate</th><th style="width:9%">Rating</th><th style="width:9%">Reviews</th><th style="width:12%">Delivery</th><th style="width:14%">Status</th>${merchantState.fromAdmin ? '<th style="width:15%">Action</th>' : ''}</tr></thead>
+      <table class="fixed" id="merchant-table"${count ? '' : ' class-hidden'}><thead><tr><th style="width:30%">Merchant</th><th style="width:14%">Governorate</th><th style="width:9%">Rating</th><th style="width:9%">Reviews</th><th style="width:12%">Delivery</th><th style="width:14%">Status</th>${merchantState.fromAdmin ? '<th style="width:15%">Action</th>' : ''}</tr></thead>
         <tbody id="merchant-rows">${merchantRowsHtml()}</tbody></table>
+      <div class="table-empty" id="merchant-empty"${count ? ' class-hidden' : ''}>${emptyState('No merchants match that search.', 'Clear the search to see the full list.', '')}</div>
       <div class="pager">
         <div class="info" id="merchant-range">Showing <b>${count ? 1 : 0}–${Math.min(merchantState.pageSize, count)}</b> of <b>${nf(count)}</b> merchants</div>
         <div class="sp"></div>
@@ -97,6 +98,10 @@ export function bindMerchants() {
     merchantState.page = 1;
     rows.innerHTML = merchantRowsHtml();
     const n = merchantCount();
+    const tableEl = document.getElementById('merchant-table');
+    const emptyEl = document.getElementById('merchant-empty');
+    if (tableEl) tableEl.classList.toggle('class-hidden', !n);
+    if (emptyEl) emptyEl.classList.toggle('class-hidden', !!n);
     count.textContent = `${nf(n)} results${merchantState.fromAdmin ? ' · suspended merchants stop taking orders immediately' : ''}`;
     range.innerHTML = `Showing <b>${n ? 1 : 0}–${Math.min(merchantState.pageSize, n)}</b> of <b>${nf(n)}</b> merchants`;
     pageEl.textContent = merchantState.page;
