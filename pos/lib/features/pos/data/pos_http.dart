@@ -8,7 +8,10 @@ import '../domain/catalog.dart';
 
 abstract interface class AdminSession {
   String? read();
-  void write(String? value);
+  void write(String? value, {bool remember = true});
+
+  /// Whether the stored session is one that survives closing the browser.
+  bool get remembered;
 }
 
 class PosHttp {

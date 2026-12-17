@@ -28,10 +28,17 @@ class RemoteCatalog implements CatalogRepository {
     }
   }
 
-  void _persist(String token, RestaurantAccount account) {
+  void _persist(
+    String token,
+    RestaurantAccount account, {
+    bool? remember,
+  }) {
     _token = token;
     _account = account;
-    _store.write(jsonEncode({'token': token, 'account': account.toJson()}));
+    _store.write(
+      jsonEncode({'token': token, 'account': account.toJson()}),
+      remember: remember ?? _store.remembered,
+    );
   }
 
   @override
@@ -58,7 +65,7 @@ class RemoteCatalog implements CatalogRepository {
     return token;
   }
 
-  RestaurantAccount _accept(Object? data) {
+  RestaurantAccount _accept(Object? data, {bool remember = true}) {
     if (data is! Map) {
       throw const CatalogFailure('The server returned an unexpected response.');
     }
@@ -67,18 +74,22 @@ class RemoteCatalog implements CatalogRepository {
     if (token is! String || account == null) {
       throw const CatalogFailure('The server returned an unexpected response.');
     }
-    _persist(token, account);
+    _persist(token, account, remember: remember);
     return account;
   }
 
   @override
-  Future<RestaurantAccount> signIn(String email, String password) async {
+  Future<RestaurantAccount> signIn(
+    String email,
+    String password, {
+    bool remember = true,
+  }) async {
     final data = await _transport.request(
       'restaurant/auth/login',
       method: 'POST',
       body: {'email': email, 'password': password},
     );
-    return _accept(data);
+    return _accept(data, remember: remember);
   }
 
   @override
@@ -125,6 +136,7 @@ class RemoteCatalog implements CatalogRepository {
   void signOut() {
     _token = null;
     _account = null;
+    // Both stores, so nothing of this merchant is left for the next person.
     _store.write(null);
   }
 
