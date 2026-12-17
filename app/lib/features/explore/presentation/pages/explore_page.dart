@@ -128,6 +128,16 @@ class ExplorePage extends ConsumerWidget {
   }
 }
 
+/// A dish opens its product page; a restaurant opens its own page.
+void _openItem(BuildContext context, ExploreItem item) {
+  switch (item) {
+    case ExploreDish():
+      Navigator.of(context).pushNamed(AppRoutes.product, arguments: item.id);
+    case ExploreRestaurant():
+      Navigator.of(context).pushNamed(AppRoutes.restaurant, arguments: item.id);
+  }
+}
+
 class _ExploreSection extends StatelessWidget {
   const _ExploreSection({
     required this.title,
@@ -166,17 +176,7 @@ class _ExploreSection extends StatelessWidget {
             itemBuilder: (BuildContext context, int index) => ExploreItemCard(
               item: items[index],
               imageHeight: imageHeight,
-              onTap: () {
-                final ExploreItem item = items[index];
-                if (item is ExploreRestaurant) {
-                  Navigator.of(context).pushNamed(
-                    AppRoutes.restaurant,
-                    arguments: item.id,
-                  );
-                } else {
-                  Navigator.of(context).pushNamed(AppRoutes.restaurants);
-                }
-              },
+              onTap: () => _openItem(context, items[index]),
             ),
           ),
         ),

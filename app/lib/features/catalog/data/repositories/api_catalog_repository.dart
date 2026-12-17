@@ -260,6 +260,9 @@ class ApiCatalogRepository implements CatalogRepository {
             subtitle: offer['subtitle'] as String? ?? '',
             ctaLabel: 'Order now',
             image: _photo(offer, CatalogImageMap.dish(offer['dishId'] as String? ?? '')),
+            dishId: (offer['dishId'] as String? ?? '').isEmpty
+                ? null
+                : offer['dishId'] as String,
           ),
         )
         .toList();

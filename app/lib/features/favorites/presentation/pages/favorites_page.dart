@@ -116,7 +116,10 @@ class FavoritesPage extends ConsumerWidget {
   void _open(BuildContext context, WidgetRef ref, FavoriteItem item) {
     switch (item.kind) {
       case FavoriteKind.restaurant:
-        Navigator.of(context).pushNamed(AppRoutes.restaurant);
+        Navigator.of(context).pushNamed(
+          AppRoutes.restaurant,
+          arguments: item.id,
+        );
       case FavoriteKind.dish:
         final String? dishId = item.dishId;
         if (dishId != null) {

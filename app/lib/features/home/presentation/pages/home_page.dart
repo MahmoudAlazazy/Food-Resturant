@@ -16,6 +16,7 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../catalog/domain/entities/category.dart';
 import '../../../catalog/domain/entities/dish.dart';
 import '../../../catalog/domain/entities/home_feed.dart';
+import '../../../catalog/domain/entities/offer.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../../../catalog/presentation/widgets/dish_photo_card.dart';
 import '../../../favorites/presentation/state/favorites_providers.dart';
@@ -94,8 +95,12 @@ class HomePage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 OfferCarousel(
                   offers: feed.offers,
-                  onOrderNow: (_) =>
-                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                  onOrderNow: (Offer offer) => Navigator.of(context).pushNamed(
+                    offer.dishId == null
+                        ? AppRoutes.restaurants
+                        : AppRoutes.product,
+                    arguments: offer.dishId,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 const OfferDots(),
