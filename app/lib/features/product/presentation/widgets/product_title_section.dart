@@ -36,16 +36,22 @@ class _BadgeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? discount = detail.dish.discountLabel;
+    // A dish nobody has reviewed yet shows no stars at all: "0.0 (0)" reads as
+    // a zero-star dish rather than a new one, and every dish a merchant imports
+    // starts exactly there.
+    final double shown = detail.dish.shownRating;
+    final bool hasRating = shown > 0 || (detail.dish.reviewCount ?? 0) > 0;
     return Row(
       children: <Widget>[
         if (discount != null) DiscountBadge(label: discount),
         const Spacer(),
-        RatingLabel(
-          rating: detail.dish.shownRating,
-          reviewCount: detail.dish.reviewCount,
-          textStyle: AppTypography.caption.copyWith(fontSize: 13),
-          iconSize: 16,
-        ),
+        if (hasRating)
+          RatingLabel(
+            rating: shown,
+            reviewCount: detail.dish.reviewCount,
+            textStyle: AppTypography.caption.copyWith(fontSize: 13),
+            iconSize: 16,
+          ),
       ],
     );
   }
