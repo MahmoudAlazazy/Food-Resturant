@@ -9,7 +9,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/async_view.dart';
-import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../../addresses/domain/entities/address.dart';
 import '../../../addresses/presentation/state/addresses_providers.dart';
@@ -24,6 +23,7 @@ import '../state/checkout_providers.dart';
 import '../widgets/checkout_choice_row.dart';
 import '../widgets/checkout_empty_row.dart';
 import '../widgets/checkout_section.dart';
+import '../widgets/place_order_button.dart';
 
 /// Confirms the address, the payment and the totals, then places the order.
 class CheckoutPage extends ConsumerWidget {
@@ -228,20 +228,20 @@ class CheckoutPage extends ConsumerWidget {
                     SecondaryButton(
                       label: AppStrings.openProfile,
                       icon: Icons.person_outline,
-                      onTap: () =>
-                          Navigator.of(context).pushNamed(AppRoutes.mainProfile),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.profileDetails),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
-                  PrimaryButton(
-                    label: state.busy
-                        ? AppStrings.placingOrder
-                        : AppStrings.placeOrder,
-                    height: 56,
-                    labelColor: AppColors.white,
-                    onTap: state.busy || addressId.isEmpty || paymentId.isEmpty
-                        ? () {}
-                        : place,
+                  PlaceOrderButton(
+                    missing: addressId.isEmpty
+                        ? AppStrings.addressRequiredForOrder
+                        : paymentId.isEmpty
+                        ? AppStrings.paymentRequiredForOrder
+                        : null,
+                    busy: state.busy,
+                    onPlace: place,
                   ),
                 ],
               );

@@ -16,7 +16,6 @@ import '../../domain/entities/profile_entry.dart';
 import '../../domain/entities/user_profile.dart';
 import '../state/profile_providers.dart';
 import '../widgets/profile_menu_card.dart';
-import '../widgets/profile_phone_card.dart';
 
 /// Profile tab: the user card, the menu card and log out.
 class ProfilePage extends ConsumerWidget {
@@ -64,53 +63,53 @@ class ProfilePage extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xxl),
               Padding(
                 padding: AppSpacing.screen,
-                child: Row(
-                  children: <Widget>[
-                    ClipOval(
-                      child: SizedBox(
-                        width: 100,
-                        height: 100,
-                        child: AppImage(asset: profile.avatar),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.profileDetails),
+                  child: Row(
+                    children: <Widget>[
+                      ClipOval(
+                        child: SizedBox(
+                          width: 100,
+                          height: 100,
+                          child: AppImage(asset: profile.avatar),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.xl),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            profile.name,
-                            style: AppTypography.screenTitle.copyWith(
-                              fontSize: 24,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            children: <Widget>[
-                              const Icon(
-                                Icons.location_on,
-                                size: 16,
-                                color: AppColors.primary,
+                      const SizedBox(width: AppSpacing.xl),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              profile.name,
+                              style: AppTypography.screenTitle.copyWith(
+                                fontSize: 24,
                               ),
-                              const SizedBox(width: AppSpacing.xxs),
-                              Text(profile.city, style: AppTypography.body),
-                            ],
-                          ),
-                        ],
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.location_on,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: AppSpacing.xxs),
+                                Text(profile.city, style: AppTypography.body),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 24,
-                      color: AppColors.textPrimary,
-                    ),
-                  ],
+                      const Icon(
+                        Icons.chevron_right,
+                        size: 24,
+                        color: AppColors.textPrimary,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Padding(
-                padding: AppSpacing.screen,
-                child: ProfilePhoneCard(phone: profile.phone),
               ),
               const SizedBox(height: AppSpacing.lg),
               Padding(

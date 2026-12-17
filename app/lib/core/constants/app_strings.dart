@@ -111,6 +111,7 @@ abstract final class AppStrings {
 
   // Profile
   static const String profile = 'Profile';
+  static const String profileDetailsTitle = 'Profile details';
   static const String favorites = 'Favorites';
   static const String cart = 'Cart';
   static const String logOut = 'Log Out';
@@ -145,6 +146,10 @@ abstract final class AppStrings {
       'Add your phone number from your profile before placing an order, so the '
       'kitchen can call you.';
   static const String openProfile = 'Open profile';
+  static const String addressRequiredForOrder =
+      'Add a delivery address before placing your order.';
+  static const String paymentRequiredForOrder =
+      'Choose a payment method before placing your order.';
   static const String newCartTitle = 'Start a new cart?';
   static String newCartBody(String current, String next) => current.isEmpty
       ? 'This dish is from $next. Your cart will only hold its dishes.'

@@ -21,6 +21,7 @@ import '../../features/orders/presentation/pages/order_detail_page.dart';
 import '../../features/orders/presentation/pages/order_placed_page.dart';
 import '../../features/orders/presentation/pages/your_orders_page.dart';
 import '../../features/product/presentation/pages/product_detail_page.dart';
+import '../../features/profile/presentation/pages/profile_details_page.dart';
 import '../../features/restaurants/presentation/pages/restaurant_detail_page.dart';
 import '../../features/restaurants/presentation/pages/restaurants_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
@@ -104,6 +105,8 @@ abstract final class AppRouter {
         return _page(const AddAddressPage(), settings);
       case AppRoutes.paymentMethods:
         return _page(const PaymentMethodsPage(), settings);
+      case AppRoutes.profileDetails:
+        return _page(const ProfileDetailsPage(), settings);
       case AppRoutes.help:
         return _page(const HelpPage(), settings);
       case AppRoutes.settings:

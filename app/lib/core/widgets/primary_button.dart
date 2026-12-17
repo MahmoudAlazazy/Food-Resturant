@@ -13,6 +13,7 @@ class PrimaryButton extends StatelessWidget {
     this.height = AppSizes.primaryButtonHeight,
     this.trailingLabel,
     this.labelColor = AppColors.black,
+    this.muted = false,
     super.key,
   });
 
@@ -23,17 +24,26 @@ class PrimaryButton extends StatelessWidget {
   final String? trailingLabel;
   final Color labelColor;
 
+  /// Paints the pill in the inactive tone: the action is not ready to run.
+  final bool muted;
+
   @override
   Widget build(BuildContext context) {
     final IconData? leadingIcon = icon;
     final String? trailing = trailingLabel;
+    final Color fill = muted
+        ? AppColors.primary.withValues(alpha: 0.28)
+        : AppColors.primary;
+    final Color ink = muted
+        ? labelColor.withValues(alpha: 0.55)
+        : labelColor;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         height: height,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: fill,
           borderRadius: AppRadii.pillRadius,
         ),
         alignment: Alignment.center,
@@ -42,18 +52,15 @@ class PrimaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (leadingIcon != null) ...<Widget>[
-              Icon(leadingIcon, size: 18, color: labelColor),
+              Icon(leadingIcon, size: 18, color: ink),
               const SizedBox(width: AppSpacing.sm),
             ],
-            Text(
-              label,
-              style: AppTypography.button.copyWith(color: labelColor),
-            ),
+            Text(label, style: AppTypography.button.copyWith(color: ink)),
             if (trailing != null) ...<Widget>[
               const SizedBox(width: AppSpacing.xs),
               Text(
                 trailing,
-                style: AppTypography.button.copyWith(color: labelColor),
+                style: AppTypography.button.copyWith(color: ink),
               ),
             ],
           ],
