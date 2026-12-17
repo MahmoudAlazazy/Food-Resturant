@@ -15,7 +15,9 @@ import '../../../../core/widgets/secondary_button.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../catalog/domain/entities/category.dart';
 import '../../../catalog/domain/entities/dish.dart';
+import '../../../catalog/domain/entities/dishes_scope.dart';
 import '../../../catalog/domain/entities/home_feed.dart';
+import '../../../catalog/domain/entities/offer.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../../../catalog/presentation/widgets/dish_photo_card.dart';
 import '../../../favorites/presentation/state/favorites_providers.dart';
@@ -31,6 +33,17 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A short window (a laptop browser at half height, a split screen) cannot
+    // hold the header, the search field and a full offers banner above the
+    // floating nav, so the vertical rhythm tightens and the banner gives up
+    // height. Normal phone heights are untouched.
+    final bool compact = MediaQuery.sizeOf(context).height < 560;
+    final double gapTop = compact ? 2 : 8;
+    final double gapAfterHeader = compact ? 10 : 16;
+    final double gapBeforeSection = compact ? 12 : 20;
+    final double gapAfterSection = compact ? 8 : 12;
+    final double gapBetweenSections = compact ? 14 : 22;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -39,7 +52,10 @@ class HomePage extends ConsumerWidget {
           value: ref.watch(homeFeedProvider),
           onRetry: () => ref.invalidate(homeFeedProvider),
           builder: (HomeFeed feed) => ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 20),
+            padding: EdgeInsets.only(
+              top: gapTop,
+              bottom: AppSizes.bottomNavClearance,
+            ),
             children: <Widget>[
               Padding(
                 padding: AppSpacing.screen,
@@ -48,7 +64,7 @@ class HomePage extends ConsumerWidget {
                   onTap: () => showPlacePicker(context, ref),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: gapAfterHeader),
               Padding(
                 padding: AppSpacing.screen,
                 child: Row(
@@ -58,7 +74,7 @@ class HomePage extends ConsumerWidget {
                         hint: AppStrings.searchDishRestaurant,
                         onTap: () =>
                             Navigator.of(context)
-                                .pushNamed(AppRoutes.restaurants),
+                                .pushNamed(AppRoutes.search),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -70,7 +86,7 @@ class HomePage extends ConsumerWidget {
                       iconColor: AppColors.black,
                       onTap: () =>
                           Navigator.of(context)
-                              .pushNamed(AppRoutes.restaurants),
+                              .pushNamed(AppRoutes.search),
                     ),
                   ],
                 ),
@@ -82,46 +98,53 @@ class HomePage extends ConsumerWidget {
                       ref.read(selectedPlaceProvider.notifier).clear(),
                 ),
               if (feed.offers.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 20),
+                SizedBox(height: gapBeforeSection),
                 Padding(
                   padding: AppSpacing.screen,
                   child: SectionHeader(
                     title: AppStrings.exclusiveOffers,
                     onSeeAll: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                        Navigator.of(context).pushNamed(AppRoutes.offers),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: gapAfterSection),
                 OfferCarousel(
                   offers: feed.offers,
-                  onOrderNow: (_) =>
-                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                  onOrderNow: (Offer offer) => Navigator.of(context).pushNamed(
+                    offer.dishId == null
+                        ? AppRoutes.restaurants
+                        : AppRoutes.product,
+                    arguments: offer.dishId,
+                  ),
                 ),
-                const SizedBox(height: 14),
-                const OfferDots(),
               ],
-              const SizedBox(height: 22),
+              SizedBox(height: gapBetweenSections),
               Padding(
                 padding: AppSpacing.screen,
                 child: SectionHeader(
                   title: AppStrings.categories,
                   onSeeAll: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                      Navigator.of(context).pushNamed(AppRoutes.categories),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: gapAfterSection),
               _CategoryRow(categories: feed.categories),
               if (feed.popularDishes.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 22),
+                SizedBox(height: gapBetweenSections),
                 Padding(
                   padding: AppSpacing.screen,
                   child: SectionHeader(
                     title: AppStrings.popularDishes,
-                    onSeeAll: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                    onSeeAll: () => Navigator.of(context).pushNamed(
+                      AppRoutes.dishes,
+                      arguments: const DishesScope(
+                        title: AppStrings.popularDishes,
+                        popular: true,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: gapAfterSection),
                 _PopularDishRow(dishes: feed.popularDishes),
               ],
             ],
@@ -179,6 +202,13 @@ class _CategoryRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String selected = ref.watch(selectedCategoryProvider);
+    // Nothing selected yet: the first category is the one the row shows, so the
+    // chips and the dishes under them agree from the first frame.
+    if (selected.isEmpty && categories.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(selectedCategoryProvider.notifier).select(categories.first.id);
+      });
+    }
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -215,6 +245,15 @@ class _PopularDishRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Set<String> favoriteDishIds = ref.watch(favoriteDishIdsProvider);
+    // The chips above this row filter it: the selected category's dishes come
+    // from the API, and the feed's popular dishes stand in until they arrive.
+    final String categoryId = ref.watch(selectedCategoryProvider);
+    final AsyncValue<List<Dish>> categoryDishes = categoryId.isEmpty
+        ? const AsyncValue<List<Dish>>.data(<Dish>[])
+        : ref.watch(categoryDishesProvider(categoryId));
+    final List<Dish> categoryItems =
+        categoryDishes.asData?.value ?? const <Dish>[];
+    final List<Dish> shown = categoryItems.isEmpty ? dishes : categoryItems;
     return SizedBox(
       height: _cardHeight,
       child: ListView.separated(
@@ -222,11 +261,11 @@ class _PopularDishRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontal,
         ),
-        itemCount: dishes.length,
+        itemCount: shown.length,
         separatorBuilder: (BuildContext context, int index) =>
             const SizedBox(width: _cardGap),
         itemBuilder: (BuildContext context, int index) {
-          final Dish dish = dishes[index];
+          final Dish dish = shown[index];
           return SizedBox(
             width: _cardWidth,
             child: DishPhotoCard(

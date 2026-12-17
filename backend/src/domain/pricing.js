@@ -1,5 +1,7 @@
 'use strict';
 
+const { publicUrl } = require('./media');
+
 /**
  * The one place a discounted price is calculated. Every response and every
  * stored order goes through here, so the app never re-does the arithmetic.
@@ -17,6 +19,7 @@ function withDiscount(dish) {
   const percent = Number.isFinite(dish.discountPercent) ? dish.discountPercent : 0;
   return {
     ...dish,
+    image: publicUrl(dish.image),
     discountPercent: percent > 0 && percent <= 100 ? percent : 0,
     finalPriceEgp: applyDiscount(dish.priceEgp, percent),
     sizes: Array.isArray(dish.sizes)

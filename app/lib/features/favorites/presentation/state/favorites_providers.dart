@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/local_favorites_repository.dart';
@@ -50,14 +52,34 @@ final favoriteDishIdsProvider = Provider<Set<String>>(
 );
 
 class FavoritesNotifier extends Notifier<List<FavoriteItem>> {
+  /// True once the shopper changed something, so a late read of the saved list
+  /// cannot overwrite what they just did.
+  bool _touched = false;
+
   @override
-  List<FavoriteItem> build() => ref.watch(getFavoritesUseCaseProvider)();
+  List<FavoriteItem> build() {
+    final FavoritesRepository repository = ref.watch(favoritesRepositoryProvider);
+    final List<FavoriteItem> seed = ref.watch(getFavoritesUseCaseProvider)();
+    Future<void>(() async {
+      final List<FavoriteItem>? stored = await repository.load();
+      if (!_touched && stored != null) {
+        state = stored;
+      }
+    });
+    return seed;
+  }
+
+  void _keep() {
+    _touched = true;
+    unawaited(ref.read(favoritesRepositoryProvider).save(state));
+  }
 
   void toggle(String id) {
     state = <FavoriteItem>[
       for (final FavoriteItem item in state)
         if (item.id == id) item.copyWith(isFavorite: !item.isFavorite) else item,
     ];
+    _keep();
   }
 
   void toggleDish({
@@ -86,6 +108,7 @@ class FavoritesNotifier extends Notifier<List<FavoriteItem>> {
           dishId: dishId,
         ),
       ];
+      _keep();
       return;
     }
     toggle(state[index].id);

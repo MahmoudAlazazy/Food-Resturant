@@ -3,6 +3,7 @@
 const seed = require('../seed/data');
 const locations = require('../seed/locations');
 const passwordService = require('../services/password.service');
+const { DEFAULTS: PAGE_DEFAULTS } = require('../seed/pages');
 
 /** The seeded account's password, overridable so production sets its own. */
 const seedPassword = process.env.DEMO_PASSWORD ?? 'MadarFood2026!';
@@ -72,6 +73,15 @@ const store = {
   nextRestaurantAccountId: 1,
   nextRestaurantId: 1,
   reviews: [],
+  pages: PAGE_DEFAULTS.map((page) => ({
+    ...page,
+    published: true,
+    updatedAt: new Date().toISOString(),
+    updatedBy: 'seed',
+  })),
+  notifications: [],
+  pushSubscriptions: [],
+  nextNotificationId: 1,
   uploads: {},
 };
 
@@ -90,6 +100,15 @@ function reset() {
   store.nextRestaurantAccountId = 1;
   store.nextRestaurantId = 1;
   store.reviews = [];
+  store.pages = PAGE_DEFAULTS.map((page) => ({
+    ...page,
+    published: true,
+    updatedAt: new Date().toISOString(),
+    updatedBy: 'seed',
+  }));
+  store.notifications = [];
+  store.pushSubscriptions = [];
+  store.nextNotificationId = 1;
   store.uploads = {};
 }
 

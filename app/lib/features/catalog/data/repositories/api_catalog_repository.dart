@@ -1,7 +1,10 @@
 import '../../../../core/network/api_client.dart';
+import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/cuisine_count.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dish_size.dart';
+import '../../domain/entities/dishes_page.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../domain/entities/offer.dart';
@@ -110,9 +113,12 @@ class ApiCatalogRepository implements CatalogRepository {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   }) async {
+    final String only =
+        cuisine == null ? '' : '&cuisine=${Uri.encodeQueryComponent(cuisine)}';
     final Map<String, dynamic> json = await _client.get(
-      '/user/restaurants?page=$page&pageSize=$pageSize',
+      '/user/restaurants?page=$page&pageSize=$pageSize$only',
     );
     final List<Map<String, dynamic>> items = _list(
       json.putIfAbsent('items', () => <dynamic>[]),
@@ -180,6 +186,89 @@ class ApiCatalogRepository implements CatalogRepository {
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       );
 
+  @override
+  Future<DishesPage> fetchDishes({
+    String? categoryId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final String category =
+        categoryId == null ? '' : '&categoryId=${Uri.encodeQueryComponent(categoryId)}';
+    final Map<String, dynamic> json = await _client.get(
+      '/user/dishes?page=$page&pageSize=$pageSize$category',
+    );
+    final Map<String, dynamic> meta =
+        (json['meta'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final int totalPages = (meta['totalPages'] as num?)?.toInt() ?? page;
+    return DishesPage(
+      items: _list(json.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      page: page,
+      hasMore: page < totalPages,
+    );
+  }
+
+  @override
+  Future<List<CuisineCount>> fetchCuisines() async {
+    final Map<String, dynamic> json =
+        await _client.get('/user/restaurants/cuisines');
+    return _list(json.putIfAbsent('items', () => <dynamic>[]))
+        .map(
+          (Map<String, dynamic> row) => CuisineCount(
+            cuisine: row['cuisine'] as String? ?? '',
+            count: (row['count'] as num?)?.toInt() ?? 0,
+          ),
+        )
+        .where((CuisineCount row) => row.cuisine.isNotEmpty)
+        .toList();
+  }
+
+  @override
+  Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20}) async {
+    final Map<String, dynamic> json = await _client.get(
+      '/user/dishes/popular?page=$page&pageSize=$pageSize',
+    );
+    final Map<String, dynamic> meta =
+        (json['meta'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final int totalPages = (meta['totalPages'] as num?)?.toInt() ?? page;
+    return DishesPage(
+      items: _list(json.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      page: page,
+      hasMore: page < totalPages,
+    );
+  }
+
+  @override
+  Future<List<Category>> fetchCategories() async {
+    final Map<String, dynamic> json = await _client.get('/user/categories');
+    return _list(json.putIfAbsent('items', () => <dynamic>[]))
+        .map(_category)
+        .toList();
+  }
+
+  @override
+  Future<SearchResults> search(String query) async {
+    final String words = Uri.encodeQueryComponent(query);
+    final Map<String, dynamic> dishes = await _client.get(
+      '/user/dishes?q=$words&pageSize=20',
+    );
+    final Map<String, dynamic> restaurants = await _client.get(
+      '/user/restaurants?q=$words&pageSize=20',
+    );
+    return SearchResults(
+      query: query,
+      dishes: _list(dishes.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      restaurants: _list(restaurants.putIfAbsent('items', () => <dynamic>[]))
+          .map(_restaurant)
+          .toList(),
+    );
+  }
+
   List<Map<String, dynamic>> _list(Object? value) {
     if (value is List) {
       return value.whereType<Map<String, dynamic>>().toList();
@@ -211,6 +300,7 @@ class ApiCatalogRepository implements CatalogRepository {
       name: json['name'] as String? ?? '',
       image: _photo(json, CatalogImageMap.dish(id)),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      restaurantRating: (json['restaurantRating'] as num?)?.toDouble() ?? 0,
       priceEgp: price,
       finalPriceEgp: finalPrice,
       discountPercent: percent,
@@ -260,6 +350,9 @@ class ApiCatalogRepository implements CatalogRepository {
             subtitle: offer['subtitle'] as String? ?? '',
             ctaLabel: 'Order now',
             image: _photo(offer, CatalogImageMap.dish(offer['dishId'] as String? ?? '')),
+            dishId: (offer['dishId'] as String? ?? '').isEmpty
+                ? null
+                : offer['dishId'] as String,
           ),
         )
         .toList();

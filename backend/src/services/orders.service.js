@@ -202,6 +202,10 @@ const ordersService = {
         `No restaurant with id ${restaurantId}`,
       );
     }
+    const target = catalogRepository.restaurantById(fromDishes ?? restaurantId);
+    if (target && target.status === 'suspended') {
+      throw new ApiError(403, 'merchant_suspended', 'This merchant is suspended and cannot take orders');
+    }
     if (restaurantId && fromDishes && restaurantId !== fromDishes) {
       throw ApiError.badRequest(
         'restaurant_mismatch',

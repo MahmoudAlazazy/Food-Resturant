@@ -11,6 +11,9 @@ const restaurantCatalogController = {
       data: restaurantCatalogService.dishes({ ...req.query, restaurantId: owned || req.query.restaurantId }),
     });
   },
+  importMenu(req, res) {
+    res.status(201).json({ data: restaurantCatalogService.importMenu(req.body, req.restaurant) });
+  },
   createDish(req, res) {
     res.status(201).json({ data: restaurantCatalogService.createDish(req.body, req.restaurant) });
   },

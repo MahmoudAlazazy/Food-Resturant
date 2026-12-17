@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/catalog.dart';
 import 'catalog_model.dart';
 import 'categories_page.dart';
+import 'menu_import_page.dart';
 import 'login_page.dart';
 import 'orders_page.dart';
 import 'pos_shell.dart';
@@ -63,7 +64,14 @@ class _PosScreen extends StatelessWidget {
   final ValueChanged<String> export;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: model,
+    builder: (context, _) => page(context),
+  );
+
+  /// The screen for the current route. Rebuilt whenever the session changes,
+  /// so signing out lands on the sign-in screen without another navigation.
+  Widget page(BuildContext context) {
     void navigate(String next) {
       // Same-path navigation still has to rebuild: signing in on a protected
       // page replaces the login form with the page it guards.
@@ -260,6 +268,13 @@ class _PosScreen extends StatelessWidget {
           model.setCategory(categoryId);
           navigate(managePath);
         },
+        importMenu: () => navigate('/categories/import'),
+      );
+    } else if (path == '/categories/import') {
+      child = MenuImportPage(
+        model,
+        done: () => navigate('/categories'),
+        back: () => navigate('/categories'),
       );
     } else {
       final page = pages[path];
@@ -300,6 +315,19 @@ class _PosScreen extends StatelessWidget {
         ),
       );
     }
+    // The sign-in screen is the whole app: no sidebar, no top bar, nothing of
+    // the merchant's data behind it.
+    if (!model.isAdmin) return child;
+    if (model.catalog == null && model.error != null) {
+      return PosShell(
+        path: path,
+        model: model,
+        navigate: navigate,
+        signIn: ensureAdmin,
+        fullScreen: fullScreen,
+        child: _LoadFailed(model),
+      );
+    }
     return PosShell(
       path: path,
       model: model,
@@ -328,4 +356,74 @@ class _PosScreen extends StatelessWidget {
           .showSnackBar(SnackBar(content: Text(result)));
     }
   }
+}
+
+/// Signed in, but the menu could not be read: say so and offer a retry rather
+/// than leaving a half-loaded page.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed(this.model);
+  final CatalogModel model;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 460),
+        padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+        decoration: surface(radius: 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFDECEC),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.wifi_off_rounded,
+                    size: 20,
+                    color: Color(0xFFB3261E),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Your menu could not be loaded',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              model.error ?? 'The server did not answer.',
+              style: const TextStyle(color: muted, fontSize: 13.5),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                GreenButton('Try again', Icons.refresh, model.load),
+                const SizedBox(width: 10),
+                TextButton(
+                  onPressed: model.signOut,
+                  child: const Text(
+                    'Sign out',
+                    style: TextStyle(
+                      color: muted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

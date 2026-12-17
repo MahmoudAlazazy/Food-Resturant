@@ -61,6 +61,7 @@ const openapi = {
     { name: 'User', description: 'What the customer does: browse, cart, orders, addresses, cards' },
     { name: 'Restaurant', description: 'What the merchant does, always inside its own restaurant' },
     { name: 'Uploads', description: 'Product photos' },
+    { name: 'Admin', description: 'The platform owner: sign in, stats, merchants, customers' },
   ],
   paths: {
     '/health': { get: { tags: ['Auth'], summary: 'Liveness', responses: { 200: OK } } },
@@ -109,6 +110,233 @@ const openapi = {
     '/api/auth/reset-password': { post: { tags: ['Auth'], summary: 'Set a new password', responses: { 200: OK, 400: VALIDATION } } },
 
     // ---- User
+    '/api/admin/auth/login': {
+      post: {
+        tags: ['Admin'],
+        summary: 'The owner signs in',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password'],
+                properties: {
+                  email: { type: 'string', example: 'owner@madar.food' },
+                  password: { type: 'string', example: 'the owner password' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: '{ data: { token, owner } }' },
+          401: { description: 'invalid_credentials' },
+          400: VALIDATION,
+        },
+      },
+    },
+    '/api/admin/stats': {
+      get: {
+        tags: ['Admin'],
+        summary: 'The whole Overview in one call',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: 'merchants, customers, orders, reviews, governorates, topMerchants' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/merchants': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page of merchants',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'name, address or phone; Arabic letters are folded' },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+          { name: 'governorateId', in: 'query', schema: { type: 'string' } },
+          { name: 'status', in: 'query', schema: { type: 'string', enum: ['active', 'suspended'] } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['reviews', 'rating', 'newest'], default: 'reviews' } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/merchants/{id}': {
+      patch: {
+        tags: ['Admin'],
+        summary: 'Suspend or restore a merchant',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['suspended', 'active'] } } },
+            },
+          },
+        },
+        responses: { 200: { description: 'the merchant, with status and suspendedAt' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/restaurant/menu/import': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Import a whole menu (the paper-menu reader writes here)',
+        description:
+          'One call writes the whole table the paper-menu reader produced: sections, dishes, prices, sizes and photos. ' +
+          'The restaurant always comes from the merchant token, so any restaurantId in the body is ignored and one merchant ' +
+          'can never write into another catalogue. Ids are derived from the names, so sending the same menu twice creates ' +
+          'nothing the second time and reports it under skipped. Validation is all-or-nothing: one bad row rejects the whole ' +
+          'import with a 400 that names the field, and nothing is written. Upload each photo with POST /api/restaurant/uploads ' +
+          'first and pass the returned url as image.',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['categories'],
+                example: {
+                  categories: [
+                    {
+                      name: 'العصائر',
+                      dishes: [
+                        {
+                          name: 'عصير مانجو',
+                          priceEgp: 45,
+                          description: 'مانجو بلدي طازج',
+                          image: 'https://madar-food-api.onrender.com/api/uploads/u-example.jpg',
+                          sizes: [{ label: 'وسط', extraEgp: 0 }, { label: 'كبير', extraEgp: 15 }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                properties: {
+                  categories: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['name', 'dishes'],
+                      properties: {
+                        name: { type: 'string', example: 'العصائر' },
+                        dishes: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['name', 'priceEgp'],
+                            properties: {
+                              name: { type: 'string', example: 'عصير مانجو' },
+                              priceEgp: { type: 'integer', example: 45 },
+                              description: { type: 'string' },
+                              image: { type: 'string', description: 'a URL returned by POST /api/restaurant/uploads' },
+                              sizes: {
+                                type: 'array',
+                                items: {
+                                  type: 'object',
+                                  properties: {
+                                    label: { type: 'string', example: 'كبير' },
+                                    extraEgp: { type: 'integer', example: 10 },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: '{ data: { restaurantId, categoriesCreated, dishesCreated, created, skipped } }' },
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+        },
+      },
+    },
+    '/api/admin/messages': {
+      post: {
+        tags: ['Admin'],
+        summary: 'Send one message to a customer or a merchant',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['recipientType', 'recipientId', 'title', 'body'],
+                properties: {
+                  recipientType: { type: 'string', enum: ['user', 'merchant'] },
+                  recipientId: { type: 'string', example: 'demo-merchant-7' },
+                  title: { type: 'string', example: 'تنبيه' },
+                  body: { type: 'string', example: 'راجع قائمتك قبل المساء' },
+                },
+              },
+            },
+          },
+        },
+        responses: { 201: { description: 'the stored notification' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/admin/pages': {
+      get: {
+        tags: ['Admin'],
+        summary: 'Every platform page, published or not',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: '{ data: [ { slug, title, body, published, updatedAt, updatedBy } ] }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/admin/pages/{slug}': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page for the editor',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: 'the page' }, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+      put: {
+        tags: ['Admin'],
+        summary: 'Rewrite a page',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  title: { type: 'string' },
+                  body: { type: 'string', description: 'stored exactly as sent' },
+                  published: { type: 'boolean' },
+                },
+              },
+            },
+          },
+        },
+        responses: { 200: { description: 'the page as saved' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/admin/customers': {
+      get: {
+        tags: ['Admin'],
+        summary: 'One page of customers with their order counts',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'name, email or phone' },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+          { name: 'city', in: 'query', schema: { type: 'string' } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['newest', 'orders'], default: 'newest' } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+    },
     '/api/user/home': { get: { tags: ['User'], summary: 'Home feed', responses: { 200: OK } } },
     '/api/user/categories': { get: { tags: ['User'], summary: 'Categories', responses: { 200: OK } } },
     '/api/user/restaurants': {
@@ -151,6 +379,83 @@ const openapi = {
     },
     '/api/user/dishes/{id}': {
       get: { tags: ['User'], summary: 'One dish', parameters: [idParam], responses: { 200: OK, 404: NOT_FOUND } },
+    },
+    '/api/user/restaurants/cuisines': {
+      get: {
+        tags: ['User'],
+        summary: 'The cuisines that exist on merchant rows, with a merchant count each',
+        responses: { 200: { description: '{ data: [ { cuisine, count } ] }' } },
+      },
+    },
+    '/api/user/dishes/popular': {
+      get: {
+        tags: ['User'],
+        summary: 'Popular dishes, ranked by real orders then restaurant review volume',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20 } },
+        ],
+        responses: { 200: { description: '{ data: [dish with orderCount and restaurantName], meta }' } },
+      },
+    },
+    '/api/user/notifications': {
+      get: {
+        tags: ['User'],
+        summary: 'The bell: messages the owner sent, with an unread count',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20 } },
+        ],
+        responses: { 200: { description: '{ data: [...], meta: { page, pageSize, total, totalPages, unreadCount } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/notifications/{id}/read': {
+      post: {
+        tags: ['User'],
+        summary: 'Mark one message read',
+        security: [{ BearerAuth: [] }],
+        parameters: [idParam],
+        responses: { 200: { description: '{ data: { id, readAt } }' }, 401: UNAUTHORIZED, 404: NOT_FOUND },
+      },
+    },
+    '/api/user/notifications/read-all': {
+      post: {
+        tags: ['User'],
+        summary: 'Mark every message read',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: '{ data: { marked, readAt } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/push/public-key': {
+      get: {
+        tags: ['User'],
+        summary: 'The VAPID public key a browser subscribes with',
+        responses: { 200: { description: '{ data: { publicKey } }' } },
+      },
+    },
+    '/api/user/push/subscriptions': {
+      post: {
+        tags: ['User'],
+        summary: 'Register this browser for push',
+        security: [{ BearerAuth: [] }],
+        responses: { 201: { description: '{ data: { endpoint, registered } }' }, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+      delete: {
+        tags: ['User'],
+        summary: 'Drop a push subscription',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'endpoint', in: 'query', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '{ data: { endpoint, removed } }' }, 401: UNAUTHORIZED },
+      },
+    },
+    '/api/user/pages/{slug}': {
+      get: {
+        tags: ['User'],
+        summary: 'A platform page (privacy-policy, terms, about, refund-policy)',
+        parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: '{ data: { slug, title, body, updatedAt } }' }, 404: NOT_FOUND },
+      },
     },
     '/api/user/offers': { get: { tags: ['User'], summary: 'Offers', responses: { 200: OK } } },
     '/api/user/locations': {
@@ -394,6 +699,72 @@ const openapi = {
           },
         },
         responses: { 201: CREATED, 400: VALIDATION, 401: UNAUTHORIZED },
+      },
+    },
+
+    '/api/restaurant/menu/extract': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Read photographed menu pages into a draft table',
+        description:
+          'Send one to six photos of a paper menu as multipart field `pages`. Each page is read into sections, dishes, ' +
+          'prices and sizes, and every dish that has a picture printed on the page gets that picture cropped out and stored, ' +
+          'with its url returned as `image`. Nothing is written to the catalogue: the merchant corrects the draft and sends ' +
+          'it to POST /api/restaurant/menu/import. Every page comes back in `pages` with a status: `read`, `empty`, or ' +
+          '`unreadable` with the reason (glare, blur, cut off), and an unreadable page contributes no rows at all. A field ' +
+          'the reader was unsure of is listed in that dish\'s `uncertain` and its confidence is returned, so the review ' +
+          'screen can ask for it instead of guessing. Prices are parsed from Arabic-Indic digits and currency words into ' +
+          'whole EGP; a price it cannot read is null, never invented. `usage` reports the tokens and the cost in USD.',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                properties: {
+                  pages: { type: 'array', items: { type: 'string', format: 'binary' } },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: OK,
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+          502: { description: 'vision_failed, vision_timeout, vision_empty' },
+          503: { description: 'vision_not_configured' },
+        },
+      },
+    },
+
+    '/api/restaurant/menu/photo': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Crop one dish photo out of an uploaded menu page',
+        description:
+          'The paper-menu reader detects a dish picture on a page the merchant uploaded, and this turns that region into a ' +
+          'real photo. `box` is the region as a fraction of the page (0 to 1 on each axis), which is resolution independent, ' +
+          'so the same box works for a phone photo or a scan. The page itself is left untouched: the crop is stored as its ' +
+          'own upload and its url is what you pass as `image` to POST /api/restaurant/menu/import. A region that is off the ' +
+          'page, too small to use, or a long thin line of text is refused with 400 (crop_outside_page, crop_too_small, ' +
+          'crop_aspect) rather than stretched into a blurry photo, so mark that dish as having no photo instead.',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              example: { uploadId: 'u-m4x1k9-a8f3qd', box: { x: 0.22, y: 0.24, width: 0.36, height: 0.3 } },
+            },
+          },
+        },
+        responses: {
+          201: CREATED,
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+          404: { description: 'upload_not_found' },
+        },
       },
     },
 

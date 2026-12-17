@@ -1,5 +1,8 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
+
 const config = require('../config');
 const { store } = require('../repositories/store');
 const { MERCHANTS } = require('../seed/merchants');
@@ -40,38 +43,32 @@ function placeOf(merchant) {
   };
 }
 
-const dishImage = (file) => `${config.publicBaseUrl}/images/dishes/${file}`;
 
 /**
- * Which pictures a dish of each food type may use. A dish only ever draws from
- * its own type, and a type with no photograph falls back to its own neutral
- * placeholder rather than to another dish's picture. Add a real photo to the
- * list and the next seed starts using it.
+ * The real photo pool, read from public/images/pool/manifest.json. A dish draws
+ * only from its own food kind, and every file there is a photograph: the
+ * generated gradient stand-ins this list used to name are deleted.
  */
-const DISH_IMAGES = {
-  pizza: ['margherita.jpg', 'tikka-pizza.jpg', 'mushroom-pizza.jpg', 'pizza-31-special.jpg'],
-  pasta: ['carbonara.jpg', 'arrabbiata.jpg', 'patio-pasta.jpg', 'noodles-bowl.jpg'],
-  salad: ['caesar-salad.jpg', 'greek-salad.jpg'],
-  grill: ['grilled-chicken.jpg', 'mixed-grill.jpg'],
-  sandwich: ['beef-shawarma.jpg', 'chicken-shawarma.jpg', 'patio-burger.jpg'],
-  egyptian: ['couscous.jpg', 'chakhchoukha.jpg'],
-  burger: ['patio-burger.jpg'],
-  bread: ['garlic-bread.jpg'],
-  // No photograph ships for these kinds yet, so they get a neutral picture of
-  // their own kind instead of a savoury dish that is not theirs.
-  drink: ['neutral-drink.png'],
-  coffee: ['neutral-coffee.png'],
-  dessert: ['neutral-dessert.png'],
-  fried: ['neutral-food.png'],
-};
+const POOL_DIR = path.join(__dirname, '..', '..', 'public', 'images', 'pool');
+const POOL_MANIFEST = JSON.parse(fs.readFileSync(path.join(POOL_DIR, 'manifest.json'), 'utf8'));
+const POOL_FILES = Object.fromEntries(
+  Object.entries(POOL_MANIFEST.types)
+    .filter(([, rows]) => rows.length > 0)
+    .map(([type, rows]) => [type, rows.map((row) => row.file)]),
+);
 
-const NEUTRAL = 'neutral-food.png';
+/** Menu-section types whose pool folder has a different name. */
+const POOL_ALIAS = { koshary: 'egyptian', sweets: 'dessert', sandwich: 'shawarma', drink: 'drinks' };
 
-/** The picture for the nth dish of a type. */
+/** The picture for the nth dish of a type: its own kind, never another's. */
 const imageForType = (type, index = 0) => {
-  const pool = DISH_IMAGES[type] ?? [NEUTRAL];
-  return dishImage(pool[index % pool.length]);
+  const dir = POOL_FILES[type] ? type : POOL_ALIAS[type] ?? 'grill';
+  const files = POOL_FILES[dir];
+  return `${config.publicBaseUrl}/images/pool/${dir}/${files[index % files.length]}`;
 };
+
+const DISH_IMAGES = POOL_FILES;
+
 const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}`;
 
 /**

@@ -95,12 +95,22 @@ function saveRestaurant(restaurant, place = 'first') {
   const spot = position('restaurants', place);
   enqueue((pool) =>
     pool.query(
-      `insert into restaurants (id, name, position, data)
-       values ($1, $2, ${spot.sql}, $3::jsonb)
+      `insert into restaurants (id, name, position, data, status, suspended_at, created_at)
+       values ($1, $2, ${spot.sql}, $3::jsonb, $4, $5, $6)
        on conflict (id) do update
          set name = excluded.name,
-             data = excluded.data`,
-      [restaurant.id, restaurant.name ?? '', json(restaurant)],
+             data = excluded.data,
+             status = excluded.status,
+             suspended_at = excluded.suspended_at,
+             created_at = coalesce(restaurants.created_at, excluded.created_at)`,
+      [
+        restaurant.id,
+        restaurant.name ?? '',
+        json(restaurant),
+        restaurant.status ?? 'active',
+        restaurant.suspendedAt ?? null,
+        restaurant.createdAt ?? null,
+      ],
     ),
   );
 }
@@ -347,6 +357,89 @@ function saveReview(review) {
   );
 }
 
+function savePage(page) {
+  enqueue((pool) =>
+    pool.query(
+      `insert into pages (slug, title, body, published, updated_at, updated_by, data)
+       values ($1, $2, $3, $4, $5::timestamptz, $6, $7::jsonb)
+       on conflict (slug) do update
+         set title = excluded.title,
+             body = excluded.body,
+             published = excluded.published,
+             updated_at = excluded.updated_at,
+             updated_by = excluded.updated_by,
+             data = excluded.data`,
+      [
+        page.slug,
+        page.title,
+        page.body,
+        page.published !== false,
+        page.updatedAt ?? new Date().toISOString(),
+        page.updatedBy ?? 'owner',
+        json(page),
+      ],
+    ),
+  );
+}
+
+function saveNotification(notification) {
+  enqueue((pool) =>
+    pool.query(
+      `insert into notifications
+         (id, recipient_type, recipient_id, title, body, sent_by, sent_at, read_at, delivered_push_at, data)
+       values ($1, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz, $9::timestamptz, $10::jsonb)
+       on conflict (id) do update
+         set read_at = excluded.read_at,
+             delivered_push_at = excluded.delivered_push_at,
+             data = excluded.data`,
+      [
+        notification.id,
+        notification.recipientType,
+        notification.recipientId,
+        notification.title,
+        notification.body,
+        notification.sentBy ?? 'owner',
+        notification.sentAt ?? new Date().toISOString(),
+        notification.readAt ?? null,
+        notification.deliveredPushAt ?? null,
+        json(notification),
+      ],
+    ),
+  );
+}
+
+function savePushSubscription(subscription) {
+  enqueue((pool) =>
+    pool.query(
+      `insert into push_subscriptions
+         (id, recipient_type, recipient_id, endpoint, p256dh, auth, user_agent, created_at, data)
+       values ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::jsonb)
+       on conflict (endpoint) do update
+         set recipient_type = excluded.recipient_type,
+             recipient_id = excluded.recipient_id,
+             p256dh = excluded.p256dh,
+             auth = excluded.auth,
+             user_agent = excluded.user_agent,
+             data = excluded.data`,
+      [
+        subscription.id,
+        subscription.recipientType,
+        subscription.recipientId,
+        subscription.endpoint,
+        subscription.p256dh,
+        subscription.auth,
+        subscription.userAgent ?? '',
+        subscription.createdAt ?? new Date().toISOString(),
+        json(subscription),
+      ],
+    ),
+  );
+}
+
+function deletePushSubscription(endpoint) {
+  enqueue((pool) => pool.query('delete from push_subscriptions where endpoint = $1', [endpoint]));
+}
+
 function saveUpload(id, stored) {
   enqueue((pool) =>
     pool.query(
@@ -553,6 +646,10 @@ module.exports = {
   saveCart,
   saveRestaurantAccount,
   saveReview,
+  savePage,
+  saveNotification,
+  savePushSubscription,
+  deletePushSubscription,
   saveUpload,
   saveCounter,
   writeSeed,

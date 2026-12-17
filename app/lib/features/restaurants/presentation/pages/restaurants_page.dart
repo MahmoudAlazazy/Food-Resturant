@@ -16,9 +16,19 @@ import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../widgets/restaurant_list_loading_row.dart';
 import '../widgets/restaurant_list_tile.dart';
 
-/// Restaurants list with the three filter pills.
-class RestaurantsPage extends ConsumerWidget {
-  const RestaurantsPage({super.key});
+/// Restaurants list with the three filter pills, optionally only one cuisine.
+class RestaurantsPage extends ConsumerStatefulWidget {
+  const RestaurantsPage({this.cuisine, super.key});
+
+  /// The merchant cuisine this list is filtered to, when opened from a
+  /// category.
+  final String? cuisine;
+
+  @override
+  ConsumerState<RestaurantsPage> createState() => _RestaurantsPageState();
+}
+
+class _RestaurantsPageState extends ConsumerState<RestaurantsPage> {
 
   static const Map<RestaurantFilter, String> _filterLabels =
       <RestaurantFilter, String>{
@@ -28,8 +38,19 @@ class RestaurantsPage extends ConsumerWidget {
   };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(restaurantsCuisineProvider.notifier)
+          .select(widget.cuisine ?? '');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final RestaurantFilter selected = ref.watch(restaurantFilterProvider);
+    final String cuisine = ref.watch(restaurantsCuisineProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -41,9 +62,9 @@ class RestaurantsPage extends ConsumerWidget {
               child: Row(
                 children: <Widget>[
                   AppBackButton(onTap: () => Navigator.of(context).pop()),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      AppStrings.restaurants,
+                      cuisine.isEmpty ? AppStrings.restaurants : cuisine,
                       textAlign: TextAlign.center,
                       style: AppTypography.screenTitle,
                     ),

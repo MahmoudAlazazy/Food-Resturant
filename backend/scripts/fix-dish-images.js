@@ -24,7 +24,14 @@ const slug = (value) =>
     .replace(/^-+|-+$/g, '');
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL;
+  let connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    try {
+      connectionString = require('fs').readFileSync('/tmp/live.url', 'utf8').trim();
+    } catch (error) {
+      connectionString = '';
+    }
+  }
   if (!connectionString) {
     console.error('DATABASE_URL is not set');
     process.exit(1);

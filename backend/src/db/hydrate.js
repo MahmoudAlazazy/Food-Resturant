@@ -15,14 +15,14 @@ async function hydrate() {
 
   const [categories, restaurants, dishes, offers, governorates, centers] = await Promise.all([
     db.query('select data from categories order by position asc'),
-    db.query('select data from restaurants order by position asc'),
+    db.query('select data, status, suspended_at, created_at from restaurants order by position asc'),
     db.query('select data from dishes order by position asc'),
     db.query('select data from offers order by position asc'),
     db.query('select data from governorates order by position asc'),
     db.query('select data from centers order by position asc'),
   ]);
 
-  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters, reviews] =
+  const [users, accounts, addresses, paymentMethods, cart, orders, restaurantAccounts, counters, reviews, notifications, pushSubscriptions, pages] =
     await Promise.all([
       db.query('select id, data from users order by position asc'),
       db.query('select user_id, profile from accounts'),
@@ -33,6 +33,9 @@ async function hydrate() {
       db.query('select data from restaurant_accounts order by position asc'),
       db.query('select key, value from counters'),
       db.query('select data from reviews order by position asc'),
+      db.query('select data from notifications order by sent_at asc'),
+      db.query('select data from push_subscriptions order by created_at asc'),
+      db.query('select data from pages order by slug asc'),
     ]);
 
   const counts = {
@@ -52,7 +55,13 @@ async function hydrate() {
   if (empty) return { empty: true, skipped: false, counts };
 
   store.categories = categories.rows.map((row) => row.data);
-  store.restaurants = restaurants.rows.map((row) => row.data);
+  store.restaurants = restaurants.rows.map((row) => ({
+    ...row.data,
+    // The moderation columns live beside the JSON, not inside it.
+    status: row.status ?? 'active',
+    suspendedAt: row.suspended_at ? new Date(row.suspended_at).toISOString() : null,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+  }));
   store.dishes = dishes.rows.map((row) => row.data);
   store.offers = offers.rows.map((row) => row.data);
   store.governorates = governorates.rows.map((row) => row.data);
@@ -60,6 +69,15 @@ async function hydrate() {
   store.users = users.rows.map((row) => row.data);
   store.restaurantAccounts = restaurantAccounts.rows.map((row) => row.data);
   store.reviews = reviews.rows.map((row) => row.data);
+  store.notifications = notifications.rows.map((row) => row.data);
+  store.pushSubscriptions = pushSubscriptions.rows.map((row) => row.data);
+  // The database wins where it has a page; the defaults stay for anything the
+  // owner has never touched, so a page is never blank.
+  const stored = new Map(pages.rows.map((row) => [row.data.slug, row.data]));
+  store.pages = store.pages.map((page) => stored.get(page.slug) ?? page);
+  for (const [slug, page] of stored) {
+    if (!store.pages.some((row) => row.slug === slug)) store.pages.push(page);
+  }
 
   const profileOf = new Map(accounts.rows.map((row) => [row.user_id, row.profile]));
   store.accounts = {};

@@ -6,6 +6,7 @@ class Offer {
     required this.subtitle,
     required this.ctaLabel,
     required this.image,
+    this.dishId,
   });
 
   final String id;
@@ -13,4 +14,7 @@ class Offer {
   final String subtitle;
   final String ctaLabel;
   final String image;
+
+  /// The dish the offer promotes, when the API names one.
+  final String? dishId;
 }

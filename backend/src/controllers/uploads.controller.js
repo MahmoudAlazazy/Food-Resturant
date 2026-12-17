@@ -2,6 +2,7 @@
 
 const multer = require('multer');
 const config = require('../config');
+const { nextUploadId } = require('../domain/media');
 const uploadsRepository = require('../repositories/uploads.repository');
 const persist = require('../db/persist');
 const ApiError = require('../errors/ApiError');
@@ -33,7 +34,7 @@ const uploadsController = {
       if (!allowed.has(file.mimetype)) {
         return next(ApiError.badRequest('file_type', 'Use a JPG, PNG or WEBP image'));
       }
-      const id = `u-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      const id = nextUploadId();
       const extension =
         file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg';
       const stored = { body: file.buffer, type: file.mimetype, name: `${id}.${extension}` };

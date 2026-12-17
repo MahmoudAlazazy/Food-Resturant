@@ -36,6 +36,11 @@ const config = Object.freeze({
   adminEmail: process.env.ADMIN_EMAIL ?? 'owner@madar.food',
   adminName: process.env.ADMIN_NAME ?? 'Madar Owner',
   adminPasswordHash: process.env.ADMIN_PASSWORD_HASH ?? '',
+  // Web Push. The private key lives only in the environment; without both keys
+  // the API still stores every notification and simply skips the push step.
+  vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
+  vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? '',
+  vapidSubject: process.env.VAPID_SUBJECT ?? 'mailto:owner@madar.food',
 });
 
 module.exports = config;

@@ -4,11 +4,16 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
+import 'local_image.dart';
+
 import '../domain/catalog.dart';
 
 abstract interface class AdminSession {
   String? read();
-  void write(String? value);
+  void write(String? value, {bool remember = true});
+
+  /// Whether the stored session is one that survives closing the browser.
+  bool get remembered;
 }
 
 class PosHttp {
@@ -73,6 +78,47 @@ class PosHttp {
       ))().timeout(const Duration(seconds: 60));
     } on TimeoutException {
       throw const CatalogFailure('The image upload took too long. Try again.');
+    } on http.ClientException {
+      throw const CatalogFailure(
+        'Could not reach the server. Check your connection and try again.',
+      );
+    }
+    return _decode(result);
+  }
+
+
+  /// Sends several files under one field, for the menu reader: a paper menu is
+  /// photographed page by page and read in one call.
+  Future<Object?> multipart(
+    String path, {
+    required List<LocalImage> files,
+    required String field,
+    required String token,
+    Duration timeout = const Duration(seconds: 180),
+  }) async {
+    final request = http.MultipartRequest('POST', Uri.parse('$_base/$path'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $token';
+    for (final file in files) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          file.bytes,
+          filename: file.name,
+          contentType: MediaType.parse(file.mimeType),
+        ),
+      );
+    }
+    request.followRedirects = false;
+    final http.Response result;
+    try {
+      result = await (() async => http.Response.fromStream(
+        await _client.send(request),
+      ))().timeout(timeout);
+    } on TimeoutException {
+      throw const CatalogFailure(
+        'Reading the menu took too long. Try again with fewer pages.',
+      );
     } on http.ClientException {
       throw const CatalogFailure(
         'Could not reach the server. Check your connection and try again.',

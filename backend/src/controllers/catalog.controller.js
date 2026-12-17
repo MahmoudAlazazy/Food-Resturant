@@ -10,6 +10,9 @@ const catalogController = {
   home(req, res) {
     res.json({ data: catalogService.home(req.query) });
   },
+  cuisines(req, res) {
+    res.json({ data: catalogService.cuisines() });
+  },
   restaurants(req, res) {
     const { data, meta } = catalogService.restaurants(req.query);
     res.json({ data, meta });
@@ -20,6 +23,9 @@ const catalogController = {
   dishes(req, res) {
     const { data, meta } = catalogService.dishes(req.query);
     res.json({ data, meta });
+  },
+  popularDishes(req, res) {
+    res.json(catalogService.popularDishes(req.query));
   },
   dish(req, res) {
     res.json({ data: catalogService.dish(req.params.id) });

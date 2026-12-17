@@ -35,7 +35,13 @@ abstract final class CatalogImageMap {
     'noodle-corner': AppAssets.specialPasta,
   };
 
-  static String dish(String id) => _dishes[id] ?? AppAssets.orderPizza;
+  /// The photo the reference design uses for a row the API shipped without
+  /// one, or an empty string when we have no photo for that id at all.
+  ///
+  /// An unknown id must never borrow another dish's or another shop's photo:
+  /// a merchant's imported menu arrives with ids we have never seen, and a
+  /// pizza standing in for a lemon juice is worse than an honest placeholder.
+  static String dish(String id) => _dishes[id] ?? '';
 
-  static String restaurant(String id) => _restaurants[id] ?? AppAssets.restaurantHero;
+  static String restaurant(String id) => _restaurants[id] ?? '';
 }
