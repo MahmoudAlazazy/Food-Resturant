@@ -5,6 +5,9 @@ import * as fmt from '../format.js';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
+
+const messageState = { recipient: null, recipients: [], subject: '', body: '', history: [], canSend: false };
+
 import { loadCatalog } from '../store.js';
 
 async function loadRecipients() {

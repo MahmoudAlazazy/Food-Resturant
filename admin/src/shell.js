@@ -5,7 +5,7 @@ import * as fmt from './format.js';
 import { store } from './store.js';
 
 const { ICON, mark } = ui;
-const { nf } = fmt;
+const { nf, esc } = fmt;
 
 export function sidebar(active) {
   const counts = store.stats ? store.stats.merchants : null;

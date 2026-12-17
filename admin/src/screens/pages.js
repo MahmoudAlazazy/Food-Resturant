@@ -6,6 +6,9 @@ import * as fmt from '../format.js';
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
 
+const pageState = { rows: [], selected: null, error: null, saving: false };
+
+
 export async function load() {
   try {
     const res = await request('/admin/pages');
