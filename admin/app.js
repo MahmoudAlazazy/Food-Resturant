@@ -335,7 +335,7 @@ async function overviewView() {
 
   const merchantsSub = stats
     ? `${nf(stats.merchants.active)} active · ${nf(stats.merchants.suspended)} suspended`
-    : summary ? `${nf(summary.open)} open · ${nf(summary.closed)} closed` : 'No data yet';
+    : summary ? `${nf(summary.open)} open for orders · ${nf(summary.closed)} closed for orders` : 'No data yet';
 
   const govRows = stats
     ? stats.governorates.slice(0, 6)
@@ -346,7 +346,9 @@ async function overviewView() {
 
   const content = `
     ${heading('Platform Overview', sub, `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19l4-5.5"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/><path d="M4 19h16"/></svg>`)}
-    ${stats ? '' : banner('The platform stats endpoint is not live yet. Merchant figures below come from the public catalog; orders and customers show a dash until /admin/stats answers.', 'grey')}
+    ${stats ? '' : banner(state.statsError && state.statsError.status === 401
+      ? 'Signed-out view: merchant figures come from the public catalog. Sign in as the owner to load customers, orders and the platform review total.'
+      : 'The platform stats endpoint is not live yet. Merchant figures below come from the public catalog; orders and customers show a dash until /admin/stats answers.', 'grey')}
     <div class="kpis" style="margin-top:10px">
       ${kpi('Merchants', merchantsTotal, merchantsSub, ICON.merchants)}
       ${kpi('Customers', customersTotal, stats ? nf(stats.customers.newThisMonth) + ' joined this month' : 'Waiting for the stats endpoint', ICON.customers)}
@@ -365,7 +367,7 @@ async function overviewView() {
       </div>
       <div class="card gov">
         <div class="card-head"><div><h3>Merchants by governorate</h3><p>Top ${govRows.length || 6} of ${stats ? stats.governorates.length : summary ? summary.governorates.length : '—'}</p></div></div>
-        ${govRows.length ? govRows.map((g) => `<div class="gov-row"><span class="nm">${esc(g.name)}</span>
+        ${govRows.length ? govRows.map((g) => `<div class="gov-row"><span class="nm ${isArabic(g.name) ? 'ar' : ''}">${esc(g.name)}</span>
           <span class="track"><span class="fill" style="width:${Math.round((g.count / maxGov) * 100)}%"></span></span>
           <span class="n">${nf(g.count)}</span></div>`).join('') : emptyState('No governorate data', 'It arrives with the merchant list.', '')}
       </div>
@@ -381,7 +383,7 @@ async function overviewView() {
           <td><span class="gov-name">${esc((summary && summary.governorates.find((g) => g.id === m.governorateId) || {}).name || m.governorateName || '—')}</span></td>
           <td><span class="rate">${ICON.star}${(m.rating || 0).toFixed(1)}</span></td>
           <td>${nf(m.reviewCount)}</td>
-          <td><span class="status ${m.status === 'suspended' || m.isOpen === false ? 'off' : ''}"><i></i>${m.status === 'suspended' ? 'Suspended' : m.isOpen === false ? 'Closed' : 'Open'}</span></td></tr>`).join('')
+          <td><span class="status ${m.status === 'suspended' ? 'off' : ''}"><i></i>${m.status === 'suspended' ? 'Suspended' : 'Active'}</span></td></tr>`).join('')
         : '<tr class="row-empty"><td colspan="5">No merchants yet.</td></tr>'}
         </tbody></table>
       </div>
@@ -389,7 +391,7 @@ async function overviewView() {
       <div class="card att">
         <div class="card-head" style="margin-bottom:4px"><div><h3>Needs attention</h3><p>From the catalog data</p></div></div>
         <div class="att-row"><div class="ico amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></div>
-          <div><div class="tt">${summary ? nf(summary.closed) : '—'} merchants are closed</div><div class="ss">Not taking orders right now</div></div>
+          <div><div class="tt">${stats ? nf(stats.merchants.suspended) + ' merchants are suspended' : summary ? nf(summary.closed) + ' merchants are closed for orders' : '—'}</div><div class="ss">${stats ? 'Blocked from taking orders' : 'The merchant has switched ordering off'}</div></div>
           <a class="go" href="#/merchants">Review ${ICON.chevron}</a></div>
         <div class="att-row"><div class="ico blue">${ICON.star.replace('<svg', '<svg width="18" height="18"')}</div>
           <div><div class="tt">${summary ? nf(summary.rows.filter((r) => !r.reviewCount).length) : '—'} merchants have no reviews</div><div class="ss">No rating shown in the app</div></div>
@@ -436,7 +438,7 @@ function merchantRowsHtml() {
       <td>${m.deliveryFeeEgp == null ? '—' : (m.deliveryFeeEgp === 0 ? 'Free' : nf(m.deliveryFeeEgp) + ' EGP')}<div class="two">${m.deliveryMinutes ? m.deliveryMinutes + ' min' : ''}</div></td>
       <td>${merchantState.fromAdmin
         ? `<span class="status ${suspended ? 'susp' : ''}"><i></i>${suspended ? 'Suspended' : 'Active'}</span>`
-        : `<span class="status ${suspended ? 'off' : ''}"><i></i>${suspended ? 'Closed' : 'Open'}</span>`}</td>
+        : `<span class="status ${suspended ? 'off' : ''}"><i></i>${suspended ? 'Closed for orders' : 'Open for orders'}</span>`}</td>
       ${merchantState.fromAdmin ? `<td><button class="act ${suspended ? 'on' : 'sus'}" data-toggle="${esc(m.id)}">${suspended ? 'Activate' : 'Suspend'}</button></td>` : ''}
     </tr>`;
   }).join('');
@@ -468,7 +470,7 @@ async function merchantsView() {
     </div>
     <div class="card table-card" style="margin-top:12px">
       <div class="hd"><div><h3>All merchants</h3><div class="cnt" id="merchant-count">${nf(count)} results${merchantState.fromAdmin ? ' · suspended merchants stop taking orders immediately' : ''}</div></div></div>
-      <table class="fixed"><thead><tr><th style="width:30%">Merchant</th><th style="width:14%">Governorate</th><th style="width:9%">Rating</th><th style="width:9%">Reviews</th><th style="width:12%">Delivery</th><th style="width:11%">Status</th>${merchantState.fromAdmin ? '<th style="width:15%">Action</th>' : ''}</tr></thead>
+      <table class="fixed"><thead><tr><th style="width:30%">Merchant</th><th style="width:14%">Governorate</th><th style="width:9%">Rating</th><th style="width:9%">Reviews</th><th style="width:12%">Delivery</th><th style="width:14%">Status</th>${merchantState.fromAdmin ? '<th style="width:15%">Action</th>' : ''}</tr></thead>
         <tbody id="merchant-rows">${merchantRowsHtml()}</tbody></table>
       <div class="pager">
         <div class="info" id="merchant-range">Showing <b>${count ? 1 : 0}–${Math.min(merchantState.pageSize, count)}</b> of <b>${nf(count)}</b> merchants</div>

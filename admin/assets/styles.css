@@ -83,7 +83,7 @@ body{font-family:DMSans,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing
 /* gov bars */
 .gov{padding:14px 16px}
 .gov-row{display:grid;grid-template-columns:96px 1fr 32px;align-items:center;gap:10px;margin-top:10px}
-.gov-row .nm{font-size:12.5px;font-weight:600;color:var(--ink)}
+.gov-row .nm{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gov-row .track{height:7px;border-radius:6px;background:#F0F3F7;overflow:hidden;display:block}
 .gov-row .fill{display:block;height:7px;border-radius:6px;background:linear-gradient(90deg,#2CB55E,#0D8548)}
 .gov-row .n{font-size:12px;font-weight:800;text-align:right}
