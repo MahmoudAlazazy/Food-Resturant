@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/catalog.dart';
 import 'catalog_model.dart';
-import 'login_page.dart';
 import 'categories_page.dart';
+import 'login_page.dart';
 import 'orders_page.dart';
 import 'pos_shell.dart';
 import 'pos_style.dart';
 import 'product_forms.dart';
 import 'products_page.dart';
+import 'settings_page.dart';
 
 class PosApp extends StatelessWidget {
   const PosApp({
@@ -246,6 +247,16 @@ class _PosScreen extends StatelessWidget {
     } else if (path == '/orders') {
       child = model.isAdmin
           ? OrdersPage(model)
+          : LoginPage(model, onDone: () => navigate(path));
+    } else if (path == '/settings') {
+      child = model.isAdmin
+          ? SettingsPage(
+              model,
+              signOut: () {
+                model.signOut();
+                navigate('/login');
+              },
+            )
           : LoginPage(model, onDone: () => navigate(path));
     } else if (path == '/categories') {
       child = CategoriesPage(
