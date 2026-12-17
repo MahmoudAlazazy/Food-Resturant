@@ -1,16 +1,23 @@
 'use strict';
 
 const catalogRepository = require('../repositories/catalog.repository');
+const reviewsRepository = require('../repositories/reviews.repository');
 const locationsService = require('./locations.service');
 const ApiError = require('../errors/ApiError');
 const { withDiscount, applyDiscount } = require('../domain/pricing');
 
-/** A restaurant as the app reads it: the stored rating and the review count. */
-const withReviews = (restaurant) => ({
-  ...restaurant,
-  rating: restaurant.rating ?? 0,
-  reviewCount: restaurant.ratingCount ?? 0,
-});
+/** A restaurant as the app reads it. The rating and the review count come from
+ *  the reviews themselves, never from the number stored on the restaurant row,
+ *  so a card, its detail page and its review list cannot disagree.
+ *  `summaries` is the one-pass map from reviewsRepository.summaries(). */
+const withReviews = (restaurant, summaries = reviewsRepository.summaries()) => {
+  const stats = summaries.get(restaurant.id);
+  return {
+    ...restaurant,
+    rating: stats ? stats.rating : 0,
+    reviewCount: stats ? stats.reviewCount : 0,
+  };
+};
 
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
@@ -54,7 +61,8 @@ const catalogService = {
         restaurant.dishIds.some((dishId) => dishIds.has(dishId)),
       );
     }
-    return this.page(list.map(withReviews), page, pageSize);
+    const summaries = reviewsRepository.summaries();
+    return this.page(list.map((restaurant) => withReviews(restaurant, summaries)), page, pageSize);
   },
 
   /** The slice the caller asked for, with the numbers a client needs to page on. */
@@ -136,11 +144,14 @@ const catalogService = {
         .filter((dish) => dish.isAvailable !== false && inArea(dish.restaurantId))
         .slice(0, 6)
         .map(withDiscount),
-      nearbyRestaurants: catalogRepository
-        .restaurants()
-        .filter((restaurant) => inArea(restaurant.id))
-        .slice(0, 4)
-        .map(withReviews),
+      nearbyRestaurants: (() => {
+        const summaries = reviewsRepository.summaries();
+        return catalogRepository
+          .restaurants()
+          .filter((restaurant) => inArea(restaurant.id))
+          .slice(0, 4)
+          .map((restaurant) => withReviews(restaurant, summaries));
+      })(),
     };
   },
 };
