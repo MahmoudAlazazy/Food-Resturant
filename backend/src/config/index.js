@@ -30,6 +30,12 @@ const config = Object.freeze({
   // Postgres. Empty means no database: the API runs on the in-memory seed, which
   // is how the tests run. Production sets it and the store is hydrated from it.
   databaseUrl: process.env.DATABASE_URL ?? '',
+  // The platform owner. One account, held in the environment: no users row and
+  // no registration route. ADMIN_PASSWORD_HASH is a bcrypt hash, never a plain
+  // password, and the login route refuses every attempt until it is set.
+  adminEmail: process.env.ADMIN_EMAIL ?? 'owner@madar.food',
+  adminName: process.env.ADMIN_NAME ?? 'Madar Owner',
+  adminPasswordHash: process.env.ADMIN_PASSWORD_HASH ?? '',
 });
 
 module.exports = config;

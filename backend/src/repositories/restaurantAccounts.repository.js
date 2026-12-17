@@ -19,6 +19,9 @@ const restaurantAccountsRepository = {
     persist.saveRestaurantAccount(account);
     return account;
   },
+  all() {
+    return store.restaurantAccounts;
+  },
   count() {
     return store.restaurantAccounts.length;
   },
