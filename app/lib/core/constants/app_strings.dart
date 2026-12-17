@@ -61,6 +61,13 @@ abstract final class AppStrings {
   static const String sizeRegular = 'Regular';
   static const String sizeLarge = 'Large';
   static const String from = 'From';
+  static const String shareProduct = 'Share product';
+  static const String shareImageShared = 'Picture shared';
+  static const String shareImageSaved = 'Picture saved to your downloads';
+  static const String shareImageDismissed = 'Sharing cancelled';
+  static const String shareImageFailed = 'Could not make the picture';
+  static const String shareImageUnsupported =
+      'Sharing a picture is not available on this device yet';
 
   // Restaurant detail
   static const String menuTab = 'Menu';
