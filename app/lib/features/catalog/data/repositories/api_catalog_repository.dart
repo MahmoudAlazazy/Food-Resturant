@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/cuisine_count.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dish_size.dart';
 import '../../domain/entities/dishes_page.dart';
@@ -112,9 +113,12 @@ class ApiCatalogRepository implements CatalogRepository {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   }) async {
+    final String only =
+        cuisine == null ? '' : '&cuisine=${Uri.encodeQueryComponent(cuisine)}';
     final Map<String, dynamic> json = await _client.get(
-      '/user/restaurants?page=$page&pageSize=$pageSize',
+      '/user/restaurants?page=$page&pageSize=$pageSize$only',
     );
     final List<Map<String, dynamic>> items = _list(
       json.putIfAbsent('items', () => <dynamic>[]),
@@ -203,6 +207,21 @@ class ApiCatalogRepository implements CatalogRepository {
       page: page,
       hasMore: page < totalPages,
     );
+  }
+
+  @override
+  Future<List<CuisineCount>> fetchCuisines() async {
+    final Map<String, dynamic> json =
+        await _client.get('/user/restaurants/cuisines');
+    return _list(json.putIfAbsent('items', () => <dynamic>[]))
+        .map(
+          (Map<String, dynamic> row) => CuisineCount(
+            cuisine: row['cuisine'] as String? ?? '',
+            count: (row['count'] as num?)?.toInt() ?? 0,
+          ),
+        )
+        .where((CuisineCount row) => row.cuisine.isNotEmpty)
+        .toList();
   }
 
   @override

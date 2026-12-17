@@ -1,5 +1,6 @@
 import '../../../search/domain/entities/search_results.dart';
 import '../entities/category.dart';
+import '../entities/cuisine_count.dart';
 import '../entities/dishes_page.dart';
 import '../entities/explore_feed.dart';
 import '../entities/home_feed.dart';
@@ -21,6 +22,7 @@ abstract interface class CatalogRepository {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   });
 
   Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId);
@@ -36,6 +38,9 @@ abstract interface class CatalogRepository {
     int page = 1,
     int pageSize = 20,
   });
+
+  /// The merchant cuisines and how many restaurants each holds.
+  Future<List<CuisineCount>> fetchCuisines();
 
   /// One page of the dishes ranked by real orders.
   Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20});

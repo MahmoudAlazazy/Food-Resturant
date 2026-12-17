@@ -8,12 +8,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/async_view.dart';
-import '../../../../core/widgets/category_chip.dart';
-import '../../../catalog/domain/entities/category.dart';
-import '../../../catalog/domain/entities/dishes_scope.dart';
+import '../../../catalog/domain/entities/cuisine_count.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 
-/// Every food category; tapping one opens that category's dishes.
+/// Merchant categories: every cuisine the API reports, with how many
+/// restaurants serve it. Tapping one opens that cuisine's restaurants.
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
 
@@ -44,58 +43,81 @@ class CategoriesPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
-              child: AsyncView<List<Category>>(
-                value: ref.watch(categoriesProvider),
-                onRetry: () => ref.invalidate(categoriesProvider),
-                builder: (List<Category> categories) => ListView.separated(
+              child: AsyncView<List<CuisineCount>>(
+                value: ref.watch(cuisinesProvider),
+                onRetry: () => ref.invalidate(cuisinesProvider),
+                builder: (List<CuisineCount> cuisines) => ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.screenHorizontal,
                     0,
                     AppSpacing.screenHorizontal,
                     AppSpacing.xxl,
                   ),
-                  itemCount: categories.length,
+                  itemCount: cuisines.length,
                   separatorBuilder: (BuildContext context, int index) =>
                       const SizedBox(height: AppSpacing.md),
                   itemBuilder: (BuildContext context, int index) {
-                    final Category category = categories[index];
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    final CuisineCount cuisine = cuisines[index];
+                    return _CuisineCard(
+                      cuisine: cuisine,
                       onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.dishes,
-                        arguments: DishesScope(
-                          title: category.label,
-                          categoryId: category.id,
-                        ),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        decoration: const BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: AppRadii.card,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            IgnorePointer(
-                              child: CategoryChip(
-                                category: category,
-                                selected: false,
-                                onTap: () {},
-                              ),
-                            ),
-                            const Spacer(),
-                            const Icon(
-                              Icons.chevron_right,
-                              size: 20,
-                              color: AppColors.textSecondary,
-                            ),
-                          ],
-                        ),
+                        AppRoutes.restaurants,
+                        arguments: cuisine.cuisine,
                       ),
                     );
                   },
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CuisineCard extends StatelessWidget {
+  const _CuisineCard({required this.cuisine, required this.onTap});
+
+  final CuisineCount cuisine;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.lg,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: AppRadii.card,
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    cuisine.cuisine,
+                    style: AppTypography.cardTitle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    AppStrings.restaurantCount(cuisine.count),
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: AppColors.textSecondary,
             ),
           ],
         ),

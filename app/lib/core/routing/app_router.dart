@@ -104,7 +104,14 @@ abstract final class AppRouter {
       case AppRoutes.search:
         return _page(const SearchPage(), settings);
       case AppRoutes.restaurants:
-        return _page(const RestaurantsPage(), settings);
+        return _page(
+          RestaurantsPage(
+            cuisine: settings.arguments is String
+                ? settings.arguments! as String
+                : null,
+          ),
+          settings,
+        );
       case AppRoutes.restaurant:
         return _page(
           RestaurantDetailPage(

@@ -1,6 +1,7 @@
 import '../../../../core/errors/app_failure.dart';
 import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/cuisine_count.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dishes_page.dart';
 import '../../domain/entities/explore_feed.dart';
@@ -54,6 +55,7 @@ class LocalCatalogRepository implements CatalogRepository {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   }) async {
     const List<Restaurant> all = LocalCatalogData.restaurants;
     final List<Restaurant> matching = switch (filter) {
@@ -117,6 +119,18 @@ class LocalCatalogRepository implements CatalogRepository {
       page: 1,
       hasMore: false,
     );
+  }
+
+  @override
+  Future<List<CuisineCount>> fetchCuisines() async {
+    final Map<String, int> counts = <String, int>{};
+    for (final Restaurant item in LocalCatalogData.restaurants) {
+      counts[item.cuisine] = (counts[item.cuisine] ?? 0) + 1;
+    }
+    return <CuisineCount>[
+      for (final MapEntry<String, int> entry in counts.entries)
+        CuisineCount(cuisine: entry.key, count: entry.value),
+    ];
   }
 
   @override

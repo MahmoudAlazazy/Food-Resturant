@@ -11,6 +11,12 @@ class GetRestaurants {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   }) =>
-      _repository.fetchRestaurants(filter, page: page, pageSize: pageSize);
+      _repository.fetchRestaurants(
+        filter,
+        page: page,
+        pageSize: pageSize,
+        cuisine: cuisine,
+      );
 }

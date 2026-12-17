@@ -34,6 +34,8 @@ abstract final class AppStrings {
   static const String searchPrompt = 'Search for a dish or a restaurant';
   static const String searchNoResults = 'Nothing matched';
   static const String dishes = 'Dishes';
+  static String restaurantCount(int count) =>
+      count == 1 ? '1 restaurant' : '$count restaurants';
 
   static const String seeAll = 'See all';
   static const String exclusiveOffers = 'Exclusive offers';

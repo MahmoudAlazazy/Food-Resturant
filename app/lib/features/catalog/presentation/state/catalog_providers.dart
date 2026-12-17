@@ -4,6 +4,7 @@ import '../../../../core/di/repository_providers.dart';
 import '../../../locations/domain/entities/place.dart';
 import '../../../locations/presentation/state/place_providers.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/cuisine_count.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dishes_page.dart';
 import '../../domain/entities/dishes_scope.dart';
@@ -16,6 +17,7 @@ import '../../domain/entities/restaurant_filter.dart';
 import '../../domain/entities/restaurant_reviews.dart';
 import '../../domain/entities/restaurants_page.dart';
 import '../../domain/usecases/get_categories.dart';
+import '../../domain/usecases/get_cuisines.dart';
 import '../../domain/usecases/get_dishes.dart';
 import '../../domain/usecases/get_explore_feed.dart';
 import '../../domain/usecases/get_home_feed.dart';
@@ -40,6 +42,28 @@ final getProductDetailUseCaseProvider = Provider<GetProductDetail>(
 final getRestaurantsUseCaseProvider = Provider<GetRestaurants>(
   (ref) => GetRestaurants(ref.watch(catalogRepositoryProvider)),
 );
+
+final getCuisinesUseCaseProvider = Provider<GetCuisines>(
+  (ref) => GetCuisines(ref.watch(catalogRepositoryProvider)),
+);
+
+/// The merchant cuisines shown on the Categories screen.
+final cuisinesProvider = FutureProvider<List<CuisineCount>>(
+  (ref) => ref.watch(getCuisinesUseCaseProvider)(),
+);
+
+/// The cuisine the merchants list is filtered to, empty for all of them.
+final restaurantsCuisineProvider =
+    NotifierProvider<RestaurantsCuisineNotifier, String>(
+  RestaurantsCuisineNotifier.new,
+);
+
+class RestaurantsCuisineNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void select(String cuisine) => state = cuisine;
+}
 
 final getRestaurantDetailUseCaseProvider = Provider<GetRestaurantDetail>(
   (ref) => GetRestaurantDetail(ref.watch(catalogRepositoryProvider)),
@@ -105,15 +129,20 @@ class RestaurantsState {
 class RestaurantsNotifier extends AsyncNotifier<RestaurantsState> {
   int _page = 1;
   RestaurantFilter _filter = RestaurantFilter.all;
+  String _cuisine = '';
   bool _loading = false;
 
   @override
   Future<RestaurantsState> build() async {
     final RestaurantFilter filter = ref.watch(restaurantFilterProvider);
-    final RestaurantsPage first =
-        await ref.watch(getRestaurantsUseCaseProvider)(filter);
+    final String cuisine = ref.watch(restaurantsCuisineProvider);
+    final RestaurantsPage first = await ref.watch(getRestaurantsUseCaseProvider)(
+      filter,
+      cuisine: cuisine.isEmpty ? null : cuisine,
+    );
     _page = first.page;
     _filter = filter;
+    _cuisine = cuisine;
     return RestaurantsState(items: first.items, hasMore: first.hasMore);
   }
 
@@ -126,8 +155,11 @@ class RestaurantsNotifier extends AsyncNotifier<RestaurantsState> {
     _loading = true;
     state = AsyncData<RestaurantsState>(current.copyWith(loadingMore: true));
     try {
-      final RestaurantsPage next =
-          await ref.read(getRestaurantsUseCaseProvider)(_filter, page: _page + 1);
+      final RestaurantsPage next = await ref.read(getRestaurantsUseCaseProvider)(
+        _filter,
+        page: _page + 1,
+        cuisine: _cuisine.isEmpty ? null : _cuisine,
+      );
       _page = next.page;
       state = AsyncData<RestaurantsState>(
         RestaurantsState(

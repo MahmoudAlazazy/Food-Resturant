@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_food/core/di/repository_providers.dart';
 import 'package:madar_food/features/catalog/domain/entities/category.dart';
+import 'package:madar_food/features/catalog/domain/entities/cuisine_count.dart';
 import 'package:madar_food/features/catalog/domain/entities/dish.dart';
 import 'package:madar_food/features/catalog/domain/entities/dishes_page.dart';
 import 'package:madar_food/features/catalog/domain/entities/explore_feed.dart';
@@ -55,6 +56,7 @@ class FakeCatalogRepository implements CatalogRepository {
     RestaurantFilter filter, {
     int page = 1,
     int pageSize = 20,
+    String? cuisine,
   }) =>
       Future<RestaurantsPage>.value(
         const RestaurantsPage(items: <Restaurant>[], page: 1, hasMore: false),
@@ -77,6 +79,10 @@ class FakeCatalogRepository implements CatalogRepository {
       Future<DishesPage>.value(
         const DishesPage(items: <Dish>[], page: 1, hasMore: false),
       );
+
+  @override
+  Future<List<CuisineCount>> fetchCuisines() =>
+      Future<List<CuisineCount>>.value(const <CuisineCount>[]);
 
   @override
   Future<DishesPage> fetchPopularDishes({int page = 1, int pageSize = 20}) =>
