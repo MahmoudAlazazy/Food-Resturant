@@ -170,7 +170,7 @@ class _PaymentMethodDialogState extends ConsumerState<_PaymentMethodDialog> {
       title: AppStrings.deletePaymentTitle,
       body: AppStrings.deletePaymentBody(widget.payment.brand),
       confirmLabel: AppStrings.deletePaymentMethod,
-      cancelLabel: AppStrings.keepOrder,
+      cancelLabel: AppStrings.keepCard,
     );
     if (!confirmed) {
       return;

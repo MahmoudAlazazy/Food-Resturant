@@ -152,6 +152,7 @@ abstract final class AppStrings {
             'from $next, because one delivery comes from one restaurant.';
   static const String startNewCart = 'Start new cart';
   static const String keepCart = 'Keep my cart';
+  static const String keepCard = 'Keep card';
   static const String deletePaymentTitle = 'Delete this card?';
   static String deletePaymentBody(String name) =>
       'Checkout will no longer offer $name. You can add it again later.';
