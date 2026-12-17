@@ -95,12 +95,22 @@ function saveRestaurant(restaurant, place = 'first') {
   const spot = position('restaurants', place);
   enqueue((pool) =>
     pool.query(
-      `insert into restaurants (id, name, position, data)
-       values ($1, $2, ${spot.sql}, $3::jsonb)
+      `insert into restaurants (id, name, position, data, status, suspended_at, created_at)
+       values ($1, $2, ${spot.sql}, $3::jsonb, $4, $5, $6)
        on conflict (id) do update
          set name = excluded.name,
-             data = excluded.data`,
-      [restaurant.id, restaurant.name ?? '', json(restaurant)],
+             data = excluded.data,
+             status = excluded.status,
+             suspended_at = excluded.suspended_at,
+             created_at = coalesce(restaurants.created_at, excluded.created_at)`,
+      [
+        restaurant.id,
+        restaurant.name ?? '',
+        json(restaurant),
+        restaurant.status ?? 'active',
+        restaurant.suspendedAt ?? null,
+        restaurant.createdAt ?? null,
+      ],
     ),
   );
 }

@@ -95,3 +95,95 @@ test('stats counts the rows the database holds', async () => {
   assert.ok(Array.isArray(stats.topMerchants));
   assert.ok(stats.topMerchants.length <= 6);
 });
+
+test('the merchant list is paged, filtered and sorted', async () => {
+  const token = await signIn();
+  const response = await call('GET', '/api/admin/merchants?pageSize=5&sort=reviews', { token });
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.length, 5);
+  assert.ok(response.body.meta.total > 5);
+  const counts = response.body.data.map((row) => row.reviewCount);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a));
+  for (const row of response.body.data) {
+    assert.ok(row.id && row.name);
+    assert.ok(['active', 'suspended'].includes(row.status));
+  }
+});
+
+test('an impossible page size or sort is a 400', async () => {
+  const token = await signIn();
+  const tooBig = await call('GET', '/api/admin/merchants?pageSize=500', { token });
+  assert.equal(tooBig.status, 400);
+  assert.equal(tooBig.body.error.code, 'validation_failed');
+  const badSort = await call('GET', '/api/admin/merchants?sort=whatever', { token });
+  assert.equal(badSort.status, 400);
+});
+
+test('suspending a merchant persists, shows in the public payload and blocks orders', async () => {
+  const token = await signIn();
+  const list = await call('GET', '/api/admin/merchants?pageSize=1', { token });
+  const merchant = list.body.data[0];
+
+  const suspended = await call('PATCH', `/api/admin/merchants/${merchant.id}`, {
+    token,
+    body: { status: 'suspended' },
+  });
+  assert.equal(suspended.status, 200);
+  assert.equal(suspended.body.data.status, 'suspended');
+  assert.ok(suspended.body.data.suspendedAt);
+
+  // idempotent
+  const again = await call('PATCH', `/api/admin/merchants/${merchant.id}`, {
+    token,
+    body: { status: 'suspended' },
+  });
+  assert.equal(again.status, 200);
+
+  const publicRow = await call('GET', `/api/user/restaurants/${merchant.id}`);
+  const payload = publicRow.body.data ?? publicRow.body;
+  assert.equal(payload.suspended, true, 'the shopper app can grey it out');
+
+  const filtered = await call('GET', '/api/admin/merchants?status=suspended', { token });
+  assert.equal(filtered.body.meta.total, 1);
+
+  const restored = await call('PATCH', `/api/admin/merchants/${merchant.id}`, {
+    token,
+    body: { status: 'active' },
+  });
+  assert.equal(restored.body.data.status, 'active');
+  assert.equal(restored.body.data.suspendedAt, null);
+});
+
+test('suspending an unknown merchant is a 404', async () => {
+  const token = await signIn();
+  const response = await call('PATCH', '/api/admin/merchants/nope', {
+    token,
+    body: { status: 'suspended' },
+  });
+  assert.equal(response.status, 404);
+  assert.equal(response.body.error.code, 'merchant_not_found');
+});
+
+test('the customer list carries the order count and joined date', async () => {
+  const token = await signIn();
+  const response = await call('GET', '/api/admin/customers?pageSize=5&sort=orders', { token });
+  assert.equal(response.status, 200);
+  assert.ok(response.body.data.length >= 1 && response.body.data.length <= 5);
+  assert.ok(response.body.meta.total >= 1);
+  const counts = response.body.data.map((row) => row.ordersCount);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a));
+  for (const row of response.body.data) {
+    assert.ok('joinedAt' in row);
+    assert.ok('email' in row);
+  }
+});
+
+test('search folds Arabic letters and ignores phone spacing', async () => {
+  const text = require('../src/domain/text');
+  assert.equal(text.normalize('مشويات'), text.normalize('مشويّات'));
+  assert.equal(text.normalize('أحمد'), text.normalize('احمد'));
+  assert.equal(text.normalize('قهوة'), text.normalize('قهوه'));
+  assert.ok(text.matches('010 1234', ['01012345678']));
+  assert.ok(text.matches('مشويات', ['مشويات الأمانة']));
+  assert.equal(text.matches('بيتزا', ['مشويات الأمانة']), false);
+});

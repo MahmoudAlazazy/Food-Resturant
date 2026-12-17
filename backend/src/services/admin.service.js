@@ -9,6 +9,8 @@ const reviewsRepository = require('../repositories/reviews.repository');
 const ordersRepository = require('../repositories/orders.repository');
 const restaurantAccountsRepository = require('../repositories/restaurantAccounts.repository');
 const { store } = require('../repositories/store');
+const catalogWritesRepository = require('../repositories/restaurantCatalog.repository');
+const text = require('../domain/text');
 const ApiError = require('../errors/ApiError');
 
 /** The owner account is one row in the environment, never a users row. */
@@ -65,21 +67,114 @@ const adminService = {
     };
   },
 
+  /** One page of the merchant table, filtered and sorted the way the panel asks. */
+  merchants({ q, page = 1, pageSize = 20, governorateId, status, sort = 'reviews' } = {}) {
+    const summaries = reviewsRepository.summaries();
+    const governorates = locationsRepository.governorates();
+    let rows = catalogRepository.restaurants().map((restaurant) => ({
+      ...merchantRow(restaurant, summaries, governorates),
+      createdAt: restaurant.createdAt ?? null,
+      phone: restaurant.phone ?? '',
+    }));
+
+    if (q) {
+      rows = rows.filter((row) => text.matches(q, [row.name, row.address, row.phone]));
+    }
+    if (governorateId) {
+      rows = rows.filter((row) => row.governorateId === governorateId);
+    }
+    if (status) {
+      rows = rows.filter((row) => row.status === status);
+    }
+
+    const comparators = {
+      reviews: (a, b) => b.reviewCount - a.reviewCount || a.name.localeCompare(b.name),
+      rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
+      newest: (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
+    };
+    rows.sort(comparators[sort] ?? comparators.reviews);
+
+    const total = rows.length;
+    const start = (page - 1) * pageSize;
+    const data = rows.slice(start, start + pageSize).map(({ createdAt, phone, ...row }) => row);
+    return {
+      data,
+      meta: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      },
+    };
+  },
+
+  /**
+   * Suspends or restores one merchant. Idempotent: asking for the state it is
+   * already in answers with the merchant and changes nothing.
+   */
+  setMerchantStatus(id, status) {
+    const restaurant = catalogRepository.restaurantById(id);
+    if (!restaurant) {
+      throw ApiError.notFound('merchant_not_found', `No merchant with id ${id}`);
+    }
+    const suspendedAt = status === 'suspended' ? restaurant.suspendedAt ?? new Date().toISOString() : null;
+    const updated = catalogWritesRepository.updateRestaurant(id, { status, suspendedAt });
+    const summaries = reviewsRepository.summaries();
+    return merchantRow(updated ?? { ...restaurant, status, suspendedAt }, summaries, locationsRepository.governorates());
+  },
+
+  /** One page of the customer table, with the order count each one carries. */
+  customers({ q, page = 1, pageSize = 20, city, sort = 'newest' } = {}) {
+    const ordersByUser = new Map();
+    for (const row of ordersRepository.allForAdmin()) {
+      ordersByUser.set(row.userId, (ordersByUser.get(row.userId) ?? 0) + 1);
+    }
+    const profiles = store.users.map((user) => {
+      const profile = store.accounts[user.id]?.profile ?? {};
+      return {
+        id: user.id,
+        name: profile.name ?? user.name ?? '',
+        email: user.email ?? '',
+        phone: profile.phone ?? user.phone ?? '',
+        city: profile.city ?? '',
+        ordersCount: ordersByUser.get(user.id) ?? 0,
+        joinedAt: user.createdAt ?? null,
+        status: user.status ?? 'active',
+      };
+    });
+
+    let rows = profiles;
+    if (q) {
+      rows = rows.filter((row) => text.matches(q, [row.name, row.email, row.phone]));
+    }
+    if (city) {
+      const wanted = text.normalize(city);
+      rows = rows.filter((row) => text.normalize(row.city) === wanted);
+    }
+    rows.sort(
+      sort === 'orders'
+        ? (a, b) => b.ordersCount - a.ordersCount || a.name.localeCompare(b.name)
+        : (a, b) => String(b.joinedAt ?? '').localeCompare(String(a.joinedAt ?? '')),
+    );
+
+    const total = rows.length;
+    const start = (page - 1) * pageSize;
+    return {
+      data: rows.slice(start, start + pageSize),
+      meta: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+    };
+  },
+
   stats() {
     const restaurants = catalogRepository.restaurants();
     const summaries = reviewsRepository.summaries();
     const governorates = locationsRepository.governorates();
     const monthStart = startOfMonth();
 
-    // A merchant's creation time lives on its login account, which the seed and
-    // every real signup write. A catalog row with no account is not new.
-    const accountsByRestaurant = new Map();
-    for (const account of restaurantAccountsRepository.all()) {
-      if (account.restaurantId) accountsByRestaurant.set(account.restaurantId, account);
-    }
+    // created_at is a real column since migration 003, backfilled from the login
+    // account where one existed. A merchant with no known date is not "new".
     const newMerchants = restaurants.filter((restaurant) => {
-      const account = accountsByRestaurant.get(restaurant.id);
-      const created = account ? timeOf(account.createdAt) : null;
+      const created = timeOf(restaurant.createdAt);
       return created !== null && created >= monthStart;
     }).length;
 

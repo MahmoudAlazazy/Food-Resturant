@@ -16,6 +16,8 @@ const withReviews = (restaurant, summaries = reviewsRepository.summaries()) => {
     ...restaurant,
     rating: stats ? stats.rating : 0,
     reviewCount: stats ? stats.reviewCount : 0,
+    // The platform's suspension is separate from the merchant's own isOpen.
+    suspended: restaurant.status === 'suspended',
   };
 };
 

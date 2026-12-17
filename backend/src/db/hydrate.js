@@ -15,7 +15,7 @@ async function hydrate() {
 
   const [categories, restaurants, dishes, offers, governorates, centers] = await Promise.all([
     db.query('select data from categories order by position asc'),
-    db.query('select data from restaurants order by position asc'),
+    db.query('select data, status, suspended_at, created_at from restaurants order by position asc'),
     db.query('select data from dishes order by position asc'),
     db.query('select data from offers order by position asc'),
     db.query('select data from governorates order by position asc'),
@@ -52,7 +52,13 @@ async function hydrate() {
   if (empty) return { empty: true, skipped: false, counts };
 
   store.categories = categories.rows.map((row) => row.data);
-  store.restaurants = restaurants.rows.map((row) => row.data);
+  store.restaurants = restaurants.rows.map((row) => ({
+    ...row.data,
+    // The moderation columns live beside the JSON, not inside it.
+    status: row.status ?? 'active',
+    suspendedAt: row.suspended_at ? new Date(row.suspended_at).toISOString() : null,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+  }));
   store.dishes = dishes.rows.map((row) => row.data);
   store.offers = offers.rows.map((row) => row.data);
   store.governorates = governorates.rows.map((row) => row.data);

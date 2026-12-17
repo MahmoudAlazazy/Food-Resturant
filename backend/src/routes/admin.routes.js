@@ -14,5 +14,13 @@ const router = Router();
 
 router.post('/auth/login', validate(dto.login), controller.login);
 router.get('/stats', adminAuth, controller.stats);
+router.get('/merchants', adminAuth, validate(dto.merchantsQuery, 'query'), controller.merchants);
+router.patch(
+  '/merchants/:id',
+  adminAuth,
+  validate(dto.merchantStatus),
+  controller.setMerchantStatus,
+);
+router.get('/customers', adminAuth, validate(dto.customersQuery, 'query'), controller.customers);
 
 module.exports = router;
