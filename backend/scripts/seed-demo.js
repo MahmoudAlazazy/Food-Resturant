@@ -201,10 +201,6 @@ const FAMILY_NAMES = [
   'El-Sharkawy', 'Mansour', 'Abdelhady', 'Salem', 'Ramadan', 'Fathy', 'Othman', 'Ezzat', 'Helal', 'Badawy',
 ];
 
-const MERCHANT_PREFIX = [
-  'مطعم', 'كشري', 'مشويات', 'شاورما', 'بيتزا', 'كافيه', 'حلويات', 'أسماك', 'عصائر', 'فول وطعمية',
-];
-
 const MERCHANT_NAME = [
   'البركة', 'الأمانة', 'الشبراوي', 'أبو طارق', 'الطيب', 'الحاتي', 'الدهان', 'الرزق', 'النيل', 'المدينة',
   'الأسمر', 'السيد', 'الفارس', 'الجندي', 'العمدة', 'أبو حمد', 'الكبير', 'الشامي', 'البدوي', 'النجمة',
@@ -227,6 +223,7 @@ const CUISINES = [
   {
     key: 'grill',
     cuisine: 'Grill',
+    prefix: 'مشويات',
     categories: ['المشويات', 'الساندوتشات', 'المقبلات'],
     dishes: [
       ['كباب وكفتة', 220, 'كباب بلدي وكفتة مشوية على الفحم مع أرز بالشعرية'],
@@ -242,6 +239,7 @@ const CUISINES = [
   {
     key: 'koshary',
     cuisine: 'Egyptian',
+    prefix: 'كشري',
     categories: ['الكشري', 'المصري', 'المحاشي'],
     dishes: [
       ['كشري وسط', 45, 'أرز ومكرونة وعدس مع صوص وشطة وبصل مقرمش'],
@@ -258,6 +256,7 @@ const CUISINES = [
   {
     key: 'pizza',
     cuisine: 'Pizza',
+    prefix: 'بيتزا',
     categories: ['البيتزا', 'الباستا', 'الإضافات'],
     dishes: [
       ['بيتزا مارجريتا', 140, 'صلصة طماطم وموتزاريلا وريحان'],
@@ -273,6 +272,7 @@ const CUISINES = [
   {
     key: 'burger',
     cuisine: 'Burgers',
+    prefix: 'مطعم',
     categories: ['البرجر', 'الساندوتشات', 'البطاطس'],
     dishes: [
       ['برجر لحم كلاسيك', 120, 'قرص لحم وشيدر وخس وصوص البيت'],
@@ -288,6 +288,7 @@ const CUISINES = [
   {
     key: 'shawarma',
     cuisine: 'Shawarma',
+    prefix: 'شاورما',
     categories: ['الشاورما', 'الساندوتشات', 'العصائر'],
     dishes: [
       ['شاورما فراخ', 85, 'شاورما فراخ بالصوص والمخلل في خبز بلدي'],
@@ -303,6 +304,7 @@ const CUISINES = [
   {
     key: 'sea',
     cuisine: 'Seafood',
+    prefix: 'أسماك',
     categories: ['الأسماك', 'الجمبري', 'المقبلات'],
     dishes: [
       ['سمك بلطي مشوي', 220, 'سمك بلطي مشوي بالردة والليمون'],
@@ -318,6 +320,7 @@ const CUISINES = [
   {
     key: 'sweets',
     cuisine: 'Desserts',
+    prefix: 'حلويات',
     categories: ['الحلويات الشرقي', 'الحلويات الغربي', 'المشروبات'],
     dishes: [
       ['كنافة بالكريمة', 90, 'كنافة طازة بالكريمة والقشطة'],
@@ -333,6 +336,7 @@ const CUISINES = [
   {
     key: 'juice',
     cuisine: 'Juices',
+    prefix: 'عصائر',
     categories: ['العصائر', 'السموذي', 'الوجبات الخفيفة'],
     dishes: [
       ['عصير برتقال', 45, 'برتقال طازة معصور'],
@@ -572,11 +576,13 @@ async function main() {
     for (let index = 1; index <= MERCHANT_COUNT; index += 1) {
       const cuisine = CUISINES[index % CUISINES.length];
       const restaurantId = `demo-merchant-${index}`;
-      let name = `${pick(MERCHANT_PREFIX)} ${pick(MERCHANT_NAME)}`;
+      // The prefix comes from the cuisine, never from a separate pool: a shop
+      // called "عصائر ..." must not open a shawarma menu.
+      let name = `${cuisine.prefix} ${pick(MERCHANT_NAME)}`;
       if (usedNames.has(name)) name = `${name} - ${pick(AREAS)}`;
       let suffix = 2;
       while (usedNames.has(name)) {
-        name = `${pick(MERCHANT_PREFIX)} ${pick(MERCHANT_NAME)} - ${pick(AREAS)} ${suffix}`;
+        name = `${cuisine.prefix} ${pick(MERCHANT_NAME)} - ${pick(AREAS)} ${suffix}`;
         suffix += 1;
       }
       usedNames.add(name);
@@ -732,6 +738,63 @@ async function main() {
       }
     }
 
+    // ---- the catalog's own restaurants: Arabic addresses and real reviews
+    // These rows come from the static catalog, not from this script. Two of them
+    // were wrong: the eight originals carried English addresses, and twelve had
+    // no review rows at all, so their rating was a number with nothing behind it.
+    const baseRows = (
+      await client.query("select id, data from restaurants where id not like 'demo-merchant-%' order by id")
+    ).rows;
+    const arabic = /[\u0600-\u06FF]/;
+    let baseReviews = 0;
+    let baseAddresses = 0;
+    for (const row of baseRows) {
+      const data = row.data ?? {};
+      const center = centers.find((c) => c.id === data.centerId) ?? pick(centers);
+      const patch = {};
+      if (!arabic.test(String(data.address ?? ''))) {
+        patch.address = `${pick(STREETS)}، ${center.nameAr}، مبنى ${int(1, 40)}`;
+        if (!data.governorateId && center.governorateId) patch.governorateId = center.governorateId;
+        if (!data.centerId && center.id) patch.centerId = center.id;
+      }
+      if (Object.keys(patch).length > 0) {
+        await client.query('update restaurants set data = data || $2::jsonb where id = $1', [
+          row.id,
+          JSON.stringify(patch),
+        ]);
+        baseAddresses += 1;
+      }
+
+      const already = await client.query('select count(*)::int as n from reviews where restaurant_id = $1', [
+        row.id,
+      ]);
+      if (already.rows[0].n > 0) continue;
+
+      const wanted = int(8, 30);
+      const taken = new Set();
+      while (taken.size < wanted) {
+        const candidate = pick(customerIds);
+        if (taken.has(candidate)) continue;
+        taken.add(candidate);
+        const roll = random() * 100;
+        const rating = roll < 45 ? 5 : roll < 80 ? 4 : roll < 92 ? 3 : roll < 97 ? 2 : 1;
+        const createdAt = new Date(Date.now() - int(1, 120) * 24 * 3600 * 1000).toISOString();
+        const id = `demo-review-${row.id}-${candidate}`;
+        const comment = chance(70) ? pick(REVIEW_COMMENTS) : '';
+        reviews.push({
+          id,
+          restaurant_id: row.id,
+          user_id: candidate,
+          rating,
+          comment,
+          position: 0,
+          created_at: createdAt,
+          data: { id, restaurantId: row.id, userId: candidate, rating, comment, createdAt },
+        });
+        baseReviews += 1;
+      }
+    }
+
     await insertRows(client, 'categories', ['id', 'restaurant_id', 'name', 'position', 'data'], categories, {
       casts: { data: 'jsonb' },
     });
@@ -773,6 +836,9 @@ async function main() {
           categories: categories.length,
           dishes: dishes.length,
           reviews: reviews.length,
+          baseRestaurantsTouched: baseRows.length,
+          baseRestaurantAddresses: baseAddresses,
+          baseRestaurantReviews: baseReviews,
           photos: photos.length,
           photoBytes,
           seconds: Math.round((Date.now() - startedAt) / 1000),
