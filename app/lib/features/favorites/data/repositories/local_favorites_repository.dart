@@ -10,7 +10,10 @@ import '../datasources/local_favorites_data.dart';
 class LocalFavoritesRepository implements FavoritesRepository {
   const LocalFavoritesRepository();
 
-  static const String _key = 'favorites.v1';
+  /// v2: the list saved by v1 carried ratings copied into the app instead of
+  /// read from the API. A device that saved one keeps showing them for ever,
+  /// so the stored list moves to a new key and the old one is ignored.
+  static const String _key = 'favorites.v2';
 
   @override
   List<FavoriteItem> items() => LocalFavoritesData.items;
