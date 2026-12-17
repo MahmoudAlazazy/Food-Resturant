@@ -26,6 +26,17 @@ const categories = [
   { id: 'cat-salads', name: 'Salads', icon: 'salads' },
 ];
 
+const cuisineOf = {
+  'pizza-31': 'Pizza',
+  'maison-grill': 'Grill',
+  'kasbah-kitchen': 'Egyptian',
+  'dar-pasta': 'Pasta',
+  'le-patio': 'Burgers',
+  'shawarma-house': 'Shawarma',
+  'salad-bar': 'Salads',
+  'noodle-corner': 'Pasta',
+};
+
 const restaurantSeed = [
   { id: 'pizza-31', name: 'Pizza 31', address: 'El Bahr Street, Mansoura', rating: 4.8, ratingCount: 2300, deliveryFeeEgp: 200, deliveryMinutes: 30, ...place('الدقهلية', 'المنصورة') },
   { id: 'maison-grill', name: 'Maison Grill', address: 'Road 9, Maadi, Cairo', rating: 4.7, ratingCount: 1600, deliveryFeeEgp: 250, deliveryMinutes: 35, ...place('القاهرة', 'قسم المعادي') },
@@ -71,6 +82,7 @@ const dishes = dishSeed.map((dish) => ({
 
 const restaurants = restaurantSeed.map((restaurant) => ({
   ...restaurant,
+  cuisine: cuisineOf[restaurant.id] ?? 'Egyptian',
   image: `${config.publicBaseUrl}/images/restaurants/${restaurant.id}.jpg`,
   isOpen: true,
   deliveryTimeLabel: `${restaurant.deliveryMinutes} min`,

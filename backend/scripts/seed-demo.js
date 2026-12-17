@@ -102,28 +102,73 @@ function crc32(buffer) {
   return (crc ^ -1) >>> 0;
 }
 
-const FOOD_PALETTES = [
-  [[196, 30, 58], [250, 190, 90]], // tomato and bread
-  [[38, 84, 45], [214, 226, 160]], // herbs
-  [[120, 62, 20], [244, 208, 150]], // grilled
-  [[86, 42, 96], [236, 190, 224]], // berries
-  [[16, 78, 120], [168, 216, 236]], // sea
-  [[180, 108, 24], [252, 232, 190]], // pastry
+/**
+ * The photo pool is typed: every image belongs to a food type and a dish only
+ * ever draws from its own type, so a juice never shows a pizza.
+ */
+const PHOTO_TYPES = [
+  { key: 'pizza', palette: [[186, 46, 30], [250, 208, 130]] },
+  { key: 'pasta', palette: [[214, 196, 140], [252, 236, 190]] },
+  { key: 'grill', palette: [[96, 48, 16], [226, 176, 118]] },
+  { key: 'koshary', palette: [[176, 128, 34], [246, 222, 150]] },
+  { key: 'burger', palette: [[150, 84, 26], [244, 206, 140]] },
+  { key: 'shawarma', palette: [[132, 96, 44], [238, 216, 168]] },
+  { key: 'seafood', palette: [[18, 84, 116], [166, 220, 236]] },
+  { key: 'salad', palette: [[34, 96, 46], [206, 232, 158]] },
+  { key: 'dessert', palette: [[196, 96, 140], [252, 216, 226]] },
+  { key: 'sweets', palette: [[172, 112, 24], [250, 222, 160]] },
+  { key: 'drinks', palette: [[232, 138, 34], [254, 238, 178]] },
+  { key: 'coffee', palette: [[62, 36, 22], [196, 158, 118]] },
 ];
 
-/** One plate-like picture per index: a warm gradient with a few soft discs. */
+const PHOTOS_PER_TYPE = 10;
+
+/** Which photo type each menu section draws from. */
+const CATEGORY_TYPE = {
+  'المشويات': 'grill',
+  'الساندوتشات': 'shawarma',
+  'المقبلات': 'salad',
+  'الكشري': 'koshary',
+  'المصري': 'koshary',
+  'المحاشي': 'koshary',
+  'البيتزا': 'pizza',
+  'الباستا': 'pasta',
+  'الإضافات': 'pizza',
+  'البرجر': 'burger',
+  'البطاطس': 'burger',
+  'الشاورما': 'shawarma',
+  'العصائر': 'drinks',
+  'الأسماك': 'seafood',
+  'الجمبري': 'seafood',
+  'الحلويات الشرقي': 'sweets',
+  'الحلويات الغربي': 'dessert',
+  'المشروبات': 'coffee',
+  'السموذي': 'drinks',
+  'الوجبات الخفيفة': 'dessert',
+};
+
+/** Photo ids of one type, so a dish only ever draws from its own kind. */
+const photosOfType = (type) => {
+  const index = PHOTO_TYPES.findIndex((row) => row.key === type);
+  const safe = index === -1 ? 0 : index;
+  return Array.from({ length: PHOTOS_PER_TYPE }, (_, offset) => safe * PHOTOS_PER_TYPE + offset + 1);
+};
+
+/** One picture per index: its type decides the colours and the shapes. */
 function makePhoto(index) {
   const width = 512;
   const height = 384;
-  const [dark, light] = FOOD_PALETTES[index % FOOD_PALETTES.length];
-  const tilt = 0.6 + random() * 0.8;
-  const discs = Array.from({ length: 3 + (index % 4) }, () => ({
+  const typeIndex = Math.floor((index - 1) / PHOTOS_PER_TYPE) % PHOTO_TYPES.length;
+  const variant = (index - 1) % PHOTOS_PER_TYPE;
+  const [dark, light] = PHOTO_TYPES[typeIndex].palette;
+  const tilt = 0.5 + variant * 0.06;
+  const discs = Array.from({ length: 3 + (variant % 4) }, () => ({
     x: random() * width,
     y: random() * height,
     r: 40 + random() * 120,
     tint: 0.2 + random() * 0.5,
   }));
-  const buffer = encodePng(width, height, (x, y) => {
+  return encodePng(width, height, (x, y) => {
     const t = Math.min(1, (y / height) * tilt + (x / width) * (1 - tilt));
     let r = dark[0] + (light[0] - dark[0]) * t;
     let g = dark[1] + (light[1] - dark[1]) * t;
@@ -139,7 +184,6 @@ function makePhoto(index) {
     }
     return [Math.round(r), Math.round(g), Math.round(b)];
   });
-  return buffer;
 }
 
 // ---------------------------------------------------------------- the data
@@ -167,6 +211,12 @@ const MERCHANT_NAME = [
   'الصفا', 'الحرمين', 'الواحة', 'الزيتون', 'البستان', 'الشمس', 'الريان', 'الأصيل', 'الخير', 'السلام',
 ];
 
+const STREETS = [
+  'شارع الجمهورية', 'شارع النيل', 'شارع الجيش', 'شارع بورسعيد', 'شارع المحطة',
+  'شارع ٢٣ يوليو', 'شارع سعد زغلول', 'شارع الحرية', 'شارع الثورة', 'شارع الأزهر',
+  'شارع الجلاء', 'شارع صلاح سالم', 'شارع الأهرام', 'شارع فيصل', 'شارع رمسيس',
+];
+
 const AREAS = [
   'المهندسين', 'الدقي', 'المعادي', 'مدينة نصر', 'شبرا', 'الهرم', 'فيصل', 'الزمالك', 'مصر الجديدة',
   'المنصورة', 'الزقازيق', 'طنطا', 'الإسكندرية', 'سوهاج', 'أسيوط', 'المنيا', 'بنها', 'بورسعيد',
@@ -176,6 +226,7 @@ const AREAS = [
 const CUISINES = [
   {
     key: 'grill',
+    cuisine: 'Grill',
     categories: ['المشويات', 'الساندوتشات', 'المقبلات'],
     dishes: [
       ['كباب وكفتة', 220, 'كباب بلدي وكفتة مشوية على الفحم مع أرز بالشعرية'],
@@ -190,6 +241,7 @@ const CUISINES = [
   },
   {
     key: 'koshary',
+    cuisine: 'Egyptian',
     categories: ['الكشري', 'المصري', 'المحاشي'],
     dishes: [
       ['كشري وسط', 45, 'أرز ومكرونة وعدس مع صوص وشطة وبصل مقرمش'],
@@ -205,6 +257,7 @@ const CUISINES = [
   },
   {
     key: 'pizza',
+    cuisine: 'Pizza',
     categories: ['البيتزا', 'الباستا', 'الإضافات'],
     dishes: [
       ['بيتزا مارجريتا', 140, 'صلصة طماطم وموتزاريلا وريحان'],
@@ -219,6 +272,7 @@ const CUISINES = [
   },
   {
     key: 'burger',
+    cuisine: 'Burgers',
     categories: ['البرجر', 'الساندوتشات', 'البطاطس'],
     dishes: [
       ['برجر لحم كلاسيك', 120, 'قرص لحم وشيدر وخس وصوص البيت'],
@@ -233,6 +287,7 @@ const CUISINES = [
   },
   {
     key: 'shawarma',
+    cuisine: 'Shawarma',
     categories: ['الشاورما', 'الساندوتشات', 'العصائر'],
     dishes: [
       ['شاورما فراخ', 85, 'شاورما فراخ بالصوص والمخلل في خبز بلدي'],
@@ -247,6 +302,7 @@ const CUISINES = [
   },
   {
     key: 'sea',
+    cuisine: 'Seafood',
     categories: ['الأسماك', 'الجمبري', 'المقبلات'],
     dishes: [
       ['سمك بلطي مشوي', 220, 'سمك بلطي مشوي بالردة والليمون'],
@@ -261,6 +317,7 @@ const CUISINES = [
   },
   {
     key: 'sweets',
+    cuisine: 'Desserts',
     categories: ['الحلويات الشرقي', 'الحلويات الغربي', 'المشروبات'],
     dishes: [
       ['كنافة بالكريمة', 90, 'كنافة طازة بالكريمة والقشطة'],
@@ -275,6 +332,7 @@ const CUISINES = [
   },
   {
     key: 'juice',
+    cuisine: 'Juices',
     categories: ['العصائر', 'السموذي', 'الوجبات الخفيفة'],
     dishes: [
       ['عصير برتقال', 45, 'برتقال طازة معصور'],
@@ -432,10 +490,12 @@ async function main() {
     );
     const governorates = await client.query(`select id, data from governorates order by position`);
     const governorateNames = new Map(governorates.rows.map((row) => [row.id, row.data.nameEn]));
+    const governorateNamesAr = new Map(governorates.rows.map((row) => [row.id, row.data.nameAr]));
     const centers = locations.rows.map((row) => ({
       id: row.data.id,
       governorateId: row.data.governorateId,
       nameEn: row.data.nameEn,
+      nameAr: row.data.nameAr,
     }));
 
     // ---- photos
@@ -527,8 +587,9 @@ async function main() {
       const ownCategories = [];
       for (let c = 0; c < categoryCount; c += 1) {
         const categoryName = cuisine.categories[c];
+        const categoryType = CATEGORY_TYPE[categoryName] ?? 'grill';
         const categoryId = `${restaurantId}-${slug(categoryName)}-${c + 1}`;
-        ownCategories.push({ id: categoryId, name: categoryName });
+        ownCategories.push({ id: categoryId, name: categoryName, type: categoryType });
         categories.push({
           id: categoryId,
           restaurant_id: restaurantId,
@@ -538,10 +599,11 @@ async function main() {
             id: categoryId,
             name: categoryName,
             icon: 'food',
-            image: PHOTO_URL(int(1, PHOTO_COUNT)),
+            image: PHOTO_URL(pick(photosOfType(categoryType))),
             description: '',
             isActive: true,
             restaurantId,
+            cuisine: cuisine.cuisine,
             sortOrder: c,
           },
         });
@@ -553,6 +615,7 @@ async function main() {
         const [dishName, basePrice, description] = cuisine.dishes[(d + index) % cuisine.dishes.length];
         const category = ownCategories[d % ownCategories.length];
         const dishId = `${restaurantId}-dish-${d + 1}`;
+        const dishType = category.type;
         const priceEgp = Math.max(15, Math.round(basePrice * (0.85 + random() * 0.4)));
         const discountPercent = chance(20) ? pick([5, 10, 15, 20]) : 0;
         dishIds.push(dishId);
@@ -573,7 +636,8 @@ async function main() {
             rating: 0,
             ratingCount: 0,
             description,
-            image: PHOTO_URL(int(1, PHOTO_COUNT)),
+            image: PHOTO_URL(pick(photosOfType(dishType))),
+            cuisine: cuisine.cuisine,
             isAvailable: chance(92),
             discountPercent,
             stockQuantity: int(5, 60),
@@ -616,9 +680,9 @@ async function main() {
         data: {
           id: restaurantId,
           name,
-          address: `${int(1, 120)} شارع ${pick(AREAS)}`,
-          city: center.nameEn,
-          governorate: governorateNames.get(center.governorateId) ?? '',
+          address: `${pick(STREETS)}، ${center.nameAr}، مبنى ${int(1, 40)}`,
+          city: governorateNamesAr.get(center.governorateId) ?? center.nameAr,
+          governorate: governorateNamesAr.get(center.governorateId) ?? center.nameAr,
           governorateId: center.governorateId,
           centerId: center.id,
           rating,
@@ -627,7 +691,8 @@ async function main() {
           deliveryMinutes: int(20, 60),
           deliveryTimeLabel: '',
           isOpen: chance(88),
-          image: PHOTO_URL(int(1, PHOTO_COUNT)),
+          cuisine: cuisine.cuisine,
+          image: PHOTO_URL(pick(photosOfType(CATEGORY_TYPE[cuisine.categories[0]] ?? 'grill'))),
           dishIds,
         },
       });

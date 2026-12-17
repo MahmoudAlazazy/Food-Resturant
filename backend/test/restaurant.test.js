@@ -283,6 +283,7 @@ test('category metadata is optional and inactive categories stay out of the app'
   assert.equal(created.body.data.isActive, false);
   assert.ok(
     !(await call('GET', '/api/user/categories', { headers: PLAIN })).body.data.some((row) => row.id === input.id),
+    'a menu section is not a public catalog filter',
   );
   assert.ok(
     !(await call('GET', '/api/restaurant/categories')).body.data.some((row) => row.id === input.id),
@@ -297,7 +298,7 @@ test('category metadata is optional and inactive categories stay out of the app'
   });
   assert.equal(changed.body.data.description, '');
   assert.equal(changed.body.data.image, null);
-  const row = (await call('GET', '/api/user/categories', { headers: PLAIN })).body.data.find(
+  const row = (await call('GET', '/api/restaurant/categories')).body.data.find(
     (item) => item.id === input.id,
   );
   assert.equal(row.isActive, true);

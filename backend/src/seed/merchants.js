@@ -11,6 +11,10 @@
 const MERCHANTS = [
   {
     key: 'napoli',
+    address: 'شارع الجمهورية، المنصورة',
+    governorateName: 'الدقهلية',
+    centerName: 'المنصورة',
+    cuisine: 'Italian',
     name: 'Trattoria Napoli',
     email: 'trattoria@madar.test',
     cover: 'le-patio.jpg',
@@ -59,6 +63,10 @@ const MERCHANTS = [
   },
   {
     key: 'grillhouse',
+    address: 'شارع ٢٣ يوليو، المهندسين',
+    governorateName: 'الجيزة',
+    centerName: 'قسم الدقي',
+    cuisine: 'Grill',
     name: 'Shawarma & Grill House',
     email: 'grill@madar.test',
     cover: 'maison-grill.jpg',
@@ -107,6 +115,10 @@ const MERCHANTS = [
   },
   {
     key: 'crispy',
+    address: 'شارع سعد زغلول، محطة الرمل',
+    governorateName: 'الإسكندرية',
+    centerName: 'قسم أول الرمل',
+    cuisine: 'Fried chicken',
     name: 'Crispy Chicken Co.',
     email: 'crispy@madar.test',
     cover: 'kasbah-kitchen.jpg',
@@ -153,6 +165,10 @@ const MERCHANTS = [
   },
   {
     key: 'sweetsip',
+    address: 'شارع النيل، الزقازيق',
+    governorateName: 'الشرقية',
+    centerName: 'الزقازيق',
+    cuisine: 'Desserts',
     name: 'Sweet & Sip',
     email: 'sweetsip@madar.test',
     cover: 'dar-pasta.jpg',

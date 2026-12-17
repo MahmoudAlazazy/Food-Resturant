@@ -14,10 +14,18 @@ const withReviews = (restaurant) => ({
 
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
+  /** The public filter list. A merchant's own menu sections are not filters:
+   *  they stay under /api/restaurant/categories for the POS. */
   categories() {
-    return catalogRepository.categories().filter((category) => category.isActive !== false).map((category) => ({
-      ...category, image: category.image ?? null, description: category.description ?? '', isActive: true,
-    }));
+    return catalogRepository
+      .categories()
+      .filter((category) => category.isActive !== false && !category.restaurantId)
+      .map((category) => ({
+        ...category,
+        image: category.image ?? null,
+        description: category.description ?? '',
+        isActive: true,
+      }));
   },
 
   /** One page of restaurants plus the window, so a 700-shop list stays small. */

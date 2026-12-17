@@ -5,6 +5,7 @@ const { store } = require('../repositories/store');
 const { MERCHANTS } = require('../seed/merchants');
 const restaurantAuthService = require('./restaurantAuth.service');
 const catalogRepository = require('../repositories/catalog.repository');
+const locationsRepository = require('../repositories/locations.repository');
 const catalogWritesRepository = require('../repositories/restaurantCatalog.repository');
 
 const DEMO_PASSWORD = 'strongpass123';
@@ -15,6 +16,29 @@ const slug = (text) =>
     .replace(/&/g, ' ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+/**
+ * A merchant's shop needs a real place: the address the POS shows in Settings,
+ * and the governorate and centre the app filters by. Resolved from the seeded
+ * location tree by name, so the ids can never drift.
+ */
+function placeOf(merchant) {
+  if (!merchant.governorateName || !merchant.centerName) return {};
+  const governorate = locationsRepository
+    .governorates()
+    .find((row) => row.nameAr === merchant.governorateName);
+  if (!governorate) return {};
+  const center = locationsRepository
+    .centers(governorate.id)
+    .find((row) => row.nameAr === merchant.centerName);
+  return {
+    address: merchant.address ?? '',
+    city: governorate.nameAr,
+    governorate: governorate.nameAr,
+    governorateId: governorate.id,
+    centerId: center ? center.id : governorate.id,
+  };
+}
 
 const dishImage = (file) => `${config.publicBaseUrl}/images/dishes/${file}`;
 const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}`;
