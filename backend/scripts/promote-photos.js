@@ -26,19 +26,22 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const dir = path.join(POOL, type);
 fs.mkdirSync(dir, { recursive: true });
 
-// clear the old files of this type (the manifest is the index of what is there)
-for (const row of manifest.types[type] ?? []) {
-  fs.rmSync(path.join(dir, row.file), { force: true });
+const append = process.env.APPEND === '1';
+// clear the old files of this type unless we are adding to the folder
+if (!append) {
+  for (const row of manifest.types[type] ?? []) {
+    fs.rmSync(path.join(dir, row.file), { force: true });
+  }
 }
 
-const rows = [];
+const rows = append ? (manifest.types[type] ?? []) : [];
 picks.forEach((pick, index) => {
   const candidate = staged.find((row) => row.file === 'cand-' + pick + '.jpg');
   if (!candidate) {
     console.log('no candidate', pick);
     return;
   }
-  const name = 'photo-' + (index + 1) + '.jpg';
+  const name = 'photo-' + (rows.length + 1) + '.jpg';
   fs.copyFileSync(path.join(STAGE, type, candidate.file), path.join(dir, name));
   rows.push({
     file: name,

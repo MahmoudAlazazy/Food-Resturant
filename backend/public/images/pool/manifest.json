@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:56:16.466Z",
+  "generatedAt": "2026-12-17T03:00:09.281Z",
   "types": {
     "pizza": [
       {
@@ -675,102 +675,84 @@
     ],
     "egyptian": [
       {
-        "file": "commons-1.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian Koshari.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Basma",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Koshari.jpg"
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "kushari",
+        "licence": "by-sa 2.0",
+        "author": "kmf164",
+        "page": "https://www.flickr.com/photos/10293570@N00/2779374176"
       },
       {
-        "file": "commons-2.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian meatloaf.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mkevy",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_meatloaf.jpg"
+        "file": "photo-2.jpg",
+        "source": "flickr",
+        "title": "Rice and beans",
+        "licence": "by 2.0",
+        "author": "goblinbox_(queen_of_ad_hoc_bento)",
+        "page": "https://www.flickr.com/photos/25977089@N00/4949344033"
       },
       {
-        "file": "commons-3.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian fatta.gif",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mkevy",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_fatta.gif"
+        "file": "photo-3.jpg",
+        "source": "flickr",
+        "title": "koshary",
+        "licence": "by 2.0",
+        "author": "Andrew 鐘",
+        "page": "https://www.flickr.com/photos/55048848@N00/4545005589"
       },
       {
-        "file": "commons-4.jpg",
+        "file": "photo-4.jpg",
         "source": "wikimedia",
-        "title": "File:Egyptian meatloaf 1.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mkevy",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_meatloaf_1.jpg"
+        "title": "Koshary",
+        "licence": "by-sa 4.0",
+        "author": "Embabahcairo0009",
+        "page": "https://commons.wikimedia.org/w/index.php?curid=68791141"
       },
       {
-        "file": "commons-5.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian kofta.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mkevy",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_kofta.jpg"
+        "file": "photo-5.jpg",
+        "source": "flickr",
+        "title": "Foul madamas",
+        "licence": "by 2.0",
+        "author": "goblinbox_(queen_of_ad_hoc_bento)",
+        "page": "https://www.flickr.com/photos/25977089@N00/5607910397"
       },
       {
-        "file": "commons-6.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian koskos.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mkevy",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_koskos.jpg"
+        "file": "photo-6.jpg",
+        "source": "flickr",
+        "title": "Egyptian Entree",
+        "licence": "by 2.0",
+        "author": "La.Catholique",
+        "page": "https://www.flickr.com/photos/38559542@N02/6139521904"
       },
       {
-        "file": "commons-7.jpg",
+        "file": "photo-7.jpg",
         "source": "wikimedia",
-        "title": "File:Egyptian Rice.JPG",
-        "licence": "CC BY-SA 4.0",
-        "author": "Showshow777",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Rice.JPG"
-      },
-      {
-        "file": "commons-8.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian-food-11.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Mohamed Ouda",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian-food-11.jpg"
-      },
-      {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian plate 010.jpg",
-        "licence": "CC BY-SA 4.0",
+        "title": "Egyptian plate 002",
+        "licence": "by-sa 4.0",
         "author": "لا روسا",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_plate_010.jpg"
+        "page": "https://commons.wikimedia.org/w/index.php?curid=36963161"
       },
       {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:Egyptian plate 002.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "لا روسا",
-        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_plate_002.jpg"
+        "file": "photo-8.jpg",
+        "source": "rawpixel",
+        "title": "Scarab: Hieroglyphs (Red Crown, nfr-",
+        "licence": "cc0 1.0",
+        "author": "artinstitutechicago",
+        "page": "https://www.rawpixel.com/image/8938776/photo-image-crown-plate-food"
       },
       {
-        "file": "repo-1.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/chakhchoukha.jpg",
-        "licence": "shipped with this repository"
+        "file": "photo-9.jpg",
+        "source": "flickr",
+        "title": "Koshari",
+        "licence": "by 2.0",
+        "author": "goblinbox_(queen_of_ad_hoc_bento)",
+        "page": "https://www.flickr.com/photos/25977089@N00/4877334715"
       },
       {
-        "file": "repo-2.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/dishes/couscous.jpg",
-        "licence": "shipped with this repository"
-      },
-      {
-        "file": "repo-3.jpg",
-        "source": "repo",
-        "origin": "backend/public/images/restaurants/kasbah-kitchen.jpg",
-        "licence": "shipped with this repository"
+        "file": "photo-10.jpg",
+        "source": "rawpixel",
+        "title": "Desiccated Fruits Nuts (945-712 BCE",
+        "licence": "cc0 1.0",
+        "author": "unknown",
+        "page": "https://www.rawpixel.com/image/10132131/photo-image-plant-fruit-patterns"
       }
     ],
     "bread": [
@@ -783,84 +765,84 @@
     ],
     "seafood": [
       {
-        "file": "commons-2.jpg",
-        "source": "wikimedia",
-        "title": "File:Dentex dentex grilled.JPG",
-        "licence": "CC BY-SA 3.0",
-        "author": "Petar Milošević",
-        "page": "https://commons.wikimedia.org/wiki/File:Dentex_dentex_grilled.JPG"
+        "file": "photo-1.jpg",
+        "source": "flickr",
+        "title": "Tempura Blue Grenadier and Hand-cut Chips - Hooked",
+        "licence": "by-sa 2.0",
+        "author": "avlxyz",
+        "page": "https://www.flickr.com/photos/10559879@N00/2369810561"
       },
       {
-        "file": "commons-3.jpg",
-        "source": "wikimedia",
-        "title": "File:Fish shaped plates.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "E4024",
-        "page": "https://commons.wikimedia.org/wiki/File:Fish_shaped_plates.jpg"
+        "file": "photo-2.jpg",
+        "source": "flickr",
+        "title": "Grilled Lobster",
+        "licence": "by 2.0",
+        "author": "Prayitno / Thank you for (12 millions +) view",
+        "page": "https://www.flickr.com/photos/34128007@N04/8558909573"
       },
       {
-        "file": "commons-4.jpg",
-        "source": "wikimedia",
-        "title": "File:CFC Grilled Fish.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "SDL Anurudda",
-        "page": "https://commons.wikimedia.org/wiki/File:CFC_Grilled_Fish.jpg"
+        "file": "photo-3.jpg",
+        "source": "flickr",
+        "title": "chili lime shrimp",
+        "licence": "by 2.0",
+        "author": "mccun934",
+        "page": "https://www.flickr.com/photos/51035597937@N01/2605324530"
       },
       {
-        "file": "commons-5.jpg",
-        "source": "wikimedia",
-        "title": "File:A Grilled Fish with egg plants and slice vegetables.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Peachyeung316",
-        "page": "https://commons.wikimedia.org/wiki/File:A_Grilled_Fish_with_egg_plants_and_slice_vegetables.jpg"
+        "file": "photo-4.jpg",
+        "source": "flickr",
+        "title": "Grilled Blue Grenadier, Salad, Corn and Sambal - Hooked",
+        "licence": "by-sa 2.0",
+        "author": "avlxyz",
+        "page": "https://www.flickr.com/photos/10559879@N00/2370644550"
       },
       {
-        "file": "commons-7.jpg",
-        "source": "wikimedia",
-        "title": "File:01 Food in Gran Canaria - fish and seafood mixed grill plate.jpg",
-        "licence": "CC BY 3.0",
-        "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
-        "page": "https://commons.wikimedia.org/wiki/File:01_Food_in_Gran_Canaria_-_fish_and_seafood_mixed_grill_plate.jpg"
+        "file": "photo-5.jpg",
+        "source": "flickr",
+        "title": "Bacon Krispy Kreme burger",
+        "licence": "by 2.0",
+        "author": "satanslaundromat",
+        "page": "https://www.flickr.com/photos/14031759@N00/392221718"
       },
       {
-        "file": "commons-8.jpg",
-        "source": "wikimedia",
-        "title": "File:02 Grilled fish and seafood dinner in Canary Islands - Gran Canaria restaurant, marisco mixto a la parrilla.jpg",
-        "licence": "CC BY 3.0",
-        "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
-        "page": "https://commons.wikimedia.org/wiki/File:02_Grilled_fish_and_seafood_dinner_in_Canary_Islands_-_Gran_Canaria_restaurant,_marisco_mixto_a_la_parrilla.jpg"
+        "file": "photo-6.jpg",
+        "source": "flickr",
+        "title": "GRILLED KITONG FISH",
+        "licence": "by 2.0",
+        "author": "whologwhy",
+        "page": "https://www.flickr.com/photos/60417477@N00/5452313720"
       },
       {
-        "file": "commons-9.jpg",
-        "source": "wikimedia",
-        "title": "File:Boaventura, Madeira, grilled parrotfish.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Gerda Arendt",
-        "page": "https://commons.wikimedia.org/wiki/File:Boaventura,_Madeira,_grilled_parrotfish.jpg"
+        "file": "photo-7.jpg",
+        "source": "flickr",
+        "title": "Scabbard Fish /Espada with local banana",
+        "licence": "by 2.0",
+        "author": "tedesco57",
+        "page": "https://www.flickr.com/photos/10621515@N05/2788288951"
       },
       {
-        "file": "commons-10.jpg",
-        "source": "wikimedia",
-        "title": "File:CHANOS CHANOS BANGUS MILKFISH FROM PANGASINAN.jpg",
-        "licence": "CC BY-SA 4.0",
-        "author": "Elmer Centeno Guevarra",
-        "page": "https://commons.wikimedia.org/wiki/File:CHANOS_CHANOS_BANGUS_MILKFISH_FROM_PANGASINAN.jpg"
+        "file": "photo-8.jpg",
+        "source": "flickr",
+        "title": "Tuna Rolls & Glazed Shrimps",
+        "licence": "by 2.0",
+        "author": "Prayitno / Thank you for (12 millions +) view",
+        "page": "https://www.flickr.com/photos/34128007@N04/9637410132"
       },
       {
-        "file": "commons-11.jpg",
-        "source": "wikimedia",
-        "title": "File:Korean seafood-Ojingeo sundae-01.jpg",
-        "licence": "CC BY-SA 2.0",
-        "author": "Tory",
-        "page": "https://commons.wikimedia.org/wiki/File:Korean_seafood-Ojingeo_sundae-01.jpg"
+        "file": "photo-9.jpg",
+        "source": "flickr",
+        "title": "Grilled tilapia with banku",
+        "licence": "by 2.0",
+        "author": "sshreeves",
+        "page": "https://www.flickr.com/photos/41984492@N00/5947418082"
       },
       {
-        "file": "commons-12.jpg",
-        "source": "wikimedia",
-        "title": "File:Herring ceviche on shrimp crackers and thai basil, with a tamarind gochugang sauce and indian crunch on top! (11484876693).jpg",
-        "licence": "CC BY-SA 2.0",
-        "author": "Tarkowski from Poland",
-        "page": "https://commons.wikimedia.org/wiki/File:Herring_ceviche_on_shrimp_crackers_and_thai_basil,_with_a_tamarind_gochugang_sauce_and_indian_crunch_on_top!_(11484876693).jpg"
+        "file": "photo-10.jpg",
+        "source": "flickr",
+        "title": "Homemade Chicken Sandwich",
+        "licence": "by 2.0",
+        "author": "Yortw",
+        "page": "https://www.flickr.com/photos/52293377@N03/5194394266"
       }
     ],
     "dessert": [
@@ -943,6 +925,30 @@
         "licence": "by 2.0",
         "author": "kimberlykv",
         "page": "https://www.flickr.com/photos/87542849@N00/4222665114"
+      },
+      {
+        "file": "photo-11.jpg",
+        "source": "flickr",
+        "title": "Baklava, Pomegranite Ice-Cream, Mastic-flavoured Custard - degustation - Ottoman Cuisine",
+        "licence": "by-sa 2.0",
+        "author": "avlxyz",
+        "page": "https://www.flickr.com/photos/10559879@N00/3061207178"
+      },
+      {
+        "file": "photo-12.jpg",
+        "source": "flickr",
+        "title": "Baklava Sundae",
+        "licence": "by-sa 2.0",
+        "author": "ginnerobot",
+        "page": "https://www.flickr.com/photos/78011127@N00/2667829204"
+      },
+      {
+        "file": "photo-13.jpg",
+        "source": "flickr",
+        "title": "Pistachio Baklava Cupcake",
+        "licence": "by 2.0",
+        "author": "Vegan Feast Catering",
+        "page": "https://www.flickr.com/photos/25128194@N02/3335449431"
       }
     ],
     "drinks": [
