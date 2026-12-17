@@ -135,26 +135,17 @@ class RemoteCatalog implements CatalogRepository {
     return value.cast<Map<String, dynamic>>();
   }
 
-  List<CatalogOption> _options(Object? value) => _rows(value)
-      .map((row) => CatalogOption(row['id'] as String, row['name'] as String))
-      .toList();
-
   @override
   Future<Catalog> load() async {
-    final token = isAdmin ? _token : null;
+    // A signed-out POS shows the sign-in screen, so the catalog is only ever
+    // the signed-in merchant's own menu.
+    final token = _requireToken();
     final values = await Future.wait([
-      token == null
-          ? _transport.request('user/dishes')
-          : _transport.request('restaurant/products?includeHidden=true', token: token),
-      token == null
-          ? _transport.request('user/categories')
-          : _transport.request(
-              'restaurant/categories?includeHidden=true',
-              token: token,
-            ),
-      // Restaurants are read-only for the POS, so the public list is enough
-      // and never depends on a session.
-      _transport.request('user/restaurants'),
+      _transport.request('restaurant/products?includeHidden=true', token: token),
+      _transport.request(
+        'restaurant/categories?includeHidden=true',
+        token: token,
+      ),
     ]);
     final products = _rows(values[0])
         .map(
@@ -196,7 +187,6 @@ class RemoteCatalog implements CatalogRepository {
             ),
           )
           .toList(),
-      _options(values[2]),
       categoryMetadata: metadata,
     );
   }

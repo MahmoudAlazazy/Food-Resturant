@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/catalog.dart';
 import '../domain/catalog_actions.dart';
+import '../domain/orders.dart';
 
 class CatalogModel extends ChangeNotifier {
   CatalogModel(this.actions);
@@ -16,6 +17,7 @@ class CatalogModel extends ChangeNotifier {
   }
 
   ProductStatus status = ProductStatus.all;
+  PosOrderCounts counts = PosOrderCounts.empty;
   bool loading = true, listMode = false;
   int _page = 0;
   int _request = 0;
@@ -60,6 +62,16 @@ class CatalogModel extends ChangeNotifier {
 
   Future<void> load() async {
     final request = ++_request;
+    // Signed out: the sign-in screen is the whole app, so there is nothing to
+    // read and nothing to show.
+    if (!isAdmin) {
+      catalog = null;
+      loading = false;
+      error = null;
+      counts = PosOrderCounts.empty;
+      notifyListeners();
+      return;
+    }
     loading = true;
     error = null;
     notifyListeners();
@@ -68,12 +80,22 @@ class CatalogModel extends ChangeNotifier {
       try {
         next = await actions.load();
       } on CatalogFailure catch (e) {
-        if (!e.unauthorized || !isAdmin || request != _request) rethrow;
+        if (!e.unauthorized || request != _request) rethrow;
         actions.signOut();
-        next = await actions.load();
+        catalog = null;
+        loading = false;
+        error = null;
+        counts = PosOrderCounts.empty;
+        notifyListeners();
+        return;
       }
       if (request != _request) return;
       catalog = next;
+      try {
+        counts = await actions.loadOrderCounts();
+      } on Object {
+        /* The bell keeps the last counts it had. */
+      }
       if (!next.categories.any((option) => option.id == category)) {
         category = null;
       }
@@ -108,13 +130,15 @@ class CatalogModel extends ChangeNotifier {
     return account;
   }
 
+  /// Reads the saved session and, when there is one, the catalog behind it.
+  /// This is the only startup read, so the API is hit once and not twice.
   Future<void> restoreSession() async {
     try {
-      final account = await actions.restore();
-      if (account != null) await load();
+      await actions.restore();
     } on CatalogFailure {
-      /* A stale token just means guest until the next sign-in. */
+      /* A stale token just means the sign-in screen. */
     }
+    await load();
   }
 
   void signOut() {

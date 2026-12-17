@@ -173,7 +173,10 @@ class _PosScreen extends StatelessWidget {
     );
 
     final Widget child;
-    if (path == managePath) {
+    if (!model.isAdmin && path != '/login' && path != '/signup') {
+      // A signed-out POS is the sign-in screen and nothing else.
+      child = LoginPage(model, onDone: () => navigate(path));
+    } else if (path == managePath) {
       child = ProductsPage(
         model,
         add: () => navigate(addPath),
@@ -189,13 +192,11 @@ class _PosScreen extends StatelessWidget {
         onDone: () => navigate(_afterSignIn ?? managePath),
       );
     } else if (path == addPath) {
-      child = model.isAdmin
-          ? ProductFormPage(
-              model,
-              done: () => navigate(managePath),
-              back: () => navigate(managePath),
-            )
-          : LoginPage(model, onDone: () => navigate(addPath));
+      child = ProductFormPage(
+        model,
+        done: () => navigate(managePath),
+        back: () => navigate(managePath),
+      );
     } else if (path.startsWith('$managePath/edit/')) {
       final id = Uri.decodeComponent(
         path.substring('$managePath/edit/'.length),
@@ -233,9 +234,6 @@ class _PosScreen extends StatelessWidget {
               ),
             );
           }
-          if (!model.isAdmin) {
-            return LoginPage(model, onDone: () => navigate(path));
-          }
           return ProductFormPage(
             model,
             product: product,
@@ -245,19 +243,15 @@ class _PosScreen extends StatelessWidget {
         },
       );
     } else if (path == '/orders') {
-      child = model.isAdmin
-          ? OrdersPage(model)
-          : LoginPage(model, onDone: () => navigate(path));
+      child = OrdersPage(model);
     } else if (path == '/settings') {
-      child = model.isAdmin
-          ? SettingsPage(
-              model,
-              signOut: () {
-                model.signOut();
-                navigate('/login');
-              },
-            )
-          : LoginPage(model, onDone: () => navigate(path));
+      child = SettingsPage(
+        model,
+        signOut: () {
+          model.signOut();
+          navigate('/login');
+        },
+      );
     } else if (path == '/categories') {
       child = CategoriesPage(
         model,

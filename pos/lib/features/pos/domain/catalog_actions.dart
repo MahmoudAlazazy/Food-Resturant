@@ -1,4 +1,5 @@
 import 'catalog.dart';
+import 'orders.dart';
 
 enum ProductStatus { all, active, inactive }
 
@@ -7,6 +8,7 @@ class CatalogActions {
   final CatalogRepository repo;
 
   Future<Catalog> load() => repo.load();
+  Future<PosOrderCounts> loadOrderCounts() => repo.loadOrderCounts();
   RestaurantAccount? get account => repo.account;
   Future<RestaurantAccount> signIn(String email, String password) =>
       repo.signIn(email.trim(), password);

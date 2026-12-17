@@ -238,7 +238,7 @@ class _Filters extends StatelessWidget {
       height: 42,
       child: _select(Icons.sell_outlined, model.category ?? '', {
         '': 'All Categories',
-        for (final item in model.catalog?.categories ?? <CatalogOption>[])
+        for (final item in model.catalog?.categories ?? const <MenuCategory>[])
           item.id: item.name,
       }, (value) => model.setCategory(value == '' ? null : value)),
     );
