@@ -181,7 +181,7 @@ const MERCHANTS = [
     address: 'شارع النيل، الزقازيق',
     governorateName: 'الشرقية',
     centerName: 'الزقازيق',
-    cuisine: 'Desserts',
+    cuisine: 'Juices',
     name: 'Sweet & Sip',
     email: 'sweetsip@madar.test',
     cover: 'dar-pasta.jpg',
