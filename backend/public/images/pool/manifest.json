@@ -1,0 +1,1255 @@
+{
+  "generatedAt": "2026-12-17T02:15:50.346Z",
+  "types": {
+    "pizza": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Pizza slice (1).jpg",
+        "licence": "Public domain",
+        "author": "Renee Comet (Photographer)",
+        "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_(1).jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Cauliflower crust pizza slices (16863229380).jpg",
+        "licence": "CC BY-SA 2.0",
+        "author": "sunny mama",
+        "page": "https://commons.wikimedia.org/wiki/File:Cauliflower_crust_pizza_slices_(16863229380).jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Fellini's Pizza, Roswell Rd, Atlanta, 2 slices Hawaiian.JPG",
+        "licence": "CC BY-SA 4.0",
+        "author": "Michael Rivera",
+        "page": "https://commons.wikimedia.org/wiki/File:Fellini%27s_Pizza,_Roswell_Rd,_Atlanta,_2_slices_Hawaiian.JPG"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Pizza slice (2382761254).jpg",
+        "licence": "CC BY 2.0",
+        "author": "Glen Edelson from ATLANTA, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_(2382761254).jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Two pizza slices.jpg",
+        "licence": "CC0",
+        "author": "Douglas Perkins",
+        "page": "https://commons.wikimedia.org/wiki/File:Two_pizza_slices.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Buffalo slice and margherita slice.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Afshin Darian",
+        "page": "https://commons.wikimedia.org/wiki/File:Buffalo_slice_and_margherita_slice.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:White slice and supreme slice.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Afshin Darian",
+        "page": "https://commons.wikimedia.org/wiki/File:White_slice_and_supreme_slice.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Pepperoni and chicken pesto pizza slices.jpg",
+        "licence": "CC BY 2.0",
+        "author": "The Pizza Review",
+        "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_and_chicken_pesto_pizza_slices.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Red Baron Supreme Pizza By The Slice.jpg",
+        "licence": "CC BY-SA 2.0",
+        "author": "theimpulsivebuy",
+        "page": "https://commons.wikimedia.org/wiki/File:Red_Baron_Supreme_Pizza_By_The_Slice.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Papa Ceo Pizza (2374602091).jpg",
+        "licence": "CC BY 2.0",
+        "author": "The Pizza Review",
+        "page": "https://commons.wikimedia.org/wiki/File:Papa_Ceo_Pizza_(2374602091).jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/dish_margherita.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/menu_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/nearby_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-4.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/order_pizza.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-5.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/offer_pizza.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-6.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/product_hero.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-7.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/margherita.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-8.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/mushroom-pizza.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-9.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/pizza-31-special.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-10.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/tikka-pizza.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "grill": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed Grill in Seeboden.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "JIP",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_Grill_in_Seeboden.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed grill on sizzling plate.JPG",
+        "licence": "CC BY-SA 3.0",
+        "author": "Ceeseven",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_grill_on_sizzling_plate.JPG"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Ready Grilled vegetables.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Meriemou",
+        "page": "https://commons.wikimedia.org/wiki/File:Ready_Grilled_vegetables.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed plate in Trilye, Ankara.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "E4024",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_plate_in_Trilye,_Ankara.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Rice with mixed meats served with soy sauce and soup; April 2016.jpg",
+        "licence": "CC BY-SA 2.0",
+        "author": "miss_yasmina",
+        "page": "https://commons.wikimedia.org/wiki/File:Rice_with_mixed_meats_served_with_soy_sauce_and_soup;_April_2016.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed Fresh Green Salad (8468581524).jpg",
+        "licence": "CC BY 2.0",
+        "author": "Prayitno / Thank you for (12 millions +) view from Los Angeles, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_Fresh_Green_Salad_(8468581524).jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed grill in Otaniemi.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "JIP",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_grill_in_Otaniemi.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed Grill (Beef, Pork & Chicken) on Sizzling Plate.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Ceeseven",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_Grill_(Beef,_Pork_%26_Chicken)_on_Sizzling_Plate.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed Grill & Rice on Sizzling Plate.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Ceeseven",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_Grill_%26_Rice_on_Sizzling_Plate.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed grill at Vltava.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "JIP",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_grill_at_Vltava.jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/dish_grilled_chicken.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/nearby_2.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/order_chicken.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-4.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/special_2.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-5.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/product_thumb_3.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-6.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/grilled-chicken.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-7.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/mixed-grill.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-8.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/restaurants/maison-grill.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "shawarma": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma in Sharjah, UAE.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "Basil D Soufi",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_in_Sharjah,_UAE.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma-sandwich-01.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Vera Yu and David Li",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma-sandwich-01.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Lebanon, Baalbek, Lebanese Shawarma.jpg",
+        "licence": "CC BY 4.0",
+        "author": "Vyacheslav Argenberg",
+        "page": "https://commons.wikimedia.org/wiki/File:Lebanon,_Baalbek,_Lebanese_Shawarma.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma-Kebab stand in central Aleppo, Syria.jpg",
+        "licence": "CC BY 4.0",
+        "author": "Vyacheslav Argenberg",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma-Kebab_stand_in_central_Aleppo,_Syria.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma stand in central Aleppo, Syria.jpg",
+        "licence": "CC BY 4.0",
+        "author": "Vyacheslav Argenberg",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_stand_in_central_Aleppo,_Syria.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma in central Aleppo, Syria.jpg",
+        "licence": "CC BY 4.0",
+        "author": "Vyacheslav Argenberg",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_in_central_Aleppo,_Syria.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma preparation in central Aleppo, Syria.jpg",
+        "licence": "CC BY 4.0",
+        "author": "Vyacheslav Argenberg",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_preparation_in_central_Aleppo,_Syria.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma 2.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Vis M",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_2.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma 3.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Vis M",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_3.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Shawarma at Restaurante Síria, São Paulo, Brazil.jpg",
+        "licence": "CC0",
+        "author": "Tet",
+        "page": "https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/order_shawarma.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/special_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/beef-shawarma.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-4.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/chicken-shawarma.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-5.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/restaurants/shawarma-house.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "burger": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:NCI Visuals Food Hamburger.jpg",
+        "licence": "Public domain",
+        "author": "Len Rizzi (photographer)",
+        "page": "https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hamburger.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger (8).jpg",
+        "licence": "Public domain",
+        "author": "Thiago Fior de Castro",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_(8).jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger in New Zealand.jpg",
+        "licence": "Public domain",
+        "author": "Tomwsulcer",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_in_New_Zealand.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Big Mac hamburger.jpg",
+        "licence": "CC0",
+        "author": "Evan-Amos",
+        "page": "https://commons.wikimedia.org/wiki/File:Big_Mac_hamburger.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger and onion rings.jpg",
+        "licence": "CC BY 2.0",
+        "author": "jeffreyw",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_and_onion_rings.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger (2).jpg",
+        "licence": "CC BY 2.0",
+        "author": "jeffreyw",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_(2).jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Burger King double cheeseburger.jpg",
+        "licence": "Public domain",
+        "author": "Luke",
+        "page": "https://commons.wikimedia.org/wiki/File:Burger_King_double_cheeseburger.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger (black bg).jpg",
+        "licence": "Public domain",
+        "author": "Len Rizzi (photographer, original image), reprocessed by Off-shell",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_(black_bg).jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger - 1.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Helen Penjam",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_-_1.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Hamburger i restaurant.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "John Cambrick",
+        "page": "https://commons.wikimedia.org/wiki/File:Hamburger_i_restaurant.jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/combo_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/patio-burger.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "pasta": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti-prepared.jpg",
+        "licence": "Public domain",
+        "author": "unknown",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti bolognese.jpg",
+        "licence": "CC BY-SA 2.5",
+        "author": "The original uploader was Noblige at English Wikipedia.",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_bolognese.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti casserole 2.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "Hoikka1",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_casserole_2.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti with meatballs 5.jpg",
+        "licence": "CC BY 2.0",
+        "author": "paolo from venice, italy",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_with_meatballs_5.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti and meatballs on plate.jpg",
+        "licence": "CC BY 2.0",
+        "author": "D. Laird from Riverside County, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_and_meatballs_on_plate.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti alla Carbonara 2.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Amin",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_alla_Carbonara_2.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Plate of spaghetti jollof.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Bukky658",
+        "page": "https://commons.wikimedia.org/wiki/File:Plate_of_spaghetti_jollof.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Mixed Grill & Spaghetti on Sizzling Plate.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Ceeseven",
+        "page": "https://commons.wikimedia.org/wiki/File:Mixed_Grill_%26_Spaghetti_on_Sizzling_Plate.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti and Egg.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Tesleemah",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_and_Egg.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Spaghetti carbonara at Makaronitehdas Redi.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "JIP",
+        "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_carbonara_at_Makaronitehdas_Redi.jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/menu_3.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/nearby_3.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/popular_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-4.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/rest_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-5.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/special_4.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-6.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/product_thumb_1.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-7.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/arrabbiata.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-8.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/carbonara.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-9.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/noodles-bowl.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-10.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/patio-pasta.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-11.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/restaurants/dar-pasta.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "salad": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Bowtie pasta salad bowl.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Selena N. B. H. from Fayetteville, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Bowtie_pasta_salad_bowl.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Bowtie pasta salad bowl close-up.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Selena N. B. H. from Fayetteville, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Bowtie_pasta_salad_bowl_close-up.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Fruit salad flanked by Sabre flatware.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Dinner Series",
+        "page": "https://commons.wikimedia.org/wiki/File:Fruit_salad_flanked_by_Sabre_flatware.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Healthy Lentil Salad (Unsplash).jpg",
+        "licence": "CC0",
+        "author": "James Sutton jamessutton_photography",
+        "page": "https://commons.wikimedia.org/wiki/File:Healthy_Lentil_Salad_(Unsplash).jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Lachs Bowl Karches.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Benreis",
+        "page": "https://commons.wikimedia.org/wiki/File:Lachs_Bowl_Karches.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:The Nation's Salad Bowl - Flickr - Malcolm Carlaw.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Malcolm Carlaw from San Luis Obispo, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:The_Nation%27s_Salad_Bowl_-_Flickr_-_Malcolm_Carlaw.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Mysore Special Fruit Salad With Ice Cream.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Manjeshwari poet mysore",
+        "page": "https://commons.wikimedia.org/wiki/File:Mysore_Special_Fruit_Salad_With_Ice_Cream.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Fruit Salad Or Fruit Bowl.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Manjeshwari poet mysore",
+        "page": "https://commons.wikimedia.org/wiki/File:Fruit_Salad_Or_Fruit_Bowl.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Butter chicken rice bowl - chaiiwala 2024-02-10.jpg",
+        "licence": "CC0",
+        "author": "Andy Li",
+        "page": "https://commons.wikimedia.org/wiki/File:Butter_chicken_rice_bowl_-_chaiiwala_2024-02-10.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Heisey glass (4056 Caesar salad bowl; Zircon) (1936-1939).jpg",
+        "licence": "CC BY 2.0",
+        "author": "James St. John",
+        "page": "https://commons.wikimedia.org/wiki/File:Heisey_glass_(4056_Caesar_salad_bowl;_Zircon)_(1936-1939).jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "app/assets/images/menu_2.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/caesar-salad.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/greek-salad.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-4.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/restaurants/salad-bar.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "egyptian": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian Koshari.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Basma",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Koshari.jpg"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian meatloaf.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mkevy",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_meatloaf.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian fatta.gif",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mkevy",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_fatta.gif"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian meatloaf 1.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mkevy",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_meatloaf_1.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian kofta.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mkevy",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_kofta.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian koskos.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mkevy",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_koskos.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian Rice.JPG",
+        "licence": "CC BY-SA 4.0",
+        "author": "Showshow777",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Rice.JPG"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian-food-11.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Mohamed Ouda",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian-food-11.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian plate 010.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "لا روسا",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_plate_010.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Egyptian plate 002.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "لا روسا",
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_plate_002.jpg"
+      },
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/chakhchoukha.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-2.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/couscous.jpg",
+        "licence": "shipped with this repository"
+      },
+      {
+        "file": "repo-3.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/restaurants/kasbah-kitchen.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "bread": [
+      {
+        "file": "repo-1.jpg",
+        "source": "repo",
+        "origin": "backend/public/images/dishes/garlic-bread.jpg",
+        "licence": "shipped with this repository"
+      }
+    ],
+    "seafood": [
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Dentex dentex grilled.JPG",
+        "licence": "CC BY-SA 3.0",
+        "author": "Petar Milošević",
+        "page": "https://commons.wikimedia.org/wiki/File:Dentex_dentex_grilled.JPG"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Fish shaped plates.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "E4024",
+        "page": "https://commons.wikimedia.org/wiki/File:Fish_shaped_plates.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:CFC Grilled Fish.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "SDL Anurudda",
+        "page": "https://commons.wikimedia.org/wiki/File:CFC_Grilled_Fish.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:A Grilled Fish with egg plants and slice vegetables.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Peachyeung316",
+        "page": "https://commons.wikimedia.org/wiki/File:A_Grilled_Fish_with_egg_plants_and_slice_vegetables.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:01 Food in Gran Canaria - fish and seafood mixed grill plate.jpg",
+        "licence": "CC BY 3.0",
+        "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+        "page": "https://commons.wikimedia.org/wiki/File:01_Food_in_Gran_Canaria_-_fish_and_seafood_mixed_grill_plate.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:02 Grilled fish and seafood dinner in Canary Islands - Gran Canaria restaurant, marisco mixto a la parrilla.jpg",
+        "licence": "CC BY 3.0",
+        "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+        "page": "https://commons.wikimedia.org/wiki/File:02_Grilled_fish_and_seafood_dinner_in_Canary_Islands_-_Gran_Canaria_restaurant,_marisco_mixto_a_la_parrilla.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Boaventura, Madeira, grilled parrotfish.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Gerda Arendt",
+        "page": "https://commons.wikimedia.org/wiki/File:Boaventura,_Madeira,_grilled_parrotfish.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:CHANOS CHANOS BANGUS MILKFISH FROM PANGASINAN.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Elmer Centeno Guevarra",
+        "page": "https://commons.wikimedia.org/wiki/File:CHANOS_CHANOS_BANGUS_MILKFISH_FROM_PANGASINAN.jpg"
+      },
+      {
+        "file": "commons-11.jpg",
+        "source": "wikimedia",
+        "title": "File:Korean seafood-Ojingeo sundae-01.jpg",
+        "licence": "CC BY-SA 2.0",
+        "author": "Tory",
+        "page": "https://commons.wikimedia.org/wiki/File:Korean_seafood-Ojingeo_sundae-01.jpg"
+      },
+      {
+        "file": "commons-12.jpg",
+        "source": "wikimedia",
+        "title": "File:Herring ceviche on shrimp crackers and thai basil, with a tamarind gochugang sauce and indian crunch on top! (11484876693).jpg",
+        "licence": "CC BY-SA 2.0",
+        "author": "Tarkowski from Poland",
+        "page": "https://commons.wikimedia.org/wiki/File:Herring_ceviche_on_shrimp_crackers_and_thai_basil,_with_a_tamarind_gochugang_sauce_and_indian_crunch_on_top!_(11484876693).jpg"
+      }
+    ],
+    "dessert": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava close-up.jpg",
+        "licence": "Public domain",
+        "author": "Dori",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_close-up.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava and walnuts.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "Amymoni Skeibrok",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_and_walnuts.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava cake.jpg",
+        "licence": "Public domain",
+        "author": "Andrew McMillan",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_cake.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava (6138972841).jpg",
+        "licence": "CC BY 2.0",
+        "author": "Leslie Seaton from Seattle, WA, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_(6138972841).jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava ALDI-Nord Juli 2016.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "GeoTrinity",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_Juli_2016.jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava ALDI-Nord 04.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "GeoTrinity",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_04.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava ALDI-Nord 03.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "GeoTrinity",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_03.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava ALDI-Nord 02.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "GeoTrinity",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_02.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Baklava ALDI-Nord 01.jpg",
+        "licence": "CC BY-SA 3.0",
+        "author": "GeoTrinity",
+        "page": "https://commons.wikimedia.org/wiki/File:Baklava_ALDI-Nord_01.jpg"
+      },
+      {
+        "file": "commons-11.jpg",
+        "source": "wikimedia",
+        "title": "File:52 Weeks - 652 Sweet.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Matteo Paciotti",
+        "page": "https://commons.wikimedia.org/wiki/File:52_Weeks_-_652_Sweet.jpg"
+      }
+    ],
+    "drinks": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Armenian Lemonade.JPG",
+        "licence": "CC BY-SA 4.0",
+        "author": "Pandukht",
+        "page": "https://commons.wikimedia.org/wiki/File:Armenian_Lemonade.JPG"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Austrian lemonade.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Emna Mizouni",
+        "page": "https://commons.wikimedia.org/wiki/File:Austrian_lemonade.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:2019-09-07 15 29 37 Side view of a plastic cup filled with lemonade within Great Falls Park in Fairfax County, Virginia.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Famartin",
+        "page": "https://commons.wikimedia.org/wiki/File:2019-09-07_15_29_37_Side_view_of_a_plastic_cup_filled_with_lemonade_within_Great_Falls_Park_in_Fairfax_County,_Virginia.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:2019-09-07 15 29 43 Top view of a plastic cup filled with lemonade within Great Falls Park in Fairfax County, Virginia.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Famartin",
+        "page": "https://commons.wikimedia.org/wiki/File:2019-09-07_15_29_43_Top_view_of_a_plastic_cup_filled_with_lemonade_within_Great_Falls_Park_in_Fairfax_County,_Virginia.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:2020-03-05 19 54 23 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Famartin",
+        "page": "https://commons.wikimedia.org/wiki/File:2020-03-05_19_54_23_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:2020-03-05 19 58 16 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Famartin",
+        "page": "https://commons.wikimedia.org/wiki/File:2020-03-05_19_58_16_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:2020-03-13 21 12 43 A glass of raspberry lemonade at the Applebee's in Fair Lakes, Fairfax County, Virginia.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Famartin",
+        "page": "https://commons.wikimedia.org/wiki/File:2020-03-13_21_12_43_A_glass_of_raspberry_lemonade_at_the_Applebee%27s_in_Fair_Lakes,_Fairfax_County,_Virginia.jpg"
+      },
+      {
+        "file": "commons-11.jpg",
+        "source": "wikimedia",
+        "title": "File:Juices - Pho, Brighton 2026-08-14.jpg",
+        "licence": "CC0",
+        "author": "Andy Li",
+        "page": "https://commons.wikimedia.org/wiki/File:Juices_-_Pho,_Brighton_2026-08-14.jpg"
+      },
+      {
+        "file": "commons-12.jpg",
+        "source": "wikimedia",
+        "title": "File:\" 13 - ITALY - Orange juice with ingredients 100% pure italian orange juice made in Italy - Tetra Pack descriptions in more languages for export.JPG",
+        "licence": "CC BY-SA 3.0 it",
+        "author": "Pava",
+        "page": "https://commons.wikimedia.org/wiki/File:%22_13_-_ITALY_-_Orange_juice_with_ingredients_100%25_pure_italian_orange_juice_made_in_Italy_-_Tetra_Pack_descriptions_in_more_languages_for_export.JPG"
+      },
+      {
+        "file": "commons-13.jpg",
+        "source": "wikimedia",
+        "title": "File:A leaflet for Concentrated Orange Juice Wellcome V0047904.jpg",
+        "licence": "CC BY 4.0",
+        "author": "unknown",
+        "page": "https://commons.wikimedia.org/wiki/File:A_leaflet_for_Concentrated_Orange_Juice_Wellcome_V0047904.jpg"
+      }
+    ],
+    "coffee": [
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Italian espresso by me.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Msalerno95",
+        "page": "https://commons.wikimedia.org/wiki/File:Italian_espresso_by_me.jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:Espresso ^HowAboutYou ^Coffee ^Drink - Flickr - veer66.jpg",
+        "licence": "CC BY 2.0",
+        "author": "Vee Satayamas",
+        "page": "https://commons.wikimedia.org/wiki/File:Espresso_%5EHowAboutYou_%5ECoffee_%5EDrink_-_Flickr_-_veer66.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Espresso Coffee.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Dheksamahesa24",
+        "page": "https://commons.wikimedia.org/wiki/File:Espresso_Coffee.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:1958 CoffeeSet Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1958_CoffeeSet_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:1961 CoffeeSetRolledWithBamboo Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1961_CoffeeSetRolledWithBamboo_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:1967 A-typeCoffeeCup Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1967_A-typeCoffeeCup_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:1974 F-typeCoffeeCup Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1974_F-typeCoffeeCup_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-11.jpg",
+        "source": "wikimedia",
+        "title": "File:1984 ShellCoffeeSetMug Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1984_ShellCoffeeSetMug_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-12.jpg",
+        "source": "wikimedia",
+        "title": "File:1985 SekkiKumo-K-typeCoffeeCupMug Masahiro-Mori.jpg",
+        "licence": "CC BY 3.0",
+        "author": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.)",
+        "page": "https://commons.wikimedia.org/wiki/File:1985_SekkiKumo-K-typeCoffeeCupMug_Masahiro-Mori.jpg"
+      },
+      {
+        "file": "commons-13.jpg",
+        "source": "wikimedia",
+        "title": "File:Bali 009 - Ubud - tea and coffee.jpg",
+        "licence": "CC BY 2.0",
+        "author": "mckaysavage",
+        "page": "https://commons.wikimedia.org/wiki/File:Bali_009_-_Ubud_-_tea_and_coffee.jpg"
+      }
+    ],
+    "fried": [
+      {
+        "file": "commons-1.jpg",
+        "source": "wikimedia",
+        "title": "File:Drumstick chicken.JPG",
+        "licence": "CC BY-SA 3.0",
+        "author": "BrokenSphere",
+        "page": "https://commons.wikimedia.org/wiki/File:Drumstick_chicken.JPG"
+      },
+      {
+        "file": "commons-2.jpg",
+        "source": "wikimedia",
+        "title": "File:Classic Fried Chicken.jpg",
+        "licence": "CC BY 2.0",
+        "author": "TheCulinaryGeek",
+        "page": "https://commons.wikimedia.org/wiki/File:Classic_Fried_Chicken.jpg"
+      },
+      {
+        "file": "commons-3.jpg",
+        "source": "wikimedia",
+        "title": "File:Angel Wings 1.jpg",
+        "licence": "CC BY 2.0",
+        "author": "TheCulinaryGeek",
+        "page": "https://commons.wikimedia.org/wiki/File:Angel_Wings_1.jpg"
+      },
+      {
+        "file": "commons-4.jpg",
+        "source": "wikimedia",
+        "title": "File:Buttermilk fried chicken with croffle.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Catherinesandra",
+        "page": "https://commons.wikimedia.org/wiki/File:Buttermilk_fried_chicken_with_croffle.jpg"
+      },
+      {
+        "file": "commons-5.jpg",
+        "source": "wikimedia",
+        "title": "File:Boneless Fried Chicken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "JIP",
+        "page": "https://commons.wikimedia.org/wiki/File:Boneless_Fried_Chicken.jpg"
+      },
+      {
+        "file": "commons-6.jpg",
+        "source": "wikimedia",
+        "title": "File:Fried chicken (25045114592).jpg",
+        "licence": "CC BY 2.0",
+        "author": "T.Tseng",
+        "page": "https://commons.wikimedia.org/wiki/File:Fried_chicken_(25045114592).jpg"
+      },
+      {
+        "file": "commons-7.jpg",
+        "source": "wikimedia",
+        "title": "File:Addendum Fried Chicken (5975971946).jpg",
+        "licence": "CC BY 2.0",
+        "author": "Neil Conway from Oakland, USA",
+        "page": "https://commons.wikimedia.org/wiki/File:Addendum_Fried_Chicken_(5975971946).jpg"
+      },
+      {
+        "file": "commons-8.jpg",
+        "source": "wikimedia",
+        "title": "File:-Biriyani -Tempting -Spices -Dhum Briyani -Fried Chicken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Govindaraj Mahalakshmi",
+        "page": "https://commons.wikimedia.org/wiki/File:-Biriyani_-Tempting_-Spices_-Dhum_Briyani_-Fried_Chicken.jpg"
+      },
+      {
+        "file": "commons-9.jpg",
+        "source": "wikimedia",
+        "title": "File:Chicken- fried- salad.jpg",
+        "licence": "CC0",
+        "author": "Handebahartol",
+        "page": "https://commons.wikimedia.org/wiki/File:Chicken-_fried-_salad.jpg"
+      },
+      {
+        "file": "commons-10.jpg",
+        "source": "wikimedia",
+        "title": "File:Deep fried chicken 02.jpg",
+        "licence": "CC BY-SA 4.0",
+        "author": "Ssemmanda will",
+        "page": "https://commons.wikimedia.org/wiki/File:Deep_fried_chicken_02.jpg"
+      }
+    ]
+  }
+}

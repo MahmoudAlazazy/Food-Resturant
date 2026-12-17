@@ -14,15 +14,16 @@
  * it writes is prefixed (demo-user-, demo-merchant-, demo-review-, demo-photo-),
  * which is also what makes the wipe and the re-run safe.
  *
- * Product photos are a pool of 120 images stored once in `uploads` and
- * referenced by many products and covers, so storage stays bounded.
+ * Product photos are a pool of real photographs committed under
+ * public/images/pool, typed by food kind and referenced by many products and
+ * covers, so storage stays bounded and no dish borrows another kind's picture.
  */
 
-const zlib = require('node:zlib');
+const fs = require('node:fs');
+const path = require('node:path');
 const db = require('../src/db/pool');
 const passwordService = require('../src/services/password.service');
 
-const PHOTO_COUNT = 120;
 const CUSTOMER_COUNT = 1000;
 const MERCHANT_COUNT = 700;
 const REVIEWS_MIN = 5;
@@ -52,76 +53,23 @@ const chance = (percent) => random() * 100 < percent;
 // ---------------------------------------------------------------- photo pool
 
 /** A small RGB PNG encoder: no dependencies, works anywhere Node runs. */
-function encodePng(width, height, pixel) {
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  let offset = 0;
-  for (let y = 0; y < height; y += 1) {
-    raw[offset] = 0; // filter: none
-    offset += 1;
-    for (let x = 0; x < width; x += 1) {
-      const [r, g, b] = pixel(x, y);
-      raw[offset] = r;
-      raw[offset + 1] = g;
-      raw[offset + 2] = b;
-      offset += 3;
-    }
-  }
-  const chunk = (type, data) => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length, 0);
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body) >>> 0, 0);
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8; // bit depth
-  header[9] = 2; // truecolour
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', zlib.deflateSync(raw, { level: 6 })),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-let crcTable = null;
-function crc32(buffer) {
-  if (!crcTable) {
-    crcTable = new Int32Array(256);
-    for (let n = 0; n < 256; n += 1) {
-      let c = n;
-      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c;
-    }
-  }
-  let crc = -1;
-  for (let i = 0; i < buffer.length; i += 1) crc = (crc >>> 8) ^ crcTable[(crc ^ buffer[i]) & 0xff];
-  return (crc ^ -1) >>> 0;
-}
-
 /**
- * The photo pool is typed: every image belongs to a food type and a dish only
- * ever draws from its own type, so a juice never shows a pizza.
+ * The photo pool is typed: every picture belongs to a food type and a dish only
+ * ever draws from its own type, so a juice never shows a pizza. The pictures are
+ * real photographs committed under public/images/pool, each one listed with its
+ * source and licence in public/images/pool/manifest.json.
  */
-const PHOTO_TYPES = [
-  { key: 'pizza', palette: [[186, 46, 30], [250, 208, 130]] },
-  { key: 'pasta', palette: [[214, 196, 140], [252, 236, 190]] },
-  { key: 'grill', palette: [[96, 48, 16], [226, 176, 118]] },
-  { key: 'koshary', palette: [[176, 128, 34], [246, 222, 150]] },
-  { key: 'burger', palette: [[150, 84, 26], [244, 206, 140]] },
-  { key: 'shawarma', palette: [[132, 96, 44], [238, 216, 168]] },
-  { key: 'seafood', palette: [[18, 84, 116], [166, 220, 236]] },
-  { key: 'salad', palette: [[34, 96, 46], [206, 232, 158]] },
-  { key: 'dessert', palette: [[196, 96, 140], [252, 216, 226]] },
-  { key: 'sweets', palette: [[172, 112, 24], [250, 222, 160]] },
-  { key: 'drinks', palette: [[232, 138, 34], [254, 238, 178]] },
-  { key: 'coffee', palette: [[62, 36, 22], [196, 158, 118]] },
-];
+const POOL_DIR = path.join(__dirname, '..', 'public', 'images', 'pool');
+const POOL_MANIFEST = JSON.parse(fs.readFileSync(path.join(POOL_DIR, 'manifest.json'), 'utf8'));
 
-const PHOTOS_PER_TYPE = 10;
+/** Pool folders a menu section type maps onto when the name differs. */
+const POOL_ALIAS = { koshary: 'egyptian', sweets: 'dessert' };
+
+const POOL_FILES = Object.fromEntries(
+  Object.entries(POOL_MANIFEST.types)
+    .filter(([, rows]) => rows.length > 0)
+    .map(([type, rows]) => [type, rows.map((row) => row.file)]),
+);
 
 /** Which photo type each menu section draws from. */
 const CATEGORY_TYPE = {
@@ -147,44 +95,11 @@ const CATEGORY_TYPE = {
   'الوجبات الخفيفة': 'dessert',
 };
 
-/** Photo ids of one type, so a dish only ever draws from its own kind. */
+/** Every picture of one type, so a dish only ever draws from its own kind. */
 const photosOfType = (type) => {
-  const index = PHOTO_TYPES.findIndex((row) => row.key === type);
-  const safe = index === -1 ? 0 : index;
-  return Array.from({ length: PHOTOS_PER_TYPE }, (_, offset) => safe * PHOTOS_PER_TYPE + offset + 1);
+  const dir = POOL_FILES[type] ? type : POOL_ALIAS[type] ?? 'grill';
+  return POOL_FILES[dir].map((file) => ({ dir, file }));
 };
-
-/** One picture per index: its type decides the colours and the shapes. */
-function makePhoto(index) {
-  const width = 512;
-  const height = 384;
-  const typeIndex = Math.floor((index - 1) / PHOTOS_PER_TYPE) % PHOTO_TYPES.length;
-  const variant = (index - 1) % PHOTOS_PER_TYPE;
-  const [dark, light] = PHOTO_TYPES[typeIndex].palette;
-  const tilt = 0.5 + variant * 0.06;
-  const discs = Array.from({ length: 3 + (variant % 4) }, () => ({
-    x: random() * width,
-    y: random() * height,
-    r: 40 + random() * 120,
-    tint: 0.2 + random() * 0.5,
-  }));
-  return encodePng(width, height, (x, y) => {
-    const t = Math.min(1, (y / height) * tilt + (x / width) * (1 - tilt));
-    let r = dark[0] + (light[0] - dark[0]) * t;
-    let g = dark[1] + (light[1] - dark[1]) * t;
-    let b = dark[2] + (light[2] - dark[2]) * t;
-    for (const disc of discs) {
-      const dx = x - disc.x;
-      const dy = y - disc.y;
-      if (dx * dx + dy * dy < disc.r * disc.r) {
-        r = r * (1 - disc.tint) + light[0] * disc.tint;
-        g = g * (1 - disc.tint) + light[1] * disc.tint;
-        b = b * (1 - disc.tint) + light[2] * disc.tint;
-      }
-    }
-    return [Math.round(r), Math.round(g), Math.round(b)];
-  });
-}
 
 // ---------------------------------------------------------------- the data
 
@@ -425,8 +340,8 @@ async function insertRows(client, table, columns, rows, { chunkSize = 400, casts
   }
 }
 
-const PHOTO_URL = (index) =>
-  `${process.env.PUBLIC_BASE_URL ?? 'https://madar-food-api.onrender.com'}/api/uploads/demo-photo-${index}.png`;
+const PHOTO_URL = (entry) =>
+  `${process.env.PUBLIC_BASE_URL ?? 'https://madar-food-api.onrender.com'}/images/pool/${entry.dir}/${entry.file}`;
 
 async function wipe(client) {
   const statements = [
@@ -503,25 +418,14 @@ async function main() {
     }));
 
     // ---- photos
-    const photos = [];
-    for (let index = 1; index <= PHOTO_COUNT; index += 1) {
-      const body = makePhoto(index);
-      photos.push({
-        id: `demo-photo-${index}`,
-        name: `demo-photo-${index}.png`,
-        mime_type: 'image/png',
-        byte_size: body.length,
-        body,
-      });
-    }
-    await insertRows(
-      client,
-      'uploads',
-      ['id', 'name', 'mime_type', 'byte_size', 'body'],
-      photos,
-      { chunkSize: 10 },
+    // The pool is real photographs committed under public/images/pool, so the
+    // seed only counts them; nothing about a picture is stored in the database.
+    const photoCount = Object.values(POOL_FILES).reduce((total, files) => total + files.length, 0);
+    const photoBytes = Object.entries(POOL_FILES).reduce(
+      (total, [type, files]) =>
+        total + files.reduce((sum, file) => sum + fs.statSync(path.join(POOL_DIR, type, file)).size, 0),
+      0,
     );
-    const photoBytes = photos.reduce((total, row) => total + row.byte_size, 0);
 
     // ---- customers
     const customerHash = passwordService.hash(CUSTOMER_PASSWORD);
@@ -839,7 +743,7 @@ async function main() {
           baseRestaurantsTouched: baseRows.length,
           baseRestaurantAddresses: baseAddresses,
           baseRestaurantReviews: baseReviews,
-          photos: photos.length,
+          photos: photoCount,
           photoBytes,
           seconds: Math.round((Date.now() - startedAt) / 1000),
         },
