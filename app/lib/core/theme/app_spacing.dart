@@ -39,6 +39,11 @@ abstract final class AppRadii {
 
 abstract final class AppSizes {
   static const double bottomNavHeight = 64;
+
+  /// Space a scrolling tab keeps clear at its foot so the last row can be
+  /// scrolled out from under the floating nav: the bar itself, its own bottom
+  /// gap, and a breath of air above it.
+  static const double bottomNavClearance = bottomNavHeight + 30;
   static const double navIcon = 22;
   static const double iconButton = 44;
   static const double smallIconButton = 40;

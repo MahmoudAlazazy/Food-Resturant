@@ -33,6 +33,17 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A short window (a laptop browser at half height, a split screen) cannot
+    // hold the header, the search field and a full offers banner above the
+    // floating nav, so the vertical rhythm tightens and the banner gives up
+    // height. Normal phone heights are untouched.
+    final bool compact = MediaQuery.sizeOf(context).height < 560;
+    final double gapTop = compact ? 2 : 8;
+    final double gapAfterHeader = compact ? 10 : 16;
+    final double gapBeforeSection = compact ? 12 : 20;
+    final double gapAfterSection = compact ? 8 : 12;
+    final double gapBetweenSections = compact ? 14 : 22;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -41,7 +52,10 @@ class HomePage extends ConsumerWidget {
           value: ref.watch(homeFeedProvider),
           onRetry: () => ref.invalidate(homeFeedProvider),
           builder: (HomeFeed feed) => ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 20),
+            padding: EdgeInsets.only(
+              top: gapTop,
+              bottom: AppSizes.bottomNavClearance,
+            ),
             children: <Widget>[
               Padding(
                 padding: AppSpacing.screen,
@@ -50,7 +64,7 @@ class HomePage extends ConsumerWidget {
                   onTap: () => showPlacePicker(context, ref),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: gapAfterHeader),
               Padding(
                 padding: AppSpacing.screen,
                 child: Row(
@@ -84,7 +98,7 @@ class HomePage extends ConsumerWidget {
                       ref.read(selectedPlaceProvider.notifier).clear(),
                 ),
               if (feed.offers.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 20),
+                SizedBox(height: gapBeforeSection),
                 Padding(
                   padding: AppSpacing.screen,
                   child: SectionHeader(
@@ -93,7 +107,7 @@ class HomePage extends ConsumerWidget {
                         Navigator.of(context).pushNamed(AppRoutes.offers),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: gapAfterSection),
                 OfferCarousel(
                   offers: feed.offers,
                   onOrderNow: (Offer offer) => Navigator.of(context).pushNamed(
@@ -104,7 +118,7 @@ class HomePage extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 22),
+              SizedBox(height: gapBetweenSections),
               Padding(
                 padding: AppSpacing.screen,
                 child: SectionHeader(
@@ -113,10 +127,10 @@ class HomePage extends ConsumerWidget {
                       Navigator.of(context).pushNamed(AppRoutes.categories),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: gapAfterSection),
               _CategoryRow(categories: feed.categories),
               if (feed.popularDishes.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 22),
+                SizedBox(height: gapBetweenSections),
                 Padding(
                   padding: AppSpacing.screen,
                   child: SectionHeader(
@@ -130,7 +144,7 @@ class HomePage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: gapAfterSection),
                 _PopularDishRow(dishes: feed.popularDishes),
               ],
             ],

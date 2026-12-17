@@ -77,12 +77,16 @@ class _OfferCarouselState extends State<OfferCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    // The banner keeps the reference height on a phone and gives height back on
+    // a short window, so it and the nav bar never meet.
+    final bool compact = MediaQuery.sizeOf(context).height < 560;
+    final double bannerHeight = compact ? 142 : 173;
     return Column(
       children: <Widget>[
         Padding(
           padding: AppSpacing.screen,
           child: SizedBox(
-            height: 173,
+            height: bannerHeight,
             child: Listener(
               onPointerDown: _onTouchStart,
               onPointerUp: _onTouchEnd,
@@ -95,6 +99,8 @@ class _OfferCarouselState extends State<OfferCarousel> {
                 onPageChanged: (int index) => setState(() => _index = index),
                 itemBuilder: (BuildContext context, int index) => _OfferBanner(
                   offer: widget.offers[index],
+                  height: bannerHeight,
+                  compact: compact,
                   onTap: () => widget.onOrderNow(widget.offers[index]),
                 ),
               ),
@@ -110,9 +116,16 @@ class _OfferCarouselState extends State<OfferCarousel> {
 
 /// One offer: green panel on the left, photo on the right.
 class _OfferBanner extends StatelessWidget {
-  const _OfferBanner({required this.offer, required this.onTap});
+  const _OfferBanner({
+    required this.offer,
+    required this.height,
+    required this.compact,
+    required this.onTap,
+  });
 
   final Offer offer;
+  final double height;
+  final bool compact;
   final VoidCallback onTap;
 
   @override
@@ -120,7 +133,7 @@ class _OfferBanner extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 173,
+        height: height,
         clipBehavior: Clip.antiAlias,
         decoration: const BoxDecoration(borderRadius: AppRadii.card),
         child: Stack(
@@ -147,7 +160,8 @@ class _OfferBanner extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 0, 18),
+              padding: EdgeInsets.fromLTRB(20, compact ? 13 : 18, 0,
+                  compact ? 13 : 18),
               child: FractionallySizedBox(
                 widthFactor: 0.56,
                 alignment: Alignment.centerLeft,
@@ -157,12 +171,12 @@ class _OfferBanner extends StatelessWidget {
                     Text(
                       offer.title,
                       style: AppTypography.display.copyWith(
-                        fontSize: 30,
+                        fontSize: compact ? 26 : 30,
                         height: 1.02,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: compact ? 5 : 8),
                     Text(
                       offer.subtitle,
                       style: AppTypography.caption.copyWith(
@@ -174,7 +188,7 @@ class _OfferBanner extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Container(
-                        height: 40,
+                        height: compact ? 34 : 40,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         decoration: const BoxDecoration(
                           color: AppColors.background,
