@@ -231,8 +231,9 @@ function bindLogin() {
         method: 'POST',
         body: { email: form.email.value.trim(), password: form.password.value },
       });
-      state.token = res.token;
-      state.owner = res.owner || null;
+      const payload = res.data || res;
+      state.token = payload.token;
+      state.owner = payload.owner || null;
       state.preview = false;
       sessionStorage.setItem(TOKEN_KEY, state.token);
       sessionStorage.removeItem(PREVIEW_KEY);
