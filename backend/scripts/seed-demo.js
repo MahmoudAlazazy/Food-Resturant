@@ -28,6 +28,9 @@ const CUSTOMER_COUNT = 1000;
 const MERCHANT_COUNT = 700;
 const REVIEWS_MIN = 5;
 const REVIEWS_MAX = 40;
+// Order history. Enough that the popular-dishes ranking has real demand behind
+// it, small enough that the API still answers in milliseconds.
+const ORDER_COUNT = 3000;
 const CUSTOMER_PASSWORD = process.env.DEMO_PASSWORD ?? 'MadarFood2026!';
 const MERCHANT_PASSWORD = 'strongpass123';
 
@@ -720,6 +723,90 @@ async function main() {
       { casts: { data: 'jsonb' } },
     );
 
+    // ---- order history
+    // Popular dishes ranks on how often a dish was actually ordered, so the demo
+    // data needs orders or every dish ties at zero. The demand is skewed on
+    // purpose: a handful of dishes are ordered constantly and most are rarely
+    // ordered, which is what a real menu looks like.
+    const menuByRestaurant = new Map();
+    for (const dish of dishes) {
+      const menu = menuByRestaurant.get(dish.restaurant_id) ?? [];
+      menu.push(dish);
+      menuByRestaurant.set(dish.restaurant_id, menu);
+    }
+    const weightedMenus = new Map();
+    for (const [restaurantId, menu] of menuByRestaurant) {
+      let total = 0;
+      const cumulative = menu.map((dish) => {
+        const roll = random();
+        const weight = roll < 0.02 ? 45 : roll < 0.07 ? 14 : roll < 0.18 ? 4.5 : roll < 0.45 ? 1.5 : 0.45;
+        total += weight;
+        return { dish, upTo: total };
+      });
+      weightedMenus.set(restaurantId, { cumulative, total });
+    }
+    const pickDish = (restaurantId) => {
+      const entry = weightedMenus.get(restaurantId);
+      if (!entry) return null;
+      const roll = random() * entry.total;
+      for (const row of entry.cumulative) {
+        if (roll <= row.upTo) return row.dish;
+      }
+      return entry.cumulative[entry.cumulative.length - 1].dish;
+    };
+
+    const orderRows = [];
+    const orderPosition = await nextPosition(client, 'orders');
+    const merchantIds = restaurants.map((row) => row.id);
+    const now = Date.now();
+    for (let index = 0; index < ORDER_COUNT; index += 1) {
+      const restaurantId = pick(merchantIds);
+      const menu = menuByRestaurant.get(restaurantId);
+      if (!menu || menu.length === 0) continue;
+      const userId = pick(customerIds);
+      const lineCount = int(1, 3);
+      const chosen = new Map();
+      for (let line = 0; line < lineCount; line += 1) {
+        const dish = pickDish(restaurantId);
+        if (!dish) continue;
+        const quantity = chance(78) ? 1 : chance(60) ? 2 : 3;
+        chosen.set(dish.id, { dish, quantity: (chosen.get(dish.id)?.quantity ?? 0) + quantity });
+      }
+      if (chosen.size === 0) continue;
+      // recent weeks, with lunch and dinner busier than the small hours
+      const daysAgo = Math.floor(Math.pow(random(), 1.6) * 45);
+      const hour = pick([12, 13, 14, 19, 20, 21, 21, 22, 18, 15, 11, 23]);
+      const placedAt = new Date(now - daysAgo * 24 * 3600 * 1000);
+      placedAt.setHours(hour, int(0, 59), 0, 0);
+      const status = daysAgo <= 0 ? pick(['preparing', 'on_the_way']) : 'delivered';
+      const items = [...chosen.values()].map(({ dish, quantity }) => ({
+        dishId: dish.id,
+        name: dish.name,
+        size: 'Regular',
+        quantity,
+        unitPriceEgp: dish.price_egp,
+        originalUnitPriceEgp: dish.price_egp,
+        discountPercent: 0,
+      }));
+      const id = `demo-order-${index + 1}`;
+      orderRows.push({
+        id,
+        user_id: userId,
+        restaurant_id: restaurantId,
+        status,
+        position: orderPosition + index,
+        placed_at: placedAt.toISOString(),
+        data: {
+          id,
+          userId,
+          restaurantId,
+          status,
+          placedAt: placedAt.toISOString(),
+          items,
+        },
+      });
+    }
+
     const reviewPosition = await nextPosition(client, 'reviews');
     reviews.forEach((row, index) => {
       row.position = reviewPosition + index;
@@ -732,6 +819,14 @@ async function main() {
       { casts: { created_at: 'timestamptz', data: 'jsonb' } },
     );
 
+    await insertRows(
+      client,
+      'orders',
+      ['id', 'user_id', 'restaurant_id', 'status', 'position', 'placed_at', 'data'],
+      orderRows,
+      { casts: { placed_at: 'timestamptz', data: 'jsonb' } },
+    );
+
     console.log(
       JSON.stringify(
         {
@@ -740,6 +835,7 @@ async function main() {
           categories: categories.length,
           dishes: dishes.length,
           reviews: reviews.length,
+          orders: orderRows.length,
           baseRestaurantsTouched: baseRows.length,
           baseRestaurantAddresses: baseAddresses,
           baseRestaurantReviews: baseReviews,
