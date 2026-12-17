@@ -83,6 +83,18 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Moving between signing in and registering starts from empty fields, so a
+  /// login typed on one screen can never be submitted on the other.
+  void switchForm() => setState(() {
+    signUp = !signUp;
+    email.clear();
+    password.clear();
+    restaurant.clear();
+    hidden = true;
+    error = null;
+    offline = false;
+  });
+
   Widget field(
     String label,
     TextEditingController controller,
@@ -298,13 +310,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const SizedBox(height: 6),
             TextButton(
-              onPressed: busy
-                  ? null
-                  : () => setState(() {
-                      signUp = !signUp;
-                      error = null;
-                      offline = false;
-                    }),
+              onPressed: busy ? null : switchForm,
               child: Text(
                 signUp
                     ? 'I already have an account'
