@@ -14,15 +14,24 @@ const { publicUrl } = require('../domain/media');
  *  `summaries` is the one-pass map from reviewsRepository.summaries(). */
 const withReviews = (restaurant, summaries = reviewsRepository.summaries()) => {
   const stats = summaries.get(restaurant.id);
+  const reviewCount = stats ? stats.reviewCount : 0;
   return {
     ...restaurant,
     image: publicUrl(restaurant.image),
-    rating: stats ? stats.rating : 0,
-    reviewCount: stats ? stats.reviewCount : 0,
+    // A restaurant nobody has reviewed has no rating at all. Null says that;
+    // zero would claim a score of zero stars.
+    rating: reviewCount > 0 ? stats.rating : null,
+    // One number, in both fields the clients read: the count of reviews.
+    ratingCount: reviewCount,
+    reviewCount,
     // The platform's suspension is separate from the merchant's own isOpen.
     suspended: restaurant.status === 'suspended',
   };
 };
+
+/** A dish as the app reads it. A dish carries no reviews of its own, so it has
+ *  no rating: null, and a count of 0, never a number the seed invented. */
+const withDish = (dish) => ({ ...withDiscount(dish), rating: null, ratingCount: 0 });
 
 /** Catalog rules: filtering, search and shaping the responses. */
 const catalogService = {
@@ -114,7 +123,7 @@ const catalogService = {
       menu: restaurant.dishIds
         .map((dishId) => catalogRepository.dishById(dishId))
         .filter((dish) => Boolean(dish) && dish.isAvailable !== false)
-        .map(withDiscount),
+        .map(withDish),
     };
   },
 
@@ -123,7 +132,7 @@ const catalogService = {
     let list = catalogRepository
       .dishes()
       .filter((dish) => dish.isAvailable !== false)
-      .map(withDiscount);
+      .map(withDish);
     const area = locationsService.restaurantIds({ governorateId, centerId });
     if (area) {
       list = list.filter((dish) => area.has(dish.restaurantId));
@@ -174,7 +183,8 @@ const catalogService = {
         return {
           dish,
           orderCount: ordered.get(dish.id) ?? 0,
-          restaurantRating: stats ? stats.rating : 0,
+          // The kitchen's own rating, which is null until somebody reviews it.
+          restaurantRating: stats && stats.reviewCount > 0 ? stats.rating : null,
           restaurantReviewCount: stats ? stats.reviewCount : 0,
         };
       })
@@ -182,7 +192,7 @@ const catalogService = {
         (a, b) =>
           b.orderCount - a.orderCount ||
           b.restaurantReviewCount - a.restaurantReviewCount ||
-          b.restaurantRating - a.restaurantRating ||
+          (b.restaurantRating ?? 0) - (a.restaurantRating ?? 0) ||
           (a.dish.name < b.dish.name ? -1 : a.dish.name > b.dish.name ? 1 : 0),
       );
 
@@ -191,7 +201,7 @@ const catalogService = {
     const data = ranked.slice(start, start + pageSize).map((row) => {
       const restaurant = restaurants.get(row.dish.restaurantId);
       return {
-        ...withDiscount(row.dish),
+        ...withDish(row.dish),
         orderCount: row.orderCount,
         restaurantName: restaurant ? restaurant.name : '',
         restaurantRating: row.restaurantRating,
@@ -209,7 +219,7 @@ const catalogService = {
     if (!dish) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }
-    return withDiscount(dish);
+    return withDish(dish);
   },
 
   offers({ governorateId, centerId } = {}) {
@@ -234,7 +244,7 @@ const catalogService = {
         .dishes()
         .filter((dish) => dish.isAvailable !== false && inArea(dish.restaurantId))
         .slice(0, 6)
-        .map(withDiscount),
+        .map(withDish),
       nearbyRestaurants: (() => {
         const summaries = reviewsRepository.summaries();
         return catalogRepository

@@ -557,7 +557,7 @@ async function main() {
             categoryId: category.id,
             priceEgp,
             oldPriceEgp: discountPercent > 0 ? Math.round(priceEgp / (1 - discountPercent / 100)) : null,
-            rating: 0,
+            rating: null,
             ratingCount: 0,
             description,
             image: nextPhoto(dishType),
@@ -837,6 +837,38 @@ async function main() {
       orderRows,
       { casts: { placed_at: 'timestamptz', data: 'jsonb' } },
     );
+
+    // ---- the rating on a row is the reviews, or it is nothing
+    // A fresh seed must not leave a number that nothing behind it supports, so
+    // the aggregate is written back the moment the reviews are in. Migration
+    // 006 does the same for a database that already holds rows.
+    await client.query(`
+      update restaurants r
+      set data = jsonb_set(
+            jsonb_set(r.data, '{rating}', to_jsonb(s.average)),
+            '{ratingCount}', to_jsonb(s.total)
+          )
+      from (
+        select restaurant_id, round(avg(rating)::numeric, 1) as average, count(*)::int as total
+        from reviews group by restaurant_id
+      ) s
+      where s.restaurant_id = r.id
+    `);
+    await client.query(`
+      update restaurants r
+      set data = jsonb_set(
+            jsonb_set(r.data, '{rating}', 'null'::jsonb),
+            '{ratingCount}', '0'::jsonb
+          )
+      where not exists (select 1 from reviews v where v.restaurant_id = r.id)
+    `);
+    await client.query(`
+      update dishes
+      set data = jsonb_set(
+            jsonb_set(data, '{rating}', 'null'::jsonb),
+            '{ratingCount}', '0'::jsonb
+          )
+    `);
 
     console.log(
       JSON.stringify(

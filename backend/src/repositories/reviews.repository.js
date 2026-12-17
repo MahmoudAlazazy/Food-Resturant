@@ -48,7 +48,7 @@ const reviewsRepository = {
   /** Average and count for one restaurant, from the reviews themselves. */
   summary(restaurantId) {
     const rows = store.reviews.filter((review) => review.restaurantId === restaurantId);
-    if (rows.length === 0) return { rating: 0, reviewCount: 0 };
+    if (rows.length === 0) return { rating: null, reviewCount: 0 };
     const total = rows.reduce((sum, review) => sum + Number(review.rating), 0);
     return { rating: Math.round((total / rows.length) * 10) / 10, reviewCount: rows.length };
   },

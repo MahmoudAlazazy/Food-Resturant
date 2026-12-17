@@ -36,7 +36,8 @@ const reviewsService = {
     const summary = reviewsRepository.summary(restaurantId);
     return {
       restaurantId,
-      rating: summary.rating,
+      // No reviews means no rating at all: null, never a made-up score.
+      rating: summary.reviewCount > 0 ? summary.rating : null,
       reviewCount: summary.reviewCount,
       items: rows.map((review) => ({
         id: review.id,

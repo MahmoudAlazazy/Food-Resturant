@@ -20,7 +20,7 @@ const catalogRepository = {
       city: '',
       governorate: '',
       center: '',
-      rating: 0,
+      rating: null,
       ratingCount: 0,
       deliveryFeeEgp: 200,
       deliveryMinutes: 30,

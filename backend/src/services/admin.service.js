@@ -38,7 +38,8 @@ function merchantRow(restaurant, summaries, governorates) {
     governorateId: restaurant.governorateId ?? null,
     governorateName: governorate ? governorate.nameAr ?? governorate.name : null,
     image: restaurant.image ?? null,
-    rating: stats ? stats.rating : 0,
+    // No reviews means no rating: null, not zero stars.
+    rating: stats && stats.reviewCount > 0 ? stats.rating : null,
     reviewCount: stats ? stats.reviewCount : 0,
     deliveryFeeEgp: restaurant.deliveryFeeEgp ?? 0,
     deliveryMinutes: restaurant.deliveryMinutes ?? 0,
@@ -89,7 +90,7 @@ const adminService = {
 
     const comparators = {
       reviews: (a, b) => b.reviewCount - a.reviewCount || a.name.localeCompare(b.name),
-      rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
+      rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviewCount - a.reviewCount,
       newest: (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
     };
     rows.sort(comparators[sort] ?? comparators.reviews);
@@ -207,7 +208,7 @@ const adminService = {
 
     const topMerchants = [...restaurants]
       .map((restaurant) => merchantRow(restaurant, summaries, governorates))
-      .sort((a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating)
+      .sort((a, b) => b.reviewCount - a.reviewCount || (b.rating ?? 0) - (a.rating ?? 0))
       .slice(0, 6);
 
     return {

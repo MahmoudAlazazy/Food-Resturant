@@ -45,7 +45,7 @@ test('a restaurant with no reviews reports zero and an empty list', async () => 
   const res = await call('GET', '/api/user/restaurants/pizza-31/reviews');
   assert.equal(res.status, 200);
   assert.equal(res.body.data.reviewCount, 0);
-  assert.equal(res.body.data.rating, 0);
+  assert.equal(res.body.data.rating, null);
   assert.deepEqual(res.body.data.items, []);
 });
 
