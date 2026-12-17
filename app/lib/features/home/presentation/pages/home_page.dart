@@ -59,7 +59,7 @@ class HomePage extends ConsumerWidget {
                         hint: AppStrings.searchDishRestaurant,
                         onTap: () =>
                             Navigator.of(context)
-                                .pushNamed(AppRoutes.restaurants),
+                                .pushNamed(AppRoutes.search),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -71,7 +71,7 @@ class HomePage extends ConsumerWidget {
                       iconColor: AppColors.black,
                       onTap: () =>
                           Navigator.of(context)
-                              .pushNamed(AppRoutes.restaurants),
+                              .pushNamed(AppRoutes.search),
                     ),
                   ],
                 ),

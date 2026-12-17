@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_food/core/di/repository_providers.dart';
+import 'package:madar_food/features/catalog/domain/entities/dish.dart';
 import 'package:madar_food/features/catalog/domain/entities/explore_feed.dart';
 import 'package:madar_food/features/catalog/domain/entities/home_feed.dart';
 import 'package:madar_food/features/catalog/domain/entities/product_detail.dart';
@@ -11,6 +12,7 @@ import 'package:madar_food/features/catalog/domain/entities/restaurant_reviews.d
 import 'package:madar_food/features/catalog/domain/entities/restaurants_page.dart';
 import 'package:madar_food/features/catalog/domain/repositories/catalog_repository.dart';
 import 'package:madar_food/features/catalog/presentation/state/catalog_providers.dart';
+import 'package:madar_food/features/search/domain/entities/search_results.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Answers the explore feed and can start failing on demand.
@@ -63,6 +65,15 @@ class FakeCatalogRepository implements CatalogRepository {
   @override
   Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId) =>
       throw UnimplementedError();
+
+  @override
+  Future<SearchResults> search(String query) => Future<SearchResults>.value(
+        const SearchResults(
+          query: '',
+          dishes: <Dish>[],
+          restaurants: <Restaurant>[],
+        ),
+      );
 }
 
 void main() {

@@ -78,7 +78,7 @@ class ExplorePage extends ConsumerWidget {
                       child: SearchField(
                         hint: AppStrings.searchFoodRestaurant,
                         onTap: () => Navigator.of(context).pushNamed(
-                          AppRoutes.restaurants,
+                          AppRoutes.search,
                         ),
                       ),
                     ),
@@ -90,7 +90,7 @@ class ExplorePage extends ConsumerWidget {
                       background: AppColors.primary,
                       iconColor: AppColors.black,
                       onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.restaurants,
+                        AppRoutes.search,
                       ),
                     ),
                   ],

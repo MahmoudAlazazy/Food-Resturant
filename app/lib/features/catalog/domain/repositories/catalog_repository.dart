@@ -1,3 +1,4 @@
+import '../../../search/domain/entities/search_results.dart';
 import '../entities/explore_feed.dart';
 import '../entities/home_feed.dart';
 import '../entities/product_detail.dart';
@@ -23,4 +24,7 @@ abstract interface class CatalogRepository {
   Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId);
 
   Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId);
+
+  /// Dishes and restaurants matching the words the shopper typed.
+  Future<SearchResults> search(String query);
 }

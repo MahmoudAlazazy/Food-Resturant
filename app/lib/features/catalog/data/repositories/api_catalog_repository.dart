@@ -1,4 +1,5 @@
 import '../../../../core/network/api_client.dart';
+import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dish_size.dart';
@@ -179,6 +180,26 @@ class ApiCatalogRepository implements CatalogRepository {
         comment: json['comment'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       );
+
+  @override
+  Future<SearchResults> search(String query) async {
+    final String words = Uri.encodeQueryComponent(query);
+    final Map<String, dynamic> dishes = await _client.get(
+      '/user/dishes?q=$words&pageSize=20',
+    );
+    final Map<String, dynamic> restaurants = await _client.get(
+      '/user/restaurants?q=$words&pageSize=20',
+    );
+    return SearchResults(
+      query: query,
+      dishes: _list(dishes.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      restaurants: _list(restaurants.putIfAbsent('items', () => <dynamic>[]))
+          .map(_restaurant)
+          .toList(),
+    );
+  }
 
   List<Map<String, dynamic>> _list(Object? value) {
     if (value is List) {

@@ -24,6 +24,7 @@ import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/profile/presentation/pages/profile_details_page.dart';
 import '../../features/restaurants/presentation/pages/restaurant_detail_page.dart';
 import '../../features/restaurants/presentation/pages/restaurants_page.dart';
+import '../../features/search/presentation/pages/search_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../constants/app_strings.dart';
 import 'app_routes.dart';
@@ -82,6 +83,8 @@ abstract final class AppRouter {
           ProductDetailPage(dishId: _stringArgument(settings, 'margherita')),
           settings,
         );
+      case AppRoutes.search:
+        return _page(const SearchPage(), settings);
       case AppRoutes.restaurants:
         return _page(const RestaurantsPage(), settings);
       case AppRoutes.restaurant:

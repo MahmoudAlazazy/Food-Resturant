@@ -31,6 +31,10 @@ abstract final class AppStrings {
   static const String placeTahrirCairo = 'Tahrir Square, Cairo';
   static const String searchDishRestaurant = 'Search dish, restaurant...';
   static const String searchFoodRestaurant = 'Search for food, restaurant...';
+  static const String searchPrompt = 'Search for a dish or a restaurant';
+  static const String searchNoResults = 'Nothing matched';
+  static const String dishes = 'Dishes';
+
   static const String seeAll = 'See all';
   static const String exclusiveOffers = 'Exclusive offers';
   static const String categories = 'Categories';

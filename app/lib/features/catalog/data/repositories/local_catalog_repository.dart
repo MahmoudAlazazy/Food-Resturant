@@ -1,4 +1,5 @@
 import '../../../../core/errors/app_failure.dart';
+import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
@@ -84,6 +85,22 @@ class LocalCatalogRepository implements CatalogRepository {
       rating: detail.restaurant.rating,
       reviewCount: detail.restaurant.reviewCount,
       items: const <RestaurantReview>[],
+    );
+  }
+
+  @override
+  Future<SearchResults> search(String query) async {
+    final String words = query.toLowerCase();
+    final List<Dish> dishes = LocalCatalogData.dishes
+        .where((Dish dish) => dish.name.toLowerCase().contains(words))
+        .toList();
+    final List<Restaurant> restaurants = LocalCatalogData.restaurants
+        .where((Restaurant item) => item.name.toLowerCase().contains(words))
+        .toList();
+    return SearchResults(
+      query: query,
+      dishes: dishes,
+      restaurants: restaurants,
     );
   }
 }
