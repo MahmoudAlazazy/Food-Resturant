@@ -137,7 +137,6 @@ abstract final class AppStrings {
   static const String logOut = 'Log Out';
   static const String profileName = 'Amine';
   static const String profileCity = 'Cairo';
-  static const String myOrders = 'My Orders';
   static const String addresses = 'Addresses';
   static const String paymentMethods = 'Payment Methods';
   static const String offers = 'Offers';
