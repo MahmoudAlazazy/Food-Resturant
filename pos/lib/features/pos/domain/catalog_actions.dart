@@ -1,6 +1,4 @@
-import '../data/local_image.dart';
 import 'catalog.dart';
-import 'menu_import.dart';
 import 'orders.dart';
 
 enum ProductStatus { all, active, inactive }
@@ -26,12 +24,6 @@ class CatalogActions {
   void signOut() => repo.signOut();
   Future<String> uploadImage(List<int> bytes, String filename, String type) =>
       repo.uploadImage(bytes, filename, type);
-
-  Future<MenuDraft> extractMenu(List<LocalImage> pages) =>
-      repo.extractMenu(pages);
-
-  Future<MenuImportResult> importMenu(List<MenuCategoryDraft> categories) =>
-      repo.importMenu(categories);
   Future<void> remove(Product product) => repo.remove(product.id);
   Future<void> toggle(Product product) =>
       repo.setActive(product.id, !product.active);

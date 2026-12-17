@@ -58,45 +58,61 @@ class PosShell extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, size) {
           final wide = size.maxWidth >= 1010;
-          return Padding(
-            padding: EdgeInsets.all(wide ? 18 : 8),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (wide)
-                    SizedBox(
-                      width: 224,
-                      child: _Sidebar(
-                        path,
-                        navigate,
-                        signedIn: model.isAdmin,
-                      ),
-                    ),
-                  if (wide)
-                    const VerticalDivider(width: 1, thickness: 1, color: line),
-                  Expanded(
-                    child: ColoredBox(
-                      color: const Color(0xFFF5F7FB),
-                      child: Column(
-                        children: [
-                          _TopBar(
-                            model,
+          return Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(wide ? 18 : 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (wide)
+                        SizedBox(
+                          width: 224,
+                          child: _Sidebar(
+                            path,
                             navigate,
-                            signIn,
-                            fullScreen,
-                            wide: wide,
-                            path: path,
+                            signedIn: model.isAdmin,
                           ),
-                          Expanded(child: child),
-                        ],
+                        ),
+                      if (wide)
+                        const VerticalDivider(width: 1, thickness: 1, color: line),
+                      Expanded(
+                        child: ColoredBox(
+                          color: const Color(0xFFF5F7FB),
+                          child: Column(
+                            children: [
+                              _TopBar(
+                                model,
+                                navigate,
+                                signIn,
+                                fullScreen,
+                                wide: wide,
+                                path: path,
+                              ),
+                              Expanded(child: child),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+              // Which build this tab is running, so a screenshot can be tied to
+              // a commit instead of a guess.
+              Positioned(
+                right: 26,
+                bottom: 10,
+                child: IgnorePointer(
+                  child: Text(
+                    const String.fromEnvironment('BUILD_STAMP', defaultValue: 'build dev'),
+                    style: const TextStyle(fontSize: 9.5, color: Color(0xFF8B96A6), fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),

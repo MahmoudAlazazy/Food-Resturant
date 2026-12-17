@@ -1,5 +1,3 @@
-import '../data/local_image.dart';
-import 'menu_import.dart';
 import 'orders.dart';
 import 'restaurant_profile.dart';
 
@@ -182,10 +180,4 @@ abstract interface class CatalogRepository
   });
   Future<void> removeCategory(String id);
   Future<String> uploadImage(List<int> bytes, String filename, String mimeType);
-
-  /// Reads photographed menu pages into a draft. Writes nothing.
-  Future<MenuDraft> extractMenu(List<LocalImage> pages);
-
-  /// Writes the reviewed draft through the catalogue's own import call.
-  Future<MenuImportResult> importMenu(List<MenuCategoryDraft> categories);
 }

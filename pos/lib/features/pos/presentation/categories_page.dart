@@ -15,15 +15,10 @@ class CategoriesPage extends StatefulWidget {
     super.key,
     required this.signIn,
     required this.showProducts,
-    required this.importMenu,
   });
   final CatalogModel model;
   final Future<bool> Function() signIn;
   final ValueChanged<String> showProducts;
-
-  /// Opens the paper-menu importer. A merchant with a printed menu has no
-  /// reason to type every section and dish by hand.
-  final VoidCallback importMenu;
   @override
   State<CategoriesPage> createState() => _CategoriesPageState();
 }
@@ -250,8 +245,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 ),
                 itemBuilder: (_, i) => _metric(stats[i]),
               ),
-              const SizedBox(height: 12),
-              _ImportBanner(onTap: widget.importMenu),
               const SizedBox(height: 12),
               if (desktop)
                 Row(
@@ -915,65 +908,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
           Icon(Icons.more_horiz, size: 16),
           SizedBox(width: 4),
           Text('More', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    ),
-  );
-}
-
-
-/// The way in to the paper-menu importer, on the screen where categories live.
-class _ImportBanner extends StatelessWidget {
-  const _ImportBanner({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(18),
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: const LinearGradient(colors: [Color(0xFFF2FBF5), Color(0xFFE7F7EC)]),
-        border: Border.all(color: const Color(0xFFCDEBD8)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-            child: const Icon(Icons.document_scanner_outlined, color: green, size: 24),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Import your menu from photos',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'Photograph the printed menu and it becomes categories, dishes, sizes and prices.',
-                  style: TextStyle(fontSize: 11.5, color: muted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(
-              color: green,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Text(
-              'Start',
-              style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800),
-            ),
-          ),
         ],
       ),
     ),
