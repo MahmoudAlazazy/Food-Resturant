@@ -57,19 +57,29 @@ const DISH_IMAGES = {
   egyptian: ['couscous.jpg', 'chakhchoukha.jpg'],
   burger: ['patio-burger.jpg'],
   bread: ['garlic-bread.jpg'],
-  // No photograph ships for these kinds yet, so they get a neutral picture of
-  // their own kind instead of a savoury dish that is not theirs.
-  drink: ['neutral-drink.png'],
-  coffee: ['neutral-coffee.png'],
-  dessert: ['neutral-dessert.png'],
-  fried: ['neutral-food.png'],
+  // Drinks, coffee and desserts are real photos taken from the same typed pool
+  // the 700 seeded merchants use, so a juice shop's menu matches its cover.
+  drink: [
+    'juice-1.png', 'juice-2.png', 'juice-3.png', 'juice-4.png', 'juice-5.png',
+    'juice-6.png', 'juice-7.png', 'juice-8.png', 'juice-9.png', 'juice-10.png',
+  ],
+  coffee: [
+    'coffee-1.png', 'coffee-2.png', 'coffee-3.png', 'coffee-4.png', 'coffee-5.png',
+    'coffee-6.png', 'coffee-7.png', 'coffee-8.png', 'coffee-9.png', 'coffee-10.png',
+  ],
+  dessert: [
+    'dessert-1.png', 'dessert-2.png', 'dessert-3.png', 'dessert-4.png', 'dessert-5.png',
+    'dessert-6.png', 'dessert-7.png', 'dessert-8.png', 'dessert-9.png', 'dessert-10.png',
+  ],
+  // The pool has no fried-chicken type. The nearest real photograph is the
+  // grilled chicken one; this is the only kind still borrowing another kind's
+  // picture, and it is called out in the report rather than drawn over.
+  fried: ['grilled-chicken.jpg'],
 };
-
-const NEUTRAL = 'neutral-food.png';
 
 /** The picture for the nth dish of a type. */
 const imageForType = (type, index = 0) => {
-  const pool = DISH_IMAGES[type] ?? [NEUTRAL];
+  const pool = DISH_IMAGES[type] ?? DISH_IMAGES.egyptian;
   return dishImage(pool[index % pool.length]);
 };
 const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}`;
