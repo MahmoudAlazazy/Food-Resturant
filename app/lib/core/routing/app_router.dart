@@ -34,6 +34,9 @@ import '../../features/search/presentation/pages/search_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../constants/app_strings.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import '../widgets/secondary_button.dart';
 import 'app_navigator.dart';
 import 'app_routes.dart';
 
@@ -148,7 +151,7 @@ abstract final class AppRouter {
       case AppRoutes.checkout:
         return _page(const CheckoutPage(), settings);
       case AppRoutes.orderPlaced:
-        return _page(OrderPlacedPage(args: _placedArgs(settings)), settings);
+        return _page(_OrderPlacedRoute(args: _placedArgs(settings)), settings);
       case AppRoutes.orderDetail:
         return _page(
           OrderDetailPage(
@@ -220,12 +223,12 @@ abstract final class AppRouter {
     );
   }
 
-  static OrderPlacedArgs _placedArgs(RouteSettings settings) {
+  /// The confirmation exists only for an order this session just placed. A
+  /// screen opened from a link has no order, so it says so instead of drawing
+  /// a number and a total nobody placed.
+  static OrderPlacedArgs? _placedArgs(RouteSettings settings) {
     final Object? arguments = settings.arguments;
-    if (arguments is OrderPlacedArgs) {
-      return arguments;
-    }
-    return const OrderPlacedArgs(number: '1833', totalEgp: 0);
+    return arguments is OrderPlacedArgs ? arguments : null;
   }
 
 
@@ -278,6 +281,68 @@ class _ResetPasswordRoute extends ConsumerWidget {
       return const _BlankPage();
     }
     return ResetPasswordPage(args: args);
+  }
+}
+
+/// The confirmation screen, or the truth when there is no order behind it.
+class _OrderPlacedRoute extends StatelessWidget {
+  const _OrderPlacedRoute({required this.args});
+
+  final OrderPlacedArgs? args;
+
+  @override
+  Widget build(BuildContext context) {
+    final OrderPlacedArgs? placed = args;
+    if (placed != null) {
+      return OrderPlacedPage(args: placed);
+    }
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Column(
+            children: <Widget>[
+              const Spacer(),
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 44,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              const Text(
+                AppStrings.orderPlacedEmptyTitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.display,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                AppStrings.orderPlacedEmptyBody,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(height: 1.5),
+              ),
+              const Spacer(),
+              SecondaryButton(
+                label: AppStrings.backToHome,
+                onTap: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  AppRoutes.main,
+                  (Route<dynamic> route) => false,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

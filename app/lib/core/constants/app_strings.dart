@@ -210,6 +210,9 @@ abstract final class AppStrings {
   static const String placeOrder = 'Place order';
   static const String placingOrder = 'Placing order...';
   static const String orderPlacedTitle = 'Order placed!';
+  static const String orderPlacedEmptyTitle = 'No order to show';
+  static const String orderPlacedEmptyBody =
+      'This screen appears after you place an order. The orders you have placed are in your orders list.';
   static const String orderPlacedBody =
       'The restaurant is preparing your food. You can follow every step from '
       'your orders.';
