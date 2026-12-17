@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,9 +6,8 @@ import '../domain/catalog.dart';
 import '../domain/catalog_actions.dart';
 import '../domain/product_validation.dart';
 import 'catalog_model.dart';
-import 'products_page.dart' show ProductImage;
 import 'pos_style.dart';
-import 'products_page.dart' show PageHeading;
+import 'products_page.dart' show PageHeading, ProductImage;
 
 const _units = ['Piece', 'Plate', 'Portion', 'Kg', 'Liter', 'Cup'];
 const _fieldBorder = Color(0xFFE3E8EF);
