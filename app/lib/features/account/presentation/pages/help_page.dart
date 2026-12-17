@@ -28,7 +28,7 @@ class HelpPage extends StatelessWidget {
     ),
     (
       'Where do you deliver?',
-      'Across Algiers. More cities are coming.',
+      'Across Cairo. More cities are coming.',
     ),
   ];
 

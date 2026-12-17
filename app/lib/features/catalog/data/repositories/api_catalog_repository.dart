@@ -247,7 +247,7 @@ class ApiCatalogRepository implements CatalogRepository {
       'cat-burger' => 'Grill',
       'cat-noodles' => 'Pasta',
       'cat-salads' => 'Salads',
-      _ => 'Algerian',
+      _ => '',
     };
   }
 

@@ -7,19 +7,19 @@ abstract final class AppStrings {
   static const String currency = 'EGP';
 
   // Onboarding
-  static const String onboardingBadge = '#Algiers';
+  static const String onboardingBadge = '#Cairo';
   static const String onboardingTitle = 'Dinner at your door';
   static const String onboardingSubtitle =
-      'A selection of delicious Algerian and international dishes, '
-      'delivered fast in Algiers.';
+      'A selection of delicious Egyptian and international dishes, '
+      'delivered fast in Cairo.';
   static const String onboardingCta = 'Get started';
   static const String onboardingSignInQuestion = 'Already have an account? ';
   static const String onboardingSignIn = 'Sign in';
   static const String onboardingSkip = 'Skip';
   static const String onboardingNext = 'Continue';
-  static const String onboardingDiscoverTitle = 'Discover the best of Algiers';
+  static const String onboardingDiscoverTitle = 'Discover the best of Cairo';
   static const String onboardingDiscoverSubtitle =
-      'Hundreds of Algerian and international dishes from the restaurants '
+      'Hundreds of Egyptian and international dishes from the restaurants '
       'around you.';
   static const String onboardingTrackTitle = 'Track your order live';
   static const String onboardingTrackSubtitle =
@@ -27,8 +27,8 @@ abstract final class AppStrings {
 
   // Shared labels
   static const String deliverTo = 'Deliver to';
-  static const String placeAudin = 'Place Audin';
-  static const String placeAudinAlgiers = 'Place Audin, Algiers';
+  static const String placeTahrir = 'Tahrir Square';
+  static const String placeTahrirCairo = 'Tahrir Square, Cairo';
   static const String searchDishRestaurant = 'Search dish, restaurant...';
   static const String searchFoodRestaurant = 'Search for food, restaurant...';
   static const String seeAll = 'See all';
@@ -116,7 +116,7 @@ abstract final class AppStrings {
   static const String cart = 'Cart';
   static const String logOut = 'Log Out';
   static const String profileName = 'Amine';
-  static const String profileCity = 'Algiers';
+  static const String profileCity = 'Cairo';
   static const String myOrders = 'My Orders';
   static const String addresses = 'Addresses';
   static const String paymentMethods = 'Payment Methods';

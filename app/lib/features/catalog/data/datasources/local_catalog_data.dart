@@ -190,7 +190,7 @@ abstract final class LocalCatalogData {
     Restaurant(
       id: 'maison-grill',
       name: 'Maison Grill',
-      cuisine: 'Grill \u00b7 Algerian',
+      cuisine: 'Grill \u00b7 Egyptian',
       image: AppAssets.restMaisonGrill,
       rating: 4.7,
       reviewCount: 1600,
@@ -201,7 +201,7 @@ abstract final class LocalCatalogData {
     Restaurant(
       id: 'kasbah',
       name: 'Kasbah',
-      cuisine: 'Algerian \u00b7 Traditional',
+      cuisine: 'Egyptian \u00b7 Traditional',
       image: AppAssets.restKasbah,
       rating: 4.6,
       reviewCount: 1100,
@@ -247,7 +247,7 @@ abstract final class LocalCatalogData {
     restaurantId: 'pizza-31',
     restaurantName: 'Pizza 31',
     restaurantImage: AppAssets.restaurantPizza31,
-    address: AppStrings.placeAudinAlgiers,
+    address: AppStrings.placeTahrirCairo,
     preparationMinutes: 10,
     cuisine: 'Italian',
     sizes: <DishSize>[
@@ -286,7 +286,7 @@ abstract final class LocalCatalogData {
       isTopRated: true,
       hasOffers: true,
     ),
-    address: AppStrings.placeAudinAlgiers,
+    address: AppStrings.placeTahrirCairo,
     menu: <MenuItem>[
       MenuItem(
         id: 'menu-margherita',

@@ -57,7 +57,7 @@ class ExplorePage extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      AppStrings.placeAudin,
+                      AppStrings.placeTahrir,
                       style: AppTypography.listTitle.copyWith(fontSize: 14),
                     ),
                     const SizedBox(width: 2),
