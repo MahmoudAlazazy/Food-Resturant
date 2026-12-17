@@ -235,6 +235,17 @@ const openapi = {
     '/api/user/dishes/{id}': {
       get: { tags: ['User'], summary: 'One dish', parameters: [idParam], responses: { 200: OK, 404: NOT_FOUND } },
     },
+    '/api/user/dishes/popular': {
+      get: {
+        tags: ['User'],
+        summary: 'Popular dishes, ranked by real orders then restaurant review volume',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', default: 20 } },
+        ],
+        responses: { 200: { description: '{ data: [dish with orderCount and restaurantName], meta }' } },
+      },
+    },
     '/api/user/offers': { get: { tags: ['User'], summary: 'Offers', responses: { 200: OK } } },
     '/api/user/locations': {
       get: { tags: ['User'], summary: 'Governorates and their centres', responses: { 200: OK } },

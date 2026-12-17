@@ -24,6 +24,7 @@ router.get('/categories', catalogController.categories);
 router.get('/restaurants', validate(listQuery, 'query'), catalogController.restaurants);
 router.get('/restaurants/:id', catalogController.restaurant);
 router.get('/dishes', validate(listQuery, 'query'), catalogController.dishes);
+router.get('/dishes/popular', validate(listQuery, 'query'), catalogController.popularDishes);
 router.get('/dishes/:id', catalogController.dish);
 router.get('/offers', catalogController.offers);
 router.get('/locations', locationsController.tree);

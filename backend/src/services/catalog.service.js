@@ -2,9 +2,11 @@
 
 const catalogRepository = require('../repositories/catalog.repository');
 const reviewsRepository = require('../repositories/reviews.repository');
+const ordersRepository = require('../repositories/orders.repository');
 const locationsService = require('./locations.service');
 const ApiError = require('../errors/ApiError');
 const { withDiscount, applyDiscount } = require('../domain/pricing');
+const { publicUrl } = require('../domain/media');
 
 /** A restaurant as the app reads it. The rating and the review count come from
  *  the reviews themselves, never from the number stored on the restaurant row,
@@ -14,6 +16,7 @@ const withReviews = (restaurant, summaries = reviewsRepository.summaries()) => {
   const stats = summaries.get(restaurant.id);
   return {
     ...restaurant,
+    image: publicUrl(restaurant.image),
     rating: stats ? stats.rating : 0,
     reviewCount: stats ? stats.reviewCount : 0,
     // The platform's suspension is separate from the merchant's own isOpen.
@@ -31,7 +34,7 @@ const catalogService = {
       .filter((category) => category.isActive !== false && !category.restaurantId)
       .map((category) => ({
         ...category,
-        image: category.image ?? null,
+        image: publicUrl(category.image),
         description: category.description ?? '',
         isActive: true,
       }));
@@ -112,6 +115,54 @@ const catalogService = {
       const needle = q.toLowerCase();
       list = list.filter((dish) => dish.name.toLowerCase().includes(needle));
     }
+    return this.page(list, page, pageSize);
+  },
+
+  /**
+   * The popular-dishes screen.
+   *
+   * Ranked on two things the database can defend: how many times a dish has
+   * actually been ordered, then how many reviews its restaurant has. There is
+   * no invented score. With a small order history most dishes tie on the first
+   * key, so the restaurant's review volume decides - that is a real signal, not
+   * a guess, and it keeps the list stable instead of random.
+   */
+  popularDishes({ page = 1, pageSize = 20 } = {}) {
+    const ordered = new Map();
+    for (const row of ordersRepository.allForAdmin()) {
+      const items = row.order?.items ?? [];
+      for (const item of items) {
+        if (!item?.dishId) continue;
+        ordered.set(item.dishId, (ordered.get(item.dishId) ?? 0) + (Number(item.quantity) || 1));
+      }
+    }
+    const summaries = reviewsRepository.summaries();
+    const restaurants = new Map(
+      catalogRepository.restaurants().map((restaurant) => [restaurant.id, restaurant]),
+    );
+
+    const list = catalogRepository
+      .dishes()
+      .filter((dish) => dish.isAvailable !== false)
+      .map((dish) => {
+        const restaurant = restaurants.get(dish.restaurantId);
+        const stats = summaries.get(dish.restaurantId);
+        return {
+          ...withDiscount(dish),
+          orderCount: ordered.get(dish.id) ?? 0,
+          restaurantName: restaurant ? restaurant.name : '',
+          restaurantRating: stats ? stats.rating : 0,
+          restaurantReviewCount: stats ? stats.reviewCount : 0,
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.orderCount - a.orderCount ||
+          b.restaurantReviewCount - a.restaurantReviewCount ||
+          b.restaurantRating - a.restaurantRating ||
+          a.name.localeCompare(b.name),
+      );
+
     return this.page(list, page, pageSize);
   },
 

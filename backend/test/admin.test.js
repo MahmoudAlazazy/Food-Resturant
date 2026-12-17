@@ -1,6 +1,8 @@
 'use strict';
 
 process.env.JWT_SECRET = 'test-secret';
+// The public origin every image url must resolve from.
+process.env.PUBLIC_BASE_URL = 'https://madar-food-api.onrender.com';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -217,4 +219,30 @@ test('an order against a suspended merchant is refused with 403', async () => {
   assert.equal(after.body.error.code, 'merchant_suspended');
 
   await call('PATCH', `/api/admin/merchants/${merchantId}`, { token, body: { status: 'active' } });
+});
+
+
+test('popular dishes rank on real orders first', async () => {
+  const response = await call('GET', '/api/user/dishes/popular?pageSize=5');
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.length, 5);
+  assert.ok(response.body.meta.total > 5);
+  const counts = response.body.data.map((row) => row.orderCount);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a));
+  for (const row of response.body.data) {
+    assert.ok(row.image.startsWith('http'), 'every image is absolute');
+    assert.ok(!row.image.includes('localhost'), 'no localhost in a payload');
+  }
+});
+
+test('an image stored against localhost is served from the public origin', async () => {
+  const { store } = require('../src/repositories/store');
+  const dish = store.dishes[0];
+  const original = dish.image;
+  dish.image = 'http://localhost:8080/images/dishes/margherita.jpg';
+  const response = await call('GET', `/api/user/dishes/${dish.id}`);
+  const payload = response.body.data ?? response.body;
+  assert.ok(!payload.image.includes('localhost'), payload.image);
+  assert.ok(payload.image.endsWith('/images/dishes/margherita.jpg'), payload.image);
+  dish.image = original;
 });
