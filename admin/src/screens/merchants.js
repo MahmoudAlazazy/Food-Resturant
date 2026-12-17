@@ -110,8 +110,10 @@ export function bindMerchants() {
     if (merchantState.page < pages) { merchantState.page += 1; refresh(); }
   });
   document.getElementById('export-merchants').addEventListener('click', () => {
+    const q = merchantState.q.trim().toLowerCase();
+    const shown = merchantState.rows.filter((m) => !q || String(m.name || '').toLowerCase().includes(q) || String(m.address || '').toLowerCase().includes(q));
     const rowsCsv = [['name', 'address', 'governorate', 'rating', 'reviews', 'delivery_fee_egp', 'status']]
-      .concat(merchantState.rows.map((m) => [m.name, m.address, m.governorateName || '', m.rating, m.reviewCount, m.deliveryFeeEgp, m.status]));
+      .concat(shown.map((m) => [m.name, m.address, m.governorateName || '', m.rating, m.reviewCount, m.deliveryFeeEgp, m.status]));
     const csv = rowsCsv.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const a = document.createElement('a');

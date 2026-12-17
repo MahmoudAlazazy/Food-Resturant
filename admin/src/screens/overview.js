@@ -28,6 +28,11 @@ export function render() {
       ? `${nf(summary.total)} merchants in the public catalog`
       : 'The platform at a glance';
 
+  const signedOutNote = () => `<div class="card kpi kpi-note">
+    <div class="top"><span class="lab">Customers and orders</span><span class="ico">${ICON.customers}</span></div>
+    <div class="note-line">Sign in as the owner to see customers, orders and the weekly order total.</div>
+    <a class="note-link" href="#/login">Sign in</a></div>`;
+
   const kpi = (label, value, subline, icon) => `<div class="card kpi">
     <div class="top"><span class="lab">${label}</span><span class="ico">${icon}</span></div>
     <div class="val">${value == null ? dash : nf(value)}</div>
@@ -46,25 +51,25 @@ export function render() {
 
   const content = `
     ${heading('Platform Overview', sub, `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19l4-5.5"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/><path d="M4 19h16"/></svg>`)}
-    ${stats ? '' : banner(store.statsError && store.statsError.status === 401
-      ? 'Signed-out view: merchant figures come from the public catalog. Sign in as the owner to load customers, orders and the platform review total.'
-      : 'The platform stats endpoint is not live yet. Merchant figures below come from the public catalog; orders and customers show a dash until /admin/stats answers.', 'grey')}
+    ${stats ? '' : ''}
     <div class="kpis" style="margin-top:10px">
       ${kpi('Merchants', merchantsTotal, merchantsSub, ICON.merchants)}
-      ${kpi('Customers', customersTotal, stats ? nf(stats.customers.newThisMonth) + ' joined this month' : 'Waiting for the stats endpoint', ICON.customers)}
-      ${kpi('Orders', ordersTotal, stats ? nf(stats.orders.last7Days) + ' in the last 7 days' : 'Waiting for the stats endpoint', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>')}
+      ${stats
+        ? kpi('Customers', customersTotal, nf(stats.customers.newThisMonth) + ' joined this month', ICON.customers) +
+          kpi('Orders', ordersTotal, nf(stats.orders.last7Days) + ' in the last 7 days', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>')
+        : signedOutNote()}
       ${kpi('Reviews', reviewsTotal, stats ? 'average ' + (stats.reviews.averageRating || 0).toFixed(1) + ' across the platform' : 'Merchant review counts, from the catalog', ICON.star.replace('<svg', '<svg width="20" height="20"'))}
     </div>
 
-    <div class="grid">
-      <div class="card chart-card">
+    <div class="grid${stats ? '' : ' signedout'}">
+      ${stats ? `<div class="card chart-card">
         <div class="card-head"><div><h3>Orders this week</h3><p>Daily orders across all merchants</p></div>
-          <div class="right"><div class="big">${stats ? nf(stats.orders.last7Days) : dash}</div><div class="cap">orders · last 7 days</div></div></div>
+          <div class="right"><div class="big">${nf(stats.orders.last7Days)}</div><div class="cap">orders · last 7 days</div></div></div>
         <div style="height:186px;display:grid;place-items:center">
           <div class="empty" style="padding:0"><div class="t">No daily order series yet</div>
             <div class="s">The stats endpoint returns totals, not a per-day breakdown.</div></div>
         </div>
-      </div>
+      </div>` : ''}
       <div class="card gov">
         <div class="card-head"><div><h3>Merchants by governorate</h3><p>Top ${govRows.length || 6} of ${stats ? stats.governorates.length : summary ? summary.governorates.length : '—'}</p></div></div>
         ${govRows.length ? govRows.map((g) => `<div class="gov-row"><span class="nm ${isArabic(g.name) ? 'ar' : ''}">${esc(g.name)}</span>
