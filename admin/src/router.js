@@ -1,14 +1,14 @@
 /* The route table and the render cycle: load, render, bind. */
-import { session } from './session.js';
-import { shell, bindChrome } from './shell.js';
-import { loadStats } from './store.js';
-import { esc } from './format.js';
-import * as login from './screens/login.js';
-import * as overview from './screens/overview.js';
-import * as merchants from './screens/merchants.js';
-import * as customers from './screens/customers.js';
-import * as messages from './screens/messages.js';
-import * as pages from './screens/pages.js';
+import { session } from './session.js?v=3';
+import { shell, bindChrome } from './shell.js?v=3';
+import { loadStats } from './store.js?v=3';
+import { esc } from './format.js?v=3';
+import * as login from './screens/login.js?v=3';
+import * as overview from './screens/overview.js?v=3';
+import * as merchants from './screens/merchants.js?v=3';
+import * as customers from './screens/customers.js?v=3';
+import * as messages from './screens/messages.js?v=3';
+import * as pages from './screens/pages.js?v=3';
 
 const app = document.getElementById('app');
 
