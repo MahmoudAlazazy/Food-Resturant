@@ -675,32 +675,33 @@ class _PageViewer extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          AspectRatio(
-            aspectRatio: 900 / 1273,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (sample)
-                    Image.asset('assets/pos/menu-sample.png', fit: BoxFit.fill)
-                  else if (page != null)
-                    Image.network(page.url, fit: BoxFit.fill, errorBuilder: (_, __, ___) => const ColoredBox(color: pale)),
-                  for (final dish in boxes)
-                    if (dish.photoBox != null)
-                      Positioned(
-                        left: dish.photoBox!['x']! * 100 * 0.01 * 1000,
-                        top: 0,
-                        child: const SizedBox.shrink(),
-                      ),
-                  for (final dish in boxes)
-                    if (dish.photoBox != null)
-                      FractionallyPositionedBox(
-                        box: dish.photoBox!,
-                        filled: dish.image != null,
+          // A fixed height keeps the page inside its card, so the legend below it
+          // sits on the card and never over the menu. The boxes are placed inside
+          // the same aspect-locked child, so they stay on the region they name.
+          SizedBox(
+            height: 372,
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 900 / 1273,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (sample)
+                        Image.asset('assets/pos/menu-sample.png', fit: BoxFit.fill)
+                      else if (page != null)
+                        Image.network(page.url, fit: BoxFit.fill, errorBuilder: (_, __, ___) => const ColoredBox(color: pale)),
+                      for (final dish in boxes)
+                        if (dish.photoBox != null)
+                          FractionallyPositionedBox(
+                            box: dish.photoBox!,
+                            filled: dish.image != null,
                         flagged: dish.uncertain.contains('price'),
                       ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -976,8 +977,16 @@ class _DishRow extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: dish.price == null ? const Color(0xFFB4720A) : ink,
                 ),
-                decoration: _field('Price EGP').copyWith(suffixText: 'EGP'),
+                decoration: _field('Base price').copyWith(suffixText: 'EGP'),
               ),
+              if (dish.sizes.isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: Text(
+                    'Base price. Each portion is this plus its own difference.',
+                    style: TextStyle(fontSize: 9.5, height: 1.25, color: muted, fontWeight: FontWeight.w600),
+                  ),
+                ),
               if (dish.uncertain.contains('price') || dish.price == null)
                 const _Flag('Price was not read, type it'),
             ],
@@ -1191,9 +1200,12 @@ class _Footer extends StatelessWidget {
   final VoidCallback onImport, onBack;
   @override
   Widget build(BuildContext context) {
-    final int missing = dishes
+    final int total = dishes.length;
+    final int incomplete = dishes
         .where((dish) => dish.name.trim().isEmpty || dish.price == null || dish.image == null)
         .length;
+    final int complete = total - incomplete;
+    final bool blocked = incomplete > 0 || !canImport;
     return Row(
       children: [
         Expanded(
@@ -1201,15 +1213,27 @@ class _Footer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${dishes.length} dishes ready to import',
+                complete == total
+                    ? 'All $total rows are ready'
+                    : '$complete of $total rows ready to import',
                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
               ),
-              if (missing > 0)
+              if (incomplete > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    '$missing ${missing == 1 ? 'row needs' : 'rows need'} a name, a price and a photo before importing',
+                    incomplete == 1
+                        ? '1 row still needs a name, a price or a photo'
+                        : '$incomplete rows still need a name, a price or a photo',
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF8A5A08)),
+                  ),
+                ),
+              if (incomplete == 0 && !canImport)
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Text(
+                    'Sample rows cannot be imported',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF8A5A08)),
                   ),
                 ),
             ],
@@ -1217,11 +1241,33 @@ class _Footer extends StatelessWidget {
         ),
         TextButton(onPressed: onBack, child: const Text('Back to photos')),
         const SizedBox(width: 6),
-        GreenButton(
-          importing ? 'Importing…' : 'Import ${dishes.length} dishes',
-          Icons.check_circle_outline,
-          ready && canImport && !importing ? onImport : () {},
-        ),
+        // A disabled import looks disabled: no gradient, no shadow, no hover.
+        if (blocked || importing)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE9EDF2),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFDCE2EA)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_outline_rounded, size: 17, color: Color(0xFF9AA4B2)),
+                const SizedBox(width: 8),
+                Text(
+                  importing ? 'Importing…' : 'Import $total dishes',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF9AA4B2)),
+                ),
+              ],
+            ),
+          )
+        else
+          GreenButton(
+            'Import $total dishes',
+            Icons.check_circle_outline,
+            onImport,
+          ),
       ],
     );
   }
