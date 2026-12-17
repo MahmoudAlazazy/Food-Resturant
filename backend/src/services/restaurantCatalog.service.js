@@ -4,6 +4,7 @@ const config = require('../config');
 const catalogRepository = require('../repositories/catalog.repository');
 const catalogWritesRepository = require('../repositories/restaurantCatalog.repository');
 const ApiError = require('../errors/ApiError');
+const { slug } = require('../domain/slug');
 const locationsService = require('./locations.service');
 
 const imageUrl = (folder, id) => `${config.publicBaseUrl}/images/${folder}/${id}.jpg`;
@@ -21,6 +22,70 @@ const restaurantCatalogService = {
   },
 
   /** A dish is always created on the restaurant the caller owns, when it owns one. */
+  /**
+   * Writes a whole menu in one request, for the paper-menu importer.
+   *
+   * Scoped: the restaurant comes from the token, never from the body, so one
+   * merchant cannot write into another's catalogue. Idempotent: a category or
+   * dish that already exists under the same name is skipped, so re-running an
+   * import after the merchant fixes a row does not double the menu.
+   */
+  importMenu(payload, owner) {
+    const restaurantId = owner?.restaurantId;
+    if (!restaurantId) {
+      throw ApiError.badRequest('restaurant_required', 'Sign in as a merchant to import a menu');
+    }
+    const created = { categories: [], dishes: [] };
+    const skipped = { categories: [], dishes: [] };
+    for (const category of payload.categories) {
+      const categoryId = `${restaurantId}-${slug(category.name)}`;
+      let existingCategory = catalogRepository.categories().find((row) => row.id === categoryId);
+      if (existingCategory && existingCategory.restaurantId !== restaurantId) {
+        // A name that collides with another restaurant's id is not ours to touch.
+        skipped.categories.push({ name: category.name, reason: 'id_taken' });
+        continue;
+      }
+      if (!existingCategory) {
+        existingCategory = this.createCategory(
+          { id: categoryId, name: category.name },
+          owner,
+        );
+        created.categories.push({ id: existingCategory.id, name: existingCategory.name });
+      } else {
+        skipped.categories.push({ id: existingCategory.id, name: existingCategory.name });
+      }
+      for (const dish of category.dishes) {
+        const dishId = `${categoryId}-${slug(dish.name)}`;
+        if (catalogRepository.dishById(dishId)) {
+          skipped.dishes.push({ id: dishId, name: dish.name });
+          continue;
+        }
+        const saved = this.createDish(
+          {
+            id: dishId,
+            name: dish.name,
+            categoryId,
+            priceEgp: dish.priceEgp,
+            sizes: dish.sizes ?? [],
+            description: dish.description ?? '',
+            image: dish.image,
+          },
+          owner,
+        );
+        created.dishes.push({ id: saved.id, name: saved.name, categoryId });
+      }
+    }
+    return {
+      restaurantId,
+      categoriesCreated: created.categories.length,
+      dishesCreated: created.dishes.length,
+      categoriesSkipped: skipped.categories.length,
+      dishesSkipped: skipped.dishes.length,
+      created,
+      skipped,
+    };
+  },
+
   createDish(input, owner) {
     if (catalogRepository.dishById(input.id)) {
       throw ApiError.conflict('dish_exists', `A dish with id ${input.id} already exists`);
@@ -55,6 +120,7 @@ const restaurantCatalogService = {
       calories: input.calories ?? null,
       prepTimeMinutes: input.prepTimeMinutes ?? null,
       tags: input.tags ?? [],
+      sizes: input.sizes ?? [],
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     };
     this.assertPricePair(dish);

@@ -122,6 +122,51 @@ function optionalBoolean(body, errors, field) {
   return body[field];
 }
 
+/**
+ * The sizes a dish is sold in, as the menu writes them: a label and what it
+ * adds to the base price. A menu import reads them off the paper menu, so the
+ * order the merchant wrote them in is kept.
+ */
+function sizesField(body, errors) {
+  if (body.sizes === undefined) return undefined;
+  if (!Array.isArray(body.sizes)) {
+    errors.push({ field: 'sizes', message: 'must be a list' });
+    return undefined;
+  }
+  if (body.sizes.length > 8) {
+    errors.push({ field: 'sizes', message: 'at most 8 sizes' });
+    return undefined;
+  }
+  const seen = new Set();
+  const value = [];
+  for (const [index, size] of body.sizes.entries()) {
+    if (!size || typeof size !== 'object') {
+      errors.push({ field: `sizes[${index}]`, message: 'must be an object' });
+      continue;
+    }
+    const label = text(size.label, { field: `sizes[${index}].label`, min: 1, max: 40 });
+    if (label.error) {
+      errors.push(label.error);
+      continue;
+    }
+    if (seen.has(label.value.toLowerCase())) {
+      errors.push({ field: `sizes[${index}].label`, message: 'is repeated' });
+      continue;
+    }
+    seen.add(label.value.toLowerCase());
+    const extra = size.extraEgp === undefined ? 0 : Number(size.extraEgp);
+    if (!Number.isInteger(extra) || extra < 0 || extra > 100000) {
+      errors.push({
+        field: `sizes[${index}].extraEgp`,
+        message: 'must be a whole number of 0 or more',
+      });
+      continue;
+    }
+    value.push({ label: label.value, extraEgp: extra });
+  }
+  return value;
+}
+
 /** Body of POST /restaurant/products. */
 function createDish(body) {
   const errors = [];
@@ -177,6 +222,8 @@ function createDish(body) {
   }
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  const sizes = sizesField(body, errors);
+  if (sizes !== undefined) value.sizes = sizes;
   return { value, errors };
 }
 
@@ -237,6 +284,8 @@ function updateDish(body) {
   }
   const sortOrder = optionalInt(body, errors, 'sortOrder');
   if (sortOrder !== undefined) value.sortOrder = sortOrder;
+  const sizes = sizesField(body, errors);
+  if (sizes !== undefined) value.sizes = sizes;
   return { value, errors };
 }
 

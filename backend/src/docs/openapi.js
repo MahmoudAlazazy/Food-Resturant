@@ -177,6 +177,64 @@ const openapi = {
         responses: { 200: { description: 'the merchant, with status and suspendedAt' }, 400: VALIDATION, 401: UNAUTHORIZED, 404: NOT_FOUND },
       },
     },
+    '/api/restaurant/menu/import': {
+      post: {
+        tags: ['Restaurant'],
+        summary: 'Import a whole menu (the paper-menu reader writes here)',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['categories'],
+                properties: {
+                  categories: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['name', 'dishes'],
+                      properties: {
+                        name: { type: 'string', example: 'العصائر' },
+                        dishes: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['name', 'priceEgp'],
+                            properties: {
+                              name: { type: 'string', example: 'عصير مانجو' },
+                              priceEgp: { type: 'integer', example: 45 },
+                              description: { type: 'string' },
+                              image: { type: 'string', description: 'a URL returned by POST /api/restaurant/uploads' },
+                              sizes: {
+                                type: 'array',
+                                items: {
+                                  type: 'object',
+                                  properties: {
+                                    label: { type: 'string', example: 'كبير' },
+                                    extraEgp: { type: 'integer', example: 10 },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: '{ data: { restaurantId, categoriesCreated, dishesCreated, created, skipped } }' },
+          400: VALIDATION,
+          401: UNAUTHORIZED,
+        },
+      },
+    },
     '/api/admin/messages': {
       post: {
         tags: ['Admin'],

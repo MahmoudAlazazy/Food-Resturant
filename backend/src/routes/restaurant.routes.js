@@ -10,6 +10,7 @@ const profileController = require('../controllers/restaurantProfile.controller')
 const profileDto = require('../dtos/restaurantProfile.dto');
 const catalogController = require('../controllers/restaurantCatalog.controller');
 const catalogDto = require('../dtos/restaurantCatalog.dto');
+const menuImportDto = require('../dtos/menuImport.dto');
 const ordersController = require('../controllers/orders.controller');
 const restaurantOrdersController = require('../controllers/restaurantOrders.controller');
 const ordersDto = require('../dtos/orders.dto');
@@ -36,6 +37,9 @@ router.use(restaurantAuth);
 router.get('/auth/me', authController.me);
 router.get('/profile', profileController.show);
 router.patch('/profile', validate(profileDto.update), profileController.update);
+
+// The paper-menu importer writes a whole menu in one call.
+router.post('/menu/import', validate(menuImportDto.importMenu), catalogController.importMenu);
 
 router.get('/categories', validate(catalogDto.restaurantListQuery, 'query'), catalogController.categories);
 router.post('/categories', validate(catalogDto.createCategory), catalogController.createCategory);
