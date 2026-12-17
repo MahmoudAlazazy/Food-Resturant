@@ -11,6 +11,7 @@ import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../cart/presentation/state/cart_providers.dart';
+import '../../../favorites/domain/entities/favorite_filter.dart';
 import '../../../favorites/presentation/state/favorites_providers.dart';
 import '../../domain/entities/profile_entry.dart';
 import '../../domain/entities/user_profile.dart';
@@ -29,7 +30,10 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final int favoritesCount = ref.watch(favoritesProvider).length;
+    // The number on the Favorites screen's own "All" pill, so the two can
+    // never disagree.
+    final int favoritesCount =
+        ref.watch(favoriteCountsProvider)[FavoriteFilter.all] ?? 0;
     final int cartCount = ref.watch(cartValueProvider).itemCount;
     return Scaffold(
       backgroundColor: AppColors.background,

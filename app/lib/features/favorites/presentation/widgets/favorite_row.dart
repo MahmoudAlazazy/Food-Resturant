@@ -59,15 +59,17 @@ class FavoriteRow extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  RatingLabel(
-                    rating: item.rating,
-                    reviewCount: item.reviewCount,
-                    iconSize: 15,
-                    textStyle: AppTypography.captionStrong.copyWith(
-                      fontSize: 13,
+                  if (RatingLabel.shows(item.rating, item.reviewCount)) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
+                    RatingLabel(
+                      rating: item.rating,
+                      reviewCount: item.reviewCount,
+                      iconSize: 15,
+                      textStyle: AppTypography.captionStrong.copyWith(
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

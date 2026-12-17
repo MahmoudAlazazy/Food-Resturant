@@ -176,6 +176,21 @@ abstract final class AppStrings {
       'Checkout will no longer offer $name. You can add it again later.';
   static const String noAddressYet = 'No delivery address saved yet';
   static const String noPaymentYet = 'No payment method saved yet';
+
+  static const String paymentMethodsEmptyBody =
+      'Add cash on delivery and it is ready at checkout. Cards are saved by the '
+      'payment provider when you pay with one.';
+
+  static const String paymentMethodsCardsNote =
+      'Cards are added by the payment provider at checkout; cash on delivery is '
+      'added here.';
+
+  static const String paymentMethodsSignedOutTitle =
+      'Sign in to save a payment method';
+
+  static const String paymentMethodsSignedOutBody =
+      'Payment methods belong to your account, so they follow you to any '
+      'device. Sign in and they are listed here.';
   static const String addAddress = 'Add address';
   static const String addCash = 'Add cash on delivery';
   static const String cashOnDelivery = 'Cash on delivery';

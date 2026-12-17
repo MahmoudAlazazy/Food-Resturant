@@ -3,6 +3,10 @@ import '../../domain/entities/favorite_item.dart';
 
 /// The five saved items the reference design shows. A restaurant carries its
 /// place, a dish its price, so the second line always says what the item is.
+///
+/// They carry no rating: this list is a device-local seed, and a number copied
+/// into it is a number the API never sent. A rating appears once the shopper
+/// saves a dish from its own screen, where the API's numbers are read.
 abstract final class LocalFavoritesData {
   static const List<FavoriteItem> items = <FavoriteItem>[
     FavoriteItem(
@@ -10,8 +14,8 @@ abstract final class LocalFavoritesData {
       title: 'Pizza 31',
       subtitle: 'Tahrir Square, Cairo',
       image: AppAssets.orderPizza,
-      rating: 4.8,
-      reviewCount: 2300,
+      rating: 0,
+      reviewCount: 0,
       category: FavoriteCategory.pizza,
       kind: FavoriteKind.restaurant,
     ),
@@ -20,8 +24,8 @@ abstract final class LocalFavoritesData {
       title: 'Grilled Chicken',
       subtitle: '1,350 EGP',
       image: AppAssets.orderChicken,
-      rating: 4.7,
-      reviewCount: 1600,
+      rating: 0,
+      reviewCount: 0,
       category: FavoriteCategory.grill,
       kind: FavoriteKind.dish,
       dishId: 'grilled-chicken',
@@ -31,8 +35,8 @@ abstract final class LocalFavoritesData {
       title: 'Chicken Shawarma',
       subtitle: '820 EGP',
       image: AppAssets.orderShawarma,
-      rating: 4.8,
-      reviewCount: 820,
+      rating: 0,
+      reviewCount: 0,
       category: FavoriteCategory.other,
       kind: FavoriteKind.dish,
       dishId: 'chicken-shawarma',
@@ -42,8 +46,8 @@ abstract final class LocalFavoritesData {
       title: 'Margherita',
       subtitle: 'From 640 EGP',
       image: AppAssets.dishMargherita,
-      rating: 4.7,
-      reviewCount: 1200,
+      rating: 0,
+      reviewCount: 0,
       category: FavoriteCategory.pizza,
       kind: FavoriteKind.dish,
       isFavorite: false,
@@ -54,8 +58,8 @@ abstract final class LocalFavoritesData {
       title: 'Mushroom pizza',
       subtitle: '850 EGP',
       image: AppAssets.menuMushroomPizza,
-      rating: 4.6,
-      reviewCount: 640,
+      rating: 0,
+      reviewCount: 0,
       category: FavoriteCategory.pizza,
       kind: FavoriteKind.dish,
       dishId: 'mushroom-pizza',

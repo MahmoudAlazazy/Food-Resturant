@@ -14,6 +14,8 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../catalog/domain/entities/dishes_scope.dart';
 import '../../../catalog/domain/entities/explore_feed.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
+import '../state/explore_filters.dart';
+import '../widgets/explore_filter_sheet.dart';
 import '../widgets/explore_item_card.dart';
 
 /// Explore tab: combos, specials and restaurant rows.
@@ -22,6 +24,7 @@ class ExplorePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final int? maxDelivery = ref.watch(exploreMaxDeliveryProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -88,11 +91,13 @@ class ExplorePage extends ConsumerWidget {
                       icon: Icons.tune,
                       size: AppSizes.searchFieldHeight,
                       iconSize: 20,
-                      background: AppColors.primary,
-                      iconColor: AppColors.black,
-                      onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.search,
-                      ),
+                      background: maxDelivery == null
+                          ? AppColors.primary
+                          : AppColors.black,
+                      iconColor: maxDelivery == null
+                          ? AppColors.black
+                          : AppColors.primary,
+                      onTap: () => showExploreFilters(context, ref),
                     ),
                   ],
                 ),
@@ -114,13 +119,13 @@ class ExplorePage extends ConsumerWidget {
               const SizedBox(height: 18),
               _ExploreSection(
                 title: AppStrings.nearbyRestaurants,
-                items: feed.nearbyRestaurants,
+                items: _within(feed.nearbyRestaurants, maxDelivery),
                 imageHeight: 60,
               ),
               const SizedBox(height: 18),
               _ExploreSection(
                 title: AppStrings.popularRestaurants,
-                items: feed.popularRestaurants,
+                items: _within(feed.popularRestaurants, maxDelivery),
                 imageHeight: 60,
               ),
             ],
@@ -129,6 +134,18 @@ class ExplorePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The rows that arrive inside the chosen delivery window. Dishes have no
+/// delivery window of their own, so a dish row is never narrowed.
+List<ExploreItem> _within(List<ExploreItem> items, int? maxMinutes) {
+  if (maxMinutes == null) return items;
+  return items
+      .where(
+        (ExploreItem item) =>
+            item is! ExploreRestaurant || item.deliveryMin <= maxMinutes,
+      )
+      .toList();
 }
 
 /// A dish opens its product page; a restaurant opens its own page.

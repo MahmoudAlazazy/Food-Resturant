@@ -391,7 +391,9 @@ class ApiCatalogRepository implements CatalogRepository {
       cuisine: _cuisineOf(json),
       image: _photo(json, CatalogImageMap.restaurant(id)),
       rating: rating.toDouble(),
-      reviewCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
+      // ratingCount is the shop's popularity badge; reviewCount is how many
+      // reviews the Reviews tab actually lists, which is the number we show.
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
       deliveryMin: minutes,
       deliveryMax: minutes + 10,
       deliveryFeeEgp: (json['deliveryFeeEgp'] as num?)?.toInt() ?? 0,

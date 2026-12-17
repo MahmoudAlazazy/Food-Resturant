@@ -21,10 +21,19 @@ class RatingLabel extends StatelessWidget {
   final double iconSize;
   final bool showParens;
 
+  /// True when there is a rating worth printing: a score above zero, or a
+  /// count of reviews behind it. The API sends 0 and 0 for a dish nobody has
+  /// rated, and that must read as no rating at all, never as "0.0 (0)".
+  static bool shows(double rating, int? reviewCount) =>
+      rating > 0 || (reviewCount ?? 0) > 0;
+
   @override
   Widget build(BuildContext context) {
     final TextStyle style = textStyle ?? AppTypography.caption;
     final int? count = reviewCount;
+    if (!shows(rating, count)) {
+      return const SizedBox.shrink();
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
