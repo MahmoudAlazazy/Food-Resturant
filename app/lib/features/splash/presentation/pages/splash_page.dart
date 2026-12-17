@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/routing/start_route.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/state/auth_providers.dart';
 import '../../../onboarding/data/onboarding_storage.dart';
@@ -56,7 +57,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     // A link that names a screen opens that screen. The first-run carousel and
     // the sign in screen are what the app shows when the URL asked for nothing
     // in particular, never a replacement for a screen somebody linked to.
-    final String wanted = AppRoutes.fromUrl();
+    final String wanted = startRoute;
     if (wanted != AppRoutes.splash && wanted != AppRoutes.onboarding) {
       if (!mounted) {
         return;

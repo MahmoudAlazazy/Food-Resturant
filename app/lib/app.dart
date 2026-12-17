@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/constants/app_strings.dart';
 import 'core/routing/app_navigator.dart';
 import 'core/routing/app_router.dart';
+import 'core/routing/start_route.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
@@ -58,7 +59,7 @@ class MadarFoodApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       scrollBehavior: const AppScrollBehavior(),
-      initialRoute: AppRoutes.fromUrl(),
+      initialRoute: startRoute,
       onGenerateRoute: AppRouter.onGenerateRoute,
       builder: (BuildContext context, Widget? child) =>
           AppFrame(child: child ?? const SizedBox.shrink()),
