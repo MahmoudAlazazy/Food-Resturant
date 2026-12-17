@@ -101,7 +101,7 @@
   var discoverDishes = DISHES.slice(0, 7);
   document.getElementById("discoverTrack").innerHTML = discoverDishes.map(function (d) {
     return '<article class="project-card">' +
-      '<div class="pc-media"><img src="assets/img/' + d.img + '" alt="' + d.name + ' من ' + d.rest + '">' +
+      '<div class="pc-media"><img src="assets/img/' + d.img + V + '" alt="' + d.name + ' من ' + d.rest + '">' +
         '<div class="pc-badges"><span class="badge">' + ICON.pin + d.rest + '</span><span class="badge badge-green">' + d.rating.toFixed(1) + ' ★</span></div>' +
       '</div>' +
       '<div class="pc-body"><h3 class="pc-title">' + d.name + '</h3>' +
@@ -114,7 +114,7 @@
   /* ---------- render: newest dishes ---------- */
   function dishCard(d) {
     return '<article class="dish-card" data-name="' + d.name + '" data-cuisine="' + d.cuisine + '" data-rest="' + d.rest + '" data-city="' + d.city + '" data-price="' + d.price + '">' +
-      '<div class="dc-media"><img src="assets/img/' + d.img + '" alt="' + d.name + '">' +
+      '<div class="dc-media"><img src="assets/img/' + d.img + V + '" alt="' + d.name + '">' +
         '<div class="pc-badges"><span class="badge">' + ICON.pin + d.city + '</span>' +
         (d.disc ? '<span class="badge badge-green">خصم ' + d.disc + '%</span>' : '<span class="badge badge-green">' + (CUISINE_AR[d.cuisine] || d.cuisine) + '</span>') +
         '</div></div>' +
@@ -132,7 +132,7 @@
   /* ---------- render: offers ---------- */
   document.getElementById("offersTrack").innerHTML = OFFERS.map(function (o) {
     return '<article class="dish-card">' +
-      '<div class="dc-media"><img src="assets/img/' + o.img + '" alt="' + o.title + '">' +
+      '<div class="dc-media"><img src="assets/img/' + o.img + V + '" alt="' + o.title + '">' +
         '<div class="pc-badges">' + (o.disc ? '<span class="badge badge-green">خصم ' + o.disc + '%</span>' : '<span class="badge">هدية</span>') + '</div></div>' +
       '<div class="dc-body"><div class="dc-price">' + o.title + '</div>' +
         '<p class="dc-name">' + o.sub + '</p><p class="dc-rest">' + o.dish + '</p>' +
@@ -161,7 +161,7 @@
     { label: "حلويات", img: "cat-dessert.jpg", cuisine: "Desserts" }
   ];
   document.getElementById("catGrid").innerHTML = CATS.map(function (c) {
-    return '<div class="cat-card" data-cuisine="' + c.cuisine + '" role="button" tabindex="0"><div class="cat-media"><img src="assets/img/' + c.img + '" alt="أطباق ' + c.label + '"><span class="cat-arrow">' + ICON.arrow + '</span></div><span class="cat-label">' + c.label + '</span></div>';
+    return '<div class="cat-card" data-cuisine="' + c.cuisine + '" role="button" tabindex="0"><div class="cat-media"><img src="assets/img/' + c.img + V + '" alt="أطباق ' + c.label + '"><span class="cat-arrow">' + ICON.arrow + '</span></div><span class="cat-label">' + c.label + '</span></div>';
   }).join("");
 
   /* ---------- blog ---------- */
@@ -169,10 +169,10 @@
     var posts = POSTS.filter(function (p) { return p.cat === cat; });
     var feature = posts[0], list = posts.slice(1, 4);
     document.getElementById("blogFeature").innerHTML =
-      '<img src="assets/img/' + feature.img + '" alt=""><div class="bf-body"><h3>' + feature.title + '</h3><p>' + feature.excerpt + '</p><span class="bf-date">' + feature.date + '</span></div>';
+      '<img src="assets/img/' + feature.img + V + '" alt=""><div class="bf-body"><h3>' + feature.title + '</h3><p>' + feature.excerpt + '</p><span class="bf-date">' + feature.date + '</span></div>';
     document.getElementById("blogList").innerHTML = list.map(function (p) {
       return '<article class="blog-item"><div class="bi-text"><h3>' + p.title + '</h3><p>' + p.excerpt + '</p><span class="bi-date">' + p.date + '</span></div>' +
-        '<div class="bi-media"><img src="assets/img/' + p.img + '" alt=""><span class="bi-arrow">' + ICON.arrow + '</span></div></article>';
+        '<div class="bi-media"><img src="assets/img/' + p.img + V + '" alt=""><span class="bi-arrow">' + ICON.arrow + '</span></div></article>';
     }).join("");
   }
   renderBlog("tips");
