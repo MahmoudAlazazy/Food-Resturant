@@ -200,7 +200,7 @@ final selectedCategoryProvider =
 
 class SelectedCategoryNotifier extends Notifier<String> {
   @override
-  String build() => 'burger';
+  String build() => '';
 
   void select(String categoryId) => state = categoryId;
 }

@@ -189,6 +189,13 @@ class _CategoryRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String selected = ref.watch(selectedCategoryProvider);
+    // Nothing selected yet: the first category is the one the row shows, so the
+    // chips and the dishes under them agree from the first frame.
+    if (selected.isEmpty && categories.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(selectedCategoryProvider.notifier).select(categories.first.id);
+      });
+    }
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -228,9 +235,12 @@ class _PopularDishRow extends ConsumerWidget {
     // The chips above this row filter it: the selected category's dishes come
     // from the API, and the feed's popular dishes stand in until they arrive.
     final String categoryId = ref.watch(selectedCategoryProvider);
-    final AsyncValue<List<Dish>> categoryDishes =
-        ref.watch(categoryDishesProvider(categoryId));
-    final List<Dish> shown = categoryDishes.asData?.value ?? dishes;
+    final AsyncValue<List<Dish>> categoryDishes = categoryId.isEmpty
+        ? const AsyncValue<List<Dish>>.data(<Dish>[])
+        : ref.watch(categoryDishesProvider(categoryId));
+    final List<Dish> categoryItems =
+        categoryDishes.asData?.value ?? const <Dish>[];
+    final List<Dish> shown = categoryItems.isEmpty ? dishes : categoryItems;
     return SizedBox(
       height: _cardHeight,
       child: ListView.separated(
