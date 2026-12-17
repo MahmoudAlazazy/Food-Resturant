@@ -130,6 +130,7 @@ test('cart starts from the seeded picks and prices them from the catalog', () =>
     dishId: 'margherita',
     restaurantId: 'pizza-31',
     name: 'Margherita',
+    image: require('../src/config').publicBaseUrl + '/images/dishes/margherita.jpg',
     size: 'Small',
     variant: 'Classic',
     quantity: 1,
@@ -137,6 +138,33 @@ test('cart starts from the seeded picks and prices them from the catalog', () =>
     originalUnitPriceEgp: 640,
     discountPercent: 0,
   });
+});
+
+test('a cart line carries the same image the dish endpoint returns', () => {
+  const catalogService = require('../src/services/catalog.service');
+  const cart = ordersService.setCart(DEMO, [{ dishId: 'margherita', quantity: 1 }]);
+  assert.equal(cart.lines[0].image, catalogService.dish('margherita').image);
+  assert.ok(cart.lines[0].image.endsWith('/images/dishes/margherita.jpg'), cart.lines[0].image);
+});
+
+test('a cart line rewrites a stored localhost image to the public origin', () => {
+  store.dishes = store.dishes.map((dish) =>
+    dish.id === 'margherita' ? { ...dish, image: 'http://localhost:8080/images/dishes/margherita.jpg' } : dish,
+  );
+  const cart = ordersService.setCart(DEMO, [{ dishId: 'margherita', quantity: 1 }]);
+  assert.equal(
+    cart.lines[0].image,
+    require('../src/config').publicBaseUrl + '/images/dishes/margherita.jpg',
+  );
+});
+
+test('a cart line whose dish has no image says null instead of a broken url', () => {
+  store.dishes = store.dishes.map((dish) =>
+    dish.id === 'margherita' ? { ...dish, image: undefined } : dish,
+  );
+  const cart = ordersService.setCart(DEMO, [{ dishId: 'margherita', quantity: 1 }]);
+  assert.equal(cart.lines[0].image, null);
+  assert.equal(cart.subtotalEgp, 640, 'the price is untouched by the missing photo');
 });
 
 test('setCart keeps the size and the variant the app sent', () => {

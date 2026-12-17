@@ -5,6 +5,7 @@ const catalogRepository = require('../repositories/catalog.repository');
 const accountRepository = require('../repositories/account.repository');
 const ApiError = require('../errors/ApiError');
 const { applyDiscount } = require('../domain/pricing');
+const { publicUrl } = require('../domain/media');
 
 const { DELIVERY_FEE_EGP, orderTotals } = require('../domain/orderTotals');
 
@@ -134,6 +135,9 @@ const ordersService = {
       dishId: dish.id,
       restaurantId: dish.restaurantId,
       name: dish.name,
+      // The cart shows the same photo the dish page does, so a line never
+      // falls back to a placeholder while the catalog has an image.
+      image: publicUrl(dish.image),
       size: line.size ?? '',
       variant: line.variant ?? '',
       quantity: line.quantity,
