@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/repository_providers.dart';
 import '../../../locations/domain/entities/place.dart';
 import '../../../locations/presentation/state/place_providers.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/entities/dish.dart';
+import '../../domain/entities/dishes_page.dart';
+import '../../domain/entities/dishes_scope.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../domain/entities/product_detail.dart';
@@ -11,6 +15,8 @@ import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
 import '../../domain/entities/restaurant_reviews.dart';
 import '../../domain/entities/restaurants_page.dart';
+import '../../domain/usecases/get_categories.dart';
+import '../../domain/usecases/get_dishes.dart';
 import '../../domain/usecases/get_explore_feed.dart';
 import '../../domain/usecases/get_home_feed.dart';
 import '../../domain/usecases/get_product_detail.dart';
@@ -40,6 +46,14 @@ final getRestaurantDetailUseCaseProvider = Provider<GetRestaurantDetail>(
 
 final getRestaurantReviewsUseCaseProvider = Provider<GetRestaurantReviews>(
   (ref) => GetRestaurantReviews(ref.watch(catalogRepositoryProvider)),
+);
+
+final getDishesUseCaseProvider = Provider<GetDishes>(
+  (ref) => GetDishes(ref.watch(catalogRepositoryProvider)),
+);
+
+final getCategoriesUseCaseProvider = Provider<GetCategories>(
+  (ref) => GetCategories(ref.watch(catalogRepositoryProvider)),
 );
 
 final homeFeedProvider = FutureProvider<HomeFeed>((ref) {
@@ -189,4 +203,107 @@ class SelectedCategoryNotifier extends Notifier<String> {
   String build() => 'burger';
 
   void select(String categoryId) => state = categoryId;
+}
+
+/// The categories shown as chips on Home.
+final categoriesProvider = FutureProvider<List<Category>>(
+  (ref) => ref.watch(getCategoriesUseCaseProvider)(),
+);
+
+/// The dishes of one category, used by the chips on Home.
+final categoryDishesProvider =
+    FutureProvider.family<List<Dish>, String>((ref, String categoryId) async {
+  final DishesPage page =
+      await ref.watch(getDishesUseCaseProvider)(categoryId: categoryId);
+  return page.items;
+});
+
+/// The dish list screen: the scope it was opened with and the pages loaded so
+/// far. One screen is open at a time, so it is a single controller.
+final dishesListProvider =
+    NotifierProvider<DishesListNotifier, DishesListState>(
+  DishesListNotifier.new,
+);
+
+class DishesListState {
+  const DishesListState({
+    this.scope,
+    this.items = const <Dish>[],
+    this.hasMore = false,
+    this.loading = false,
+    this.failed = false,
+  });
+
+  final DishesScope? scope;
+  final List<Dish> items;
+  final bool hasMore;
+  final bool loading;
+  final bool failed;
+
+  DishesListState copyWith({
+    DishesScope? scope,
+    List<Dish>? items,
+    bool? hasMore,
+    bool? loading,
+    bool? failed,
+  }) =>
+      DishesListState(
+        scope: scope ?? this.scope,
+        items: items ?? this.items,
+        hasMore: hasMore ?? this.hasMore,
+        loading: loading ?? this.loading,
+        failed: failed ?? this.failed,
+      );
+}
+
+class DishesListNotifier extends Notifier<DishesListState> {
+  int _page = 1;
+
+  @override
+  DishesListState build() => const DishesListState();
+
+  /// Opens the list for a scope, loading its first page.
+  Future<void> open(DishesScope scope) async {
+    if (state.scope == scope && state.items.isNotEmpty) {
+      return;
+    }
+    state = DishesListState(scope: scope, loading: true);
+    try {
+      final DishesPage first = await ref.read(getDishesUseCaseProvider)(
+        categoryId: scope.categoryId,
+      );
+      _page = first.page;
+      state = DishesListState(
+        scope: scope,
+        items: first.items,
+        hasMore: first.hasMore,
+      );
+    } catch (_) {
+      state = DishesListState(scope: scope, failed: true);
+    }
+  }
+
+  /// Loads the next page. Safe to call while a page is already on its way.
+  Future<void> loadMore() async {
+    final DishesListState current = state;
+    final DishesScope? scope = current.scope;
+    if (scope == null || !current.hasMore || current.loading) {
+      return;
+    }
+    state = current.copyWith(loading: true);
+    try {
+      final DishesPage next = await ref.read(getDishesUseCaseProvider)(
+        categoryId: scope.categoryId,
+        page: _page + 1,
+      );
+      _page = next.page;
+      state = DishesListState(
+        scope: scope,
+        items: <Dish>[...current.items, ...next.items],
+        hasMore: next.hasMore,
+      );
+    } catch (_) {
+      state = current.copyWith(loading: false);
+    }
+  }
 }

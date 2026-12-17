@@ -16,6 +16,9 @@ abstract final class AppRoutes {
   static const String profileDetails = '/profile-details';
   static const String product = '/product';
   static const String search = '/search';
+  static const String dishes = '/dishes';
+  static const String categories = '/categories';
+  static const String offers = '/offers';
   static const String restaurants = '/restaurants';
   static const String restaurant = '/restaurant';
   static const String orders = '/orders';

@@ -3,6 +3,7 @@ import '../../../search/domain/entities/search_results.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/dish.dart';
 import '../../domain/entities/dish_size.dart';
+import '../../domain/entities/dishes_page.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../domain/entities/offer.dart';
@@ -180,6 +181,37 @@ class ApiCatalogRepository implements CatalogRepository {
         comment: json['comment'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       );
+
+  @override
+  Future<DishesPage> fetchDishes({
+    String? categoryId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final String category =
+        categoryId == null ? '' : '&categoryId=${Uri.encodeQueryComponent(categoryId)}';
+    final Map<String, dynamic> json = await _client.get(
+      '/user/dishes?page=$page&pageSize=$pageSize$category',
+    );
+    final Map<String, dynamic> meta =
+        (json['meta'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+    final int totalPages = (meta['totalPages'] as num?)?.toInt() ?? page;
+    return DishesPage(
+      items: _list(json.putIfAbsent('items', () => <dynamic>[]))
+          .map(_dish)
+          .toList(),
+      page: page,
+      hasMore: page < totalPages,
+    );
+  }
+
+  @override
+  Future<List<Category>> fetchCategories() async {
+    final Map<String, dynamic> json = await _client.get('/user/categories');
+    return _list(json.putIfAbsent('items', () => <dynamic>[]))
+        .map(_category)
+        .toList();
+  }
 
   @override
   Future<SearchResults> search(String query) async {

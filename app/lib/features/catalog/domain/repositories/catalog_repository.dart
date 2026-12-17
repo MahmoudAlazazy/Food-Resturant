@@ -1,4 +1,6 @@
 import '../../../search/domain/entities/search_results.dart';
+import '../entities/category.dart';
+import '../entities/dishes_page.dart';
 import '../entities/explore_feed.dart';
 import '../entities/home_feed.dart';
 import '../entities/product_detail.dart';
@@ -27,4 +29,14 @@ abstract interface class CatalogRepository {
 
   /// Dishes and restaurants matching the words the shopper typed.
   Future<SearchResults> search(String query);
+
+  /// One page of dishes, optionally only a category's dishes.
+  Future<DishesPage> fetchDishes({
+    String? categoryId,
+    int page = 1,
+    int pageSize = 20,
+  });
+
+  /// The food categories shown as chips on Home.
+  Future<List<Category>> fetchCategories();
 }

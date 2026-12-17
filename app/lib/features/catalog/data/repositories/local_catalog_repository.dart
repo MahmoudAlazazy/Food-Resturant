@@ -1,6 +1,8 @@
 import '../../../../core/errors/app_failure.dart';
 import '../../../search/domain/entities/search_results.dart';
+import '../../domain/entities/category.dart';
 import '../../domain/entities/dish.dart';
+import '../../domain/entities/dishes_page.dart';
 import '../../domain/entities/explore_feed.dart';
 import '../../domain/entities/home_feed.dart';
 import '../../domain/entities/product_detail.dart';
@@ -103,4 +105,21 @@ class LocalCatalogRepository implements CatalogRepository {
       restaurants: restaurants,
     );
   }
+
+  @override
+  Future<DishesPage> fetchDishes({
+    String? categoryId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    return const DishesPage(
+      items: LocalCatalogData.dishes,
+      page: 1,
+      hasMore: false,
+    );
+  }
+
+  @override
+  Future<List<Category>> fetchCategories() async =>
+      LocalCatalogData.categories;
 }

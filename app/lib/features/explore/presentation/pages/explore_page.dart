@@ -11,6 +11,7 @@ import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/search_field.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../catalog/domain/entities/dishes_scope.dart';
 import '../../../catalog/domain/entities/explore_feed.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../widgets/explore_item_card.dart';
@@ -101,12 +102,14 @@ class ExplorePage extends ConsumerWidget {
                 title: AppStrings.combos,
                 items: feed.combos,
                 imageHeight: 76,
+                seeAll: const DishesScope(title: AppStrings.combos),
               ),
               const SizedBox(height: 18),
               _ExploreSection(
                 title: AppStrings.specials,
                 items: feed.specials,
                 imageHeight: 76,
+                seeAll: const DishesScope(title: AppStrings.specials),
               ),
               const SizedBox(height: 18),
               _ExploreSection(
@@ -143,11 +146,15 @@ class _ExploreSection extends StatelessWidget {
     required this.title,
     required this.items,
     required this.imageHeight,
+    this.seeAll,
   });
 
   final String title;
   final List<ExploreItem> items;
   final double imageHeight;
+
+  /// The dish list this section opens; restaurant rows open the merchants list.
+  final DishesScope? seeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -158,8 +165,17 @@ class _ExploreSection extends StatelessWidget {
           padding: AppSpacing.screen,
           child: SectionHeader(
             title: title,
-            onSeeAll: () =>
-                Navigator.of(context).pushNamed(AppRoutes.restaurants),
+            onSeeAll: () {
+              final DishesScope? scope = seeAll;
+              if (scope == null) {
+                Navigator.of(context).pushNamed(AppRoutes.restaurants);
+                return;
+              }
+              Navigator.of(context).pushNamed(
+                AppRoutes.dishes,
+                arguments: scope,
+              );
+            },
           ),
         ),
         const SizedBox(height: 12),

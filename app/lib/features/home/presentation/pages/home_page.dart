@@ -15,6 +15,7 @@ import '../../../../core/widgets/secondary_button.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../catalog/domain/entities/category.dart';
 import '../../../catalog/domain/entities/dish.dart';
+import '../../../catalog/domain/entities/dishes_scope.dart';
 import '../../../catalog/domain/entities/home_feed.dart';
 import '../../../catalog/domain/entities/offer.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
@@ -89,7 +90,7 @@ class HomePage extends ConsumerWidget {
                   child: SectionHeader(
                     title: AppStrings.exclusiveOffers,
                     onSeeAll: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                        Navigator.of(context).pushNamed(AppRoutes.offers),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -111,7 +112,7 @@ class HomePage extends ConsumerWidget {
                 child: SectionHeader(
                   title: AppStrings.categories,
                   onSeeAll: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                      Navigator.of(context).pushNamed(AppRoutes.categories),
                 ),
               ),
               const SizedBox(height: 12),
@@ -122,8 +123,12 @@ class HomePage extends ConsumerWidget {
                   padding: AppSpacing.screen,
                   child: SectionHeader(
                     title: AppStrings.popularDishes,
-                    onSeeAll: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.restaurants),
+                    onSeeAll: () => Navigator.of(context).pushNamed(
+                      AppRoutes.dishes,
+                      arguments: const DishesScope(
+                        title: AppStrings.popularDishes,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -220,6 +225,12 @@ class _PopularDishRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Set<String> favoriteDishIds = ref.watch(favoriteDishIdsProvider);
+    // The chips above this row filter it: the selected category's dishes come
+    // from the API, and the feed's popular dishes stand in until they arrive.
+    final String categoryId = ref.watch(selectedCategoryProvider);
+    final AsyncValue<List<Dish>> categoryDishes =
+        ref.watch(categoryDishesProvider(categoryId));
+    final List<Dish> shown = categoryDishes.asData?.value ?? dishes;
     return SizedBox(
       height: _cardHeight,
       child: ListView.separated(
@@ -227,11 +238,11 @@ class _PopularDishRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontal,
         ),
-        itemCount: dishes.length,
+        itemCount: shown.length,
         separatorBuilder: (BuildContext context, int index) =>
             const SizedBox(width: _cardGap),
         itemBuilder: (BuildContext context, int index) {
-          final Dish dish = dishes[index];
+          final Dish dish = shown[index];
           return SizedBox(
             width: _cardWidth,
             child: DishPhotoCard(

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_food/core/di/repository_providers.dart';
+import 'package:madar_food/features/catalog/domain/entities/category.dart';
 import 'package:madar_food/features/catalog/domain/entities/dish.dart';
+import 'package:madar_food/features/catalog/domain/entities/dishes_page.dart';
 import 'package:madar_food/features/catalog/domain/entities/explore_feed.dart';
 import 'package:madar_food/features/catalog/domain/entities/home_feed.dart';
 import 'package:madar_food/features/catalog/domain/entities/product_detail.dart';
@@ -65,6 +67,20 @@ class FakeCatalogRepository implements CatalogRepository {
   @override
   Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId) =>
       throw UnimplementedError();
+
+  @override
+  Future<DishesPage> fetchDishes({
+    String? categoryId,
+    int page = 1,
+    int pageSize = 20,
+  }) =>
+      Future<DishesPage>.value(
+        const DishesPage(items: <Dish>[], page: 1, hasMore: false),
+      );
+
+  @override
+  Future<List<Category>> fetchCategories() =>
+      Future<List<Category>>.value(const <Category>[]);
 
   @override
   Future<SearchResults> search(String query) => Future<SearchResults>.value(

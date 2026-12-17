@@ -11,7 +11,11 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_code_page.dart';
+import '../../features/catalog/domain/entities/dishes_scope.dart';
 import '../../features/checkout/presentation/pages/checkout_page.dart';
+import '../../features/dishes/presentation/pages/categories_page.dart';
+import '../../features/dishes/presentation/pages/dishes_list_page.dart';
+import '../../features/home/presentation/pages/offers_page.dart';
 import '../../features/main/presentation/main_tab.dart';
 import '../../features/main/presentation/pages/main_shell_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -28,6 +32,7 @@ import '../../features/search/presentation/pages/search_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../constants/app_strings.dart';
 import 'app_routes.dart';
+
 
 /// Central route table. Screens that need data receive it through the route
 /// arguments so no screen reaches into another feature.
@@ -83,6 +88,19 @@ abstract final class AppRouter {
           ProductDetailPage(dishId: _stringArgument(settings, 'margherita')),
           settings,
         );
+      case AppRoutes.dishes:
+        return _page(
+          DishesListPage(
+            scope: settings.arguments is DishesScope
+                ? settings.arguments! as DishesScope
+                : const DishesScope(title: AppStrings.dishes),
+          ),
+          settings,
+        );
+      case AppRoutes.categories:
+        return _page(const CategoriesPage(), settings);
+      case AppRoutes.offers:
+        return _page(const OffersPage(), settings);
       case AppRoutes.search:
         return _page(const SearchPage(), settings);
       case AppRoutes.restaurants:
