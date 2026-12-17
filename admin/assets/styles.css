@@ -380,7 +380,9 @@ button.btn-green{border:none;font-family:inherit;cursor:pointer}
   .kpi{padding:12px}
   .kpi .val{font-size:24px}
   .kpi-note{grid-column:span 1}
-  .grid,.grid-msg,.grid-pages{grid-template-columns:1fr;grid-template-rows:none;height:auto;gap:10px}
+  .grid,.grid-msg,.grid-pages{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto;gap:10px}
+  .grid.signedout{grid-template-columns:minmax(0,1fr)}
+  .main,.content,.card{min-width:0}
   .grid-pages>*{height:auto}
   .grid-msg>div:last-child{min-height:0}
   .card{border-radius:15px}

@@ -1,5 +1,5 @@
 /* The one API client. Every screen goes through this; nothing else calls fetch. */
-import { session } from './session.js?v=3';
+import { session } from './session.js?v=4';
 
 const API_BASE = 'https://madar-food-api.onrender.com/api';
 
