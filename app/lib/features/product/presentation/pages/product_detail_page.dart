@@ -234,7 +234,12 @@ class _Hero extends StatelessWidget {
       child: Stack(
         children: <Widget>[
           Positioned.fill(
-            child: AppImage(asset: detail.heroImage),
+            child: AppImage(
+              asset: detail.gallery.isEmpty
+                  ? detail.heroImage
+                  : detail.gallery[
+                      galleryIndex.clamp(0, detail.gallery.length - 1)],
+            ),
           ),
           Positioned(
             top: 8,
