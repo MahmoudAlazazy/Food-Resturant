@@ -9,6 +9,7 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurant_reviews.dart';
 import '../../domain/entities/restaurants_page.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/catalog_image_map.dart';
@@ -140,6 +141,26 @@ class ApiCatalogRepository implements CatalogRepository {
           .toList(),
     );
   }
+
+  @override
+  Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId) async {
+    final Map<String, dynamic> json = await _client.get(
+      '/user/restaurants/$restaurantId/reviews',
+    );
+    return RestaurantReviews(
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+      items: _list(json['items']).map(_review).toList(),
+    );
+  }
+
+  RestaurantReview _review(Map<String, dynamic> json) => RestaurantReview(
+        id: json['id'] as String? ?? '',
+        userName: json['userName'] as String? ?? '',
+        rating: (json['rating'] as num?)?.toInt() ?? 0,
+        comment: json['comment'] as String? ?? '',
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
+      );
 
   List<Map<String, dynamic>> _list(Object? value) {
     if (value is List) {

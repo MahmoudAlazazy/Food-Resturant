@@ -3,6 +3,7 @@ import '../entities/home_feed.dart';
 import '../entities/product_detail.dart';
 import '../entities/restaurant_detail.dart';
 import '../entities/restaurant_filter.dart';
+import '../entities/restaurant_reviews.dart';
 import '../entities/restaurants_page.dart';
 
 /// Read access to the food catalogue.
@@ -20,4 +21,6 @@ abstract interface class CatalogRepository {
   });
 
   Future<RestaurantDetail> fetchRestaurantDetail(String restaurantId);
+
+  Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId);
 }

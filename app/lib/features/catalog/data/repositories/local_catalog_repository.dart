@@ -6,6 +6,7 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurant_reviews.dart';
 import '../../domain/entities/restaurants_page.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/local_catalog_data.dart';
@@ -70,5 +71,19 @@ class LocalCatalogRepository implements CatalogRepository {
       throw DataFailure('No restaurant found for id $restaurantId');
     }
     return detail;
+  }
+
+  @override
+  Future<RestaurantReviews> fetchRestaurantReviews(String restaurantId) async {
+    final RestaurantDetail? detail =
+        LocalCatalogData.restaurantDetails[restaurantId];
+    if (detail == null) {
+      throw DataFailure('No restaurant found for id $restaurantId');
+    }
+    return RestaurantReviews(
+      rating: detail.restaurant.rating,
+      reviewCount: detail.restaurant.reviewCount,
+      items: const <RestaurantReview>[],
+    );
   }
 }

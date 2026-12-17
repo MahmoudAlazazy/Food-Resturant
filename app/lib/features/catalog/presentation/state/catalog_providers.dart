@@ -9,11 +9,13 @@ import '../../domain/entities/product_detail.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/entities/restaurant_detail.dart';
 import '../../domain/entities/restaurant_filter.dart';
+import '../../domain/entities/restaurant_reviews.dart';
 import '../../domain/entities/restaurants_page.dart';
 import '../../domain/usecases/get_explore_feed.dart';
 import '../../domain/usecases/get_home_feed.dart';
 import '../../domain/usecases/get_product_detail.dart';
 import '../../domain/usecases/get_restaurant_detail.dart';
+import '../../domain/usecases/get_restaurant_reviews.dart';
 import '../../domain/usecases/get_restaurants.dart';
 
 final getHomeFeedUseCaseProvider = Provider<GetHomeFeed>(
@@ -34,6 +36,10 @@ final getRestaurantsUseCaseProvider = Provider<GetRestaurants>(
 
 final getRestaurantDetailUseCaseProvider = Provider<GetRestaurantDetail>(
   (ref) => GetRestaurantDetail(ref.watch(catalogRepositoryProvider)),
+);
+
+final getRestaurantReviewsUseCaseProvider = Provider<GetRestaurantReviews>(
+  (ref) => GetRestaurantReviews(ref.watch(catalogRepositoryProvider)),
 );
 
 final homeFeedProvider = FutureProvider<HomeFeed>((ref) {
@@ -121,6 +127,12 @@ class RestaurantsNotifier extends AsyncNotifier<RestaurantsState> {
 final restaurantDetailProvider = FutureProvider.family<RestaurantDetail, String>(
   (ref, String restaurantId) =>
       ref.watch(getRestaurantDetailUseCaseProvider)(restaurantId),
+);
+
+final restaurantReviewsProvider =
+    FutureProvider.family<RestaurantReviews, String>(
+  (ref, String restaurantId) =>
+      ref.watch(getRestaurantReviewsUseCaseProvider)(restaurantId),
 );
 
 final restaurantFilterProvider =

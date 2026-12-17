@@ -6,14 +6,16 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
-import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/rating_label.dart';
 import '../../../catalog/domain/entities/restaurant_detail.dart';
 import '../../../catalog/presentation/state/catalog_providers.dart';
 import '../widgets/menu_item_row.dart';
+import '../widgets/restaurant_hero.dart';
+import '../widgets/restaurant_info_tab.dart';
+import '../widgets/restaurant_reviews_tab.dart';
+import '../widgets/restaurant_tabs.dart';
 
 /// Restaurant screen: hero, header, tabs and the menu list.
 class RestaurantDetailPage extends ConsumerStatefulWidget {
@@ -46,7 +48,7 @@ class _RestaurantDetailPageState extends ConsumerState<RestaurantDetailPage> {
         builder: (RestaurantDetail detail) => ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
-            _Hero(image: detail.restaurant.image),
+            RestaurantHero(image: detail.restaurant.image),
             Padding(
               padding: AppSpacing.screen,
               child: Column(
@@ -102,23 +104,31 @@ class _RestaurantDetailPageState extends ConsumerState<RestaurantDetailPage> {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  _Tabs(
+                  RestaurantTabs(
                     labels: _tabs,
                     selectedIndex: _tabIndex,
                     onChanged: (int index) =>
                         setState(() => _tabIndex = index),
                   ),
                   const SizedBox(height: 16),
-                  for (final MenuItem item in detail.menu)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: MenuItemRow(
-                        item: item,
-                        onAdd: () => Navigator.of(context).pushNamed(
-                          AppRoutes.product,
-                          arguments: item.id,
+                  if (_tabIndex == 0)
+                    for (final MenuItem item in detail.menu)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: MenuItemRow(
+                          item: item,
+                          onAdd: () => Navigator.of(context).pushNamed(
+                            AppRoutes.product,
+                            arguments: item.id,
+                          ),
                         ),
                       ),
+                  if (_tabIndex == 1)
+                    RestaurantReviewsTab(restaurantId: widget.restaurantId),
+                  if (_tabIndex == 2)
+                    RestaurantInfoTab(
+                      restaurant: detail.restaurant,
+                      address: detail.address,
                     ),
                 ],
               ),
@@ -134,91 +144,4 @@ class _RestaurantDetailPageState extends ConsumerState<RestaurantDetailPage> {
   }
 
   static void _noop(int index) {}
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.image});
-
-  final String image;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 329,
-      child: Stack(
-        children: <Widget>[
-          Positioned.fill(child: AppImage(asset: image)),
-          Positioned(
-            top: 44,
-            left: AppSpacing.screenHorizontal,
-            right: AppSpacing.screenHorizontal,
-            child: Row(
-              children: <Widget>[
-                AppBackButton(
-                  onTap: () => Navigator.of(context).pop(),
-                  background: AppColors.overlay,
-                ),
-                const Spacer(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tabs extends StatelessWidget {
-  const _Tabs({
-    required this.labels,
-    required this.selectedIndex,
-    required this.onChanged,
-  });
-
-  final List<String> labels;
-  final int selectedIndex;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.divider)),
-      ),
-      child: Row(
-        children: <Widget>[
-          for (int index = 0; index < labels.length; index++)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(index),
-                child: Container(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: index == selectedIndex
-                            ? AppColors.primary
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    labels[index],
-                    textAlign: TextAlign.center,
-                    style: AppTypography.listTitle.copyWith(
-                      color: index == selectedIndex
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
