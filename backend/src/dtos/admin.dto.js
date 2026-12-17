@@ -84,4 +84,28 @@ function merchantStatus(body) {
   return { value, errors };
 }
 
-module.exports = { login, merchantsQuery, customersQuery, merchantStatus };
+/**
+ * A message the owner sends to one recipient. The body is stored exactly as it
+ * was typed: Arabic, line breaks and formatting all survive untouched.
+ */
+function message(body) {
+  const errors = [];
+  const value = {};
+  if (!['user', 'merchant'].includes(body.recipientType)) {
+    errors.push({ field: 'recipientType', message: 'must be user or merchant' });
+  } else {
+    value.recipientType = body.recipientType;
+  }
+  const recipientId = text(body.recipientId, { field: 'recipientId', min: 1, max: 120 });
+  if (recipientId.error) errors.push(recipientId.error);
+  else value.recipientId = recipientId.value;
+  const title = text(body.title, { field: 'title', min: 1, max: 120 });
+  if (title.error) errors.push(title.error);
+  else value.title = title.value;
+  const bodyText = text(body.body, { field: 'body', min: 1, max: 2000 });
+  if (bodyText.error) errors.push(bodyText.error);
+  else value.body = bodyText.value;
+  return { value, errors };
+}
+
+module.exports = { login, merchantsQuery, customersQuery, merchantStatus, message };

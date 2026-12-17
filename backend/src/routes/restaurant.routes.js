@@ -20,6 +20,8 @@ const uploadsController = require('../controllers/uploads.controller');
  * Everything the merchant does, and only inside its own restaurant: the
  * controllers scope every read and write to `req.restaurant`.
  */
+const notifications = require('../controllers/notifications.controller');
+
 const router = Router();
 
 // Signing in, and opening the account, happen before there is a session.
@@ -48,5 +50,13 @@ router.patch('/orders/:id/status', validate(ordersDto.orderStatus), ordersContro
 router.get('/stats', validate(restaurantOrdersDto.restaurantStatsQuery, 'query'), restaurantOrdersController.stats);
 
 router.post('/uploads', uploadsController.create);
+
+/** The merchant's own bell, the same shape as the customer's. */
+router.get('/notifications', notifications.merchant.list);
+router.post('/notifications/read-all', notifications.merchant.markAllRead);
+router.post('/notifications/:id/read', notifications.merchant.markRead);
+router.get('/push/public-key', notifications.merchant.publicKey);
+router.post('/push/subscriptions', notifications.merchant.subscribe);
+router.delete('/push/subscriptions', notifications.merchant.unsubscribe);
 
 module.exports = router;

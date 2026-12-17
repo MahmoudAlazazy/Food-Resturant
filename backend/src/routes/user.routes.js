@@ -2,6 +2,7 @@
 
 const { Router } = require('express');
 const catalogController = require('../controllers/catalog.controller');
+const notifications = require('../controllers/notifications.controller');
 const ordersController = require('../controllers/orders.controller');
 const accountController = require('../controllers/account.controller');
 const locationsController = require('../controllers/locations.controller');
@@ -51,5 +52,15 @@ router.get('/payment-methods', accountController.paymentMethods);
 router.post('/payment-methods', validate(paymentMethod), accountController.addPaymentMethod);
 router.patch('/payment-methods/:id', validate(paymentMethodPatch), accountController.updatePaymentMethod);
 router.delete('/payment-methods/:id', accountController.deletePaymentMethod);
+
+
+// The bell in the app: the messages the owner sent, and the push device that
+// makes them arrive when the app is closed.
+router.get('/notifications', authenticate, notifications.user.list);
+router.post('/notifications/read-all', authenticate, notifications.user.markAllRead);
+router.post('/notifications/:id/read', authenticate, notifications.user.markRead);
+router.get('/push/public-key', notifications.user.publicKey);
+router.post('/push/subscriptions', authenticate, notifications.user.subscribe);
+router.delete('/push/subscriptions', authenticate, notifications.user.unsubscribe);
 
 module.exports = router;

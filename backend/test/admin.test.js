@@ -246,3 +246,136 @@ test('an image stored against localhost is served from the public origin', async
   assert.ok(payload.image.endsWith('/images/dishes/margherita.jpg'), payload.image);
   dish.image = original;
 });
+
+
+test('the owner sends a message and the recipient sees it in the bell', async () => {
+  const token = await signIn();
+  const shopper = await call('POST', '/api/auth/login', {
+    body: { email: 'amine@madar.food', password: 'MadarFood2026!' },
+  });
+  const shopperToken = shopper.body.data.token;
+  const me = await call('GET', '/api/auth/me', { token: shopperToken });
+  const userId = (me.body.data ?? me.body).id;
+
+  const sent = await call('POST', '/api/admin/messages', {
+    token,
+    body: {
+      recipientType: 'user',
+      recipientId: userId,
+      title: 'طلبك في الطريق',
+      body: 'السائق على بعد ٥ دقائق\nشكراً لطلبك',
+    },
+  });
+  assert.equal(sent.status, 201);
+  assert.equal(sent.body.data.title, 'طلبك في الطريق');
+  assert.ok(sent.body.data.body.includes('\n'), 'line breaks survive');
+
+  const list = await call('GET', '/api/user/notifications', { token: shopperToken });
+  assert.equal(list.status, 200);
+  assert.equal(list.body.meta.unreadCount, 1);
+  assert.equal(list.body.data[0].title, 'طلبك في الطريق');
+
+  const read = await call('POST', `/api/user/notifications/${list.body.data[0].id}/read`, {
+    token: shopperToken,
+  });
+  assert.equal(read.status, 200);
+  assert.ok(read.body.data.readAt);
+  const after = await call('GET', '/api/user/notifications', { token: shopperToken });
+  assert.equal(after.body.meta.unreadCount, 0);
+
+  // a different session reads its own (empty) bell, never this customer's
+  const stranger = await call('POST', '/api/auth/register', {
+    body: { name: 'Stranger', email: 'stranger-notify@madar.test', password: 'StrangerPass1' },
+  });
+  const strangerToken = stranger.body.data.token;
+  const other = await call('GET', '/api/user/notifications', { token: strangerToken });
+  assert.equal(other.body.data.length, 0);
+  assert.equal(other.body.meta.unreadCount, 0);
+});
+
+test('a message to a recipient that does not exist is a 404', async () => {
+  const token = await signIn();
+  const response = await call('POST', '/api/admin/messages', {
+    token,
+    body: { recipientType: 'user', recipientId: 'user-does-not-exist', title: 'x', body: 'y' },
+  });
+  assert.equal(response.status, 404);
+  assert.equal(response.body.error.code, 'recipient_not_found');
+});
+
+test('a merchant sees the message addressed to its restaurant', async () => {
+  const token = await signIn();
+  const merchantSignIn = await call('POST', '/api/restaurant/auth/register', {
+    body: {
+      restaurantName: 'Notify Test Kitchen',
+      email: 'notify-kitchen@madar.test',
+      password: 'strongpass123',
+    },
+  });
+  assert.equal(merchantSignIn.status, 201, JSON.stringify(merchantSignIn.body));
+  const merchantToken = merchantSignIn.body.data.token;
+  const account = merchantSignIn.body.data.account ?? merchantSignIn.body.data.restaurant;
+  const restaurantId = account.restaurantId ?? account.id;
+
+  const sent = await call('POST', '/api/admin/messages', {
+    token,
+    body: { recipientType: 'merchant', recipientId: restaurantId, title: 'تنبيه', body: 'راجع قائمتك' },
+  });
+  assert.equal(sent.status, 201);
+
+  const list = await call('GET', '/api/restaurant/notifications', { token: merchantToken });
+  assert.equal(list.status, 200);
+  assert.equal(list.body.meta.unreadCount, 1);
+  assert.equal(list.body.data[0].title, 'تنبيه');
+
+  const all = await call('POST', '/api/restaurant/notifications/read-all', { token: merchantToken });
+  assert.equal(all.body.data.marked, 1);
+  const after = await call('GET', '/api/restaurant/notifications', { token: merchantToken });
+  assert.equal(after.body.meta.unreadCount, 0);
+});
+
+test('a push subscription registers, is stored once per endpoint and can be removed', async () => {
+  const shopper = await call('POST', '/api/auth/login', {
+    body: { email: 'amine@madar.food', password: 'MadarFood2026!' },
+  });
+  const shopperToken = shopper.body.data.token;
+  const subscription = {
+    endpoint: 'https://push.example.com/abc123',
+    keys: { p256dh: 'p256dh-value', auth: 'auth-value' },
+    userAgent: 'test',
+  };
+  const first = await call('POST', '/api/user/push/subscriptions', {
+    token: shopperToken,
+    body: subscription,
+  });
+  assert.equal(first.status, 201);
+  const second = await call('POST', '/api/user/push/subscriptions', {
+    token: shopperToken,
+    body: subscription,
+  });
+  assert.equal(second.status, 201);
+  const { store } = require('../src/repositories/store');
+  assert.equal(
+    store.pushSubscriptions.filter((row) => row.endpoint === subscription.endpoint).length,
+    1,
+    'the same device is one row',
+  );
+  const removed = await call(
+    'DELETE',
+    `/api/user/push/subscriptions?endpoint=${encodeURIComponent(subscription.endpoint)}`,
+    { token: shopperToken },
+  );
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.data.removed, true);
+});
+
+test('a subscription without keys is refused', async () => {
+  const shopper = await call('POST', '/api/auth/login', {
+    body: { email: 'amine@madar.food', password: 'MadarFood2026!' },
+  });
+  const response = await call('POST', '/api/user/push/subscriptions', {
+    token: shopper.body.data.token,
+    body: { endpoint: 'https://push.example.com/nokeys' },
+  });
+  assert.equal(response.status, 400);
+});
