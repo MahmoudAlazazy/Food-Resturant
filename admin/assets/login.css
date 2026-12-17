@@ -65,3 +65,17 @@ body{font-family:DMSans,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing
 .light .frame .cap p{font-size:12.5px;color:rgba(255,255,255,.78);margin-top:8px}
 .light .frame .chips{display:flex;gap:8px;margin-top:16px}
 .light .frame .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.20);border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;color:#fff}
+
+/* ---------- phone ---------- */
+@media (max-width:999px){
+  html,body{width:auto;height:auto;overflow-x:hidden;overflow-y:auto}
+  .light{flex-direction:column;height:auto;min-height:100vh}
+  .light .right{order:-1;padding:12px 12px 0}
+  .light .frame{height:148px;border-radius:18px}
+  .light .frame .photo{opacity:.62}
+  .light .frame .cap{left:16px;right:16px;bottom:12px}
+  .light .frame .cap h3{font-size:15px;letter-spacing:-.3px}
+  .light .left{width:auto;padding:22px 20px 32px;justify-content:flex-start}
+  .light .left>div{width:100%!important}
+  .form{width:auto;max-width:100%}
+}
