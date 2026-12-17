@@ -281,6 +281,7 @@ class ApiCatalogRepository implements CatalogRepository {
       name: json['name'] as String? ?? '',
       image: _photo(json, CatalogImageMap.dish(id)),
       rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      restaurantRating: (json['restaurantRating'] as num?)?.toDouble() ?? 0,
       priceEgp: price,
       finalPriceEgp: finalPrice,
       discountPercent: percent,

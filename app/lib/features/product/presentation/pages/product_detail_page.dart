@@ -278,7 +278,7 @@ class _BadgeRow extends StatelessWidget {
         if (discount != null) DiscountBadge(label: discount),
         const Spacer(),
         RatingLabel(
-          rating: detail.dish.rating,
+          rating: detail.dish.shownRating,
           reviewCount: detail.dish.reviewCount,
           textStyle: AppTypography.caption.copyWith(fontSize: 13),
           iconSize: 16,

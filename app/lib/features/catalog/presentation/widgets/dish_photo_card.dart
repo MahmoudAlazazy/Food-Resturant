@@ -93,13 +93,15 @@ class DishPhotoCard extends StatelessWidget {
                     style: AppTypography.cardTitle.copyWith(fontSize: 14),
                   ),
                 ),
-                const SizedBox(width: 6),
-                RatingLabel(
-                  rating: dish.rating,
-                  showParens: false,
-                  textStyle: AppTypography.captionStrong,
-                  iconSize: 14,
-                ),
+                if (dish.shownRating > 0) ...<Widget>[
+                  const SizedBox(width: 6),
+                  RatingLabel(
+                    rating: dish.shownRating,
+                    showParens: false,
+                    textStyle: AppTypography.captionStrong,
+                    iconSize: 14,
+                  ),
+                ],
               ],
             ),
           ),
