@@ -79,21 +79,21 @@ class _OfferCarouselState extends State<OfferCarousel> {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        SizedBox(
-          height: 173,
-          child: Listener(
-            onPointerDown: _onTouchStart,
-            onPointerUp: _onTouchEnd,
-            onPointerCancel: (PointerCancelEvent event) => _onTouchEnd(
-              PointerUpEvent(position: event.position),
-            ),
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: widget.offers.length,
-              onPageChanged: (int index) => setState(() => _index = index),
-              itemBuilder: (BuildContext context, int index) => Padding(
-                padding: AppSpacing.screen,
-                child: _OfferBanner(
+        Padding(
+          padding: AppSpacing.screen,
+          child: SizedBox(
+            height: 173,
+            child: Listener(
+              onPointerDown: _onTouchStart,
+              onPointerUp: _onTouchEnd,
+              onPointerCancel: (PointerCancelEvent event) => _onTouchEnd(
+                PointerUpEvent(position: event.position),
+              ),
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: widget.offers.length,
+                onPageChanged: (int index) => setState(() => _index = index),
+                itemBuilder: (BuildContext context, int index) => _OfferBanner(
                   offer: widget.offers[index],
                   onTap: () => widget.onOrderNow(widget.offers[index]),
                 ),
