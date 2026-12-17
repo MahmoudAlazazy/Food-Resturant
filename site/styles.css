@@ -190,6 +190,7 @@ h1,h2,h3,p{margin:0}
 .dish-card:hover .dc-media img{transform:scale(1.1)}
 .dc-body{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
 .dc-price{font-size:20px;font-weight:700;color:var(--teal);margin-bottom:6px}
+.dish-card .dc-price{color:var(--teal)}
 .dc-price s{font-size:13px;color:#9CA3AF;font-weight:400;margin-inline-start:6px}
 .dc-name{font-size:15px;color:#111;margin-bottom:12px}
 .dc-rest{font-size:12px;color:#6B7280;margin-bottom:12px}
@@ -327,7 +328,7 @@ h1,h2,h3,p{margin:0}
 .fcol li{margin-bottom:10px}
 .fcol a{font-size:13px;color:rgba(255,255,255,.85);transition:color .2s}
 .fcol a:hover{color:#fff;text-decoration:underline}
-.to-top{position:absolute;top:24px;inset-inline-start:24px;width:44px;height:44px;border:1px solid rgba(225,179,58,.6);border-radius:6px;color:var(--gold);display:flex;align-items:center;justify-content:center;transition:all .25s}
+.to-top{position:absolute;top:24px;left:24px;right:auto;width:44px;height:44px;border:1px solid rgba(225,179,58,.6);border-radius:6px;color:var(--gold);display:flex;align-items:center;justify-content:center;transition:all .25s}
 .to-top:hover{background:rgba(225,179,58,.15)}
 
 /* ---------- reveal ---------- */
