@@ -144,17 +144,17 @@ class RemoteCatalog implements CatalogRepository {
     final token = isAdmin ? _token : null;
     final values = await Future.wait([
       token == null
-          ? _transport.request('dishes')
-          : _transport.request('admin/dishes?includeHidden=true', token: token),
+          ? _transport.request('user/dishes')
+          : _transport.request('restaurant/products?includeHidden=true', token: token),
       token == null
-          ? _transport.request('categories')
+          ? _transport.request('user/categories')
           : _transport.request(
-              'admin/categories?includeHidden=true',
+              'restaurant/categories?includeHidden=true',
               token: token,
             ),
       // Restaurants are read-only for the POS, so the public list is enough
       // and never depends on a session.
-      _transport.request('restaurants'),
+      _transport.request('user/restaurants'),
     ]);
     final products = _rows(values[0])
         .map(
@@ -205,8 +205,8 @@ class RemoteCatalog implements CatalogRepository {
   Future<void> save(ProductDraft draft, {required bool editing}) async {
     await _transport.request(
       editing
-          ? 'admin/dishes/${Uri.encodeComponent(draft.id)}'
-          : 'admin/dishes',
+          ? 'restaurant/products/${Uri.encodeComponent(draft.id)}'
+          : 'restaurant/products',
       method: editing ? 'PATCH' : 'POST',
       token: _requireToken(),
       body: {
@@ -245,7 +245,7 @@ class RemoteCatalog implements CatalogRepository {
       if (status != null) 'status=${Uri.encodeQueryComponent(status)}',
     ].join('&');
     final value = await _transport.request(
-      'admin/orders?$query',
+      'restaurant/orders?$query',
       token: _requireToken(),
     );
     if (value is! Map) return PosOrderPage.empty;
@@ -266,7 +266,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<PosOrderCounts> loadOrderCounts() async {
     final value = await _transport.request(
-      'admin/stats',
+      'restaurant/stats',
       token: _requireToken(),
     );
     if (value is! Map) return PosOrderCounts.empty;
@@ -284,7 +284,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<PosOrder> loadOrder(String id) async {
     final value = await _transport.request(
-      'admin/orders/${Uri.encodeComponent(id)}',
+      'restaurant/orders/${Uri.encodeComponent(id)}',
       token: _requireToken(),
     );
     final order = PosOrder.fromJson(value);
@@ -297,7 +297,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<PosOrder> setOrderStatus(String id, String status) async {
     final value = await _transport.request(
-      'admin/orders/${Uri.encodeComponent(id)}/status',
+      'restaurant/orders/${Uri.encodeComponent(id)}/status',
       method: 'PATCH',
       token: _requireToken(),
       body: {'status': status},
@@ -309,7 +309,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<void> remove(String id) async {
     await _transport.request(
-      'admin/dishes/${Uri.encodeComponent(id)}',
+      'restaurant/products/${Uri.encodeComponent(id)}',
       method: 'DELETE',
       token: _requireToken(),
     );
@@ -318,7 +318,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<void> setActive(String id, bool active) async {
     await _transport.request(
-      'admin/dishes/${Uri.encodeComponent(id)}',
+      'restaurant/products/${Uri.encodeComponent(id)}',
       method: 'PATCH',
       token: _requireToken(),
       body: {'isAvailable': active},
@@ -333,8 +333,8 @@ class RemoteCatalog implements CatalogRepository {
   }) async {
     await _transport.request(
       editing
-          ? 'admin/categories/${Uri.encodeComponent(draft.id)}'
-          : 'admin/categories',
+          ? 'restaurant/categories/${Uri.encodeComponent(draft.id)}'
+          : 'restaurant/categories',
       method: editing ? 'PATCH' : 'POST',
       token: _requireToken(),
       body: {
@@ -351,7 +351,7 @@ class RemoteCatalog implements CatalogRepository {
   @override
   Future<void> removeCategory(String id) async {
     await _transport.request(
-      'admin/categories/${Uri.encodeComponent(id)}',
+      'restaurant/categories/${Uri.encodeComponent(id)}',
       method: 'DELETE',
       token: _requireToken(),
     );
