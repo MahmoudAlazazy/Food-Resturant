@@ -13,7 +13,7 @@
 
 const { Client } = require('pg');
 const { MERCHANTS } = require('../src/seed/merchants');
-const { imageForType } = require('../src/services/merchantSeed.service');
+const { pictureSequence } = require('../src/services/merchantSeed.service');
 
 const slug = (value) =>
   String(value)
@@ -43,9 +43,17 @@ async function main() {
   try {
     await client.query('begin');
     for (const merchant of MERCHANTS) {
+      // The same order the seed hands pictures out in, so a repaired row and a
+      // freshly seeded one hold the same photo.
+      const pictureFor = pictureSequence();
+      const account = await client.query(
+        'select restaurant_id from restaurant_accounts where email = $1',
+        [merchant.email],
+      );
+      const restaurantId = account.rows[0]?.restaurant_id ?? merchant.key;
       for (const category of merchant.categories) {
         const categoryId = `${merchant.key}-${slug(category.name)}`;
-        const wantedCategoryImage = imageForType(category.type);
+        const wantedCategoryImage = pictureFor(restaurantId, category.type);
         const categoryRow = await client.query('select data->>\'image\' as image from categories where id = $1', [categoryId]);
         if (categoryRow.rows.length > 0 && categoryRow.rows[0].image !== wantedCategoryImage) {
           await client.query(
@@ -54,9 +62,9 @@ async function main() {
           );
           categories += 1;
         }
-        for (const [index, dish] of category.dishes.entries()) {
+        for (const dish of category.dishes) {
           const dishId = `${categoryId}-${slug(dish.name)}`;
-          const wanted = imageForType(category.type, index);
+          const wanted = pictureFor(restaurantId, category.type);
           const row = await client.query('select data->>\'image\' as image from dishes where id = $1', [dishId]);
           if (row.rows.length === 0) continue;
           if (row.rows[0].image === wanted) continue;

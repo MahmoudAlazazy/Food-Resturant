@@ -60,12 +60,32 @@ const POOL_FILES = Object.fromEntries(
 /** Menu-section types whose pool folder has a different name. */
 const POOL_ALIAS = { koshary: 'egyptian', sweets: 'dessert', sandwich: 'shawarma', drink: 'drinks' };
 
+/** The pool folder a menu-section type draws from. */
+const dirForType = (type) => (POOL_FILES[type] ? type : POOL_ALIAS[type] ?? 'grill');
+
 /** The picture for the nth dish of a type: its own kind, never another's. */
 const imageForType = (type, index = 0) => {
-  const dir = POOL_FILES[type] ? type : POOL_ALIAS[type] ?? 'grill';
+  const dir = dirForType(type);
   const files = POOL_FILES[dir];
   return `${config.publicBaseUrl}/images/pool/${dir}/${files[index % files.length]}`;
 };
+
+/**
+ * Pictures handed out in order inside one restaurant, per food kind: two
+ * dishes of the same menu never show the same photograph until that kind's
+ * pool runs out. Keyed by restaurant and kind, so one shop's menus can never
+ * take the pictures another shop's dishes would get.
+ */
+function pictureSequence() {
+  const handedOut = new Map();
+  return (restaurantId, type) => {
+    const dir = dirForType(type);
+    const key = `${restaurantId}:${dir}`;
+    const index = handedOut.get(key) ?? 0;
+    handedOut.set(key, index + 1);
+    return imageForType(type, index);
+  };
+}
 
 const DISH_IMAGES = POOL_FILES;
 
@@ -78,6 +98,7 @@ const coverImage = (file) => `${config.publicBaseUrl}/images/restaurants/${file}
  */
 function seed() {
   const created = { merchants: 0, categories: 0, dishes: 0 };
+  const pictureFor = pictureSequence();
   for (const merchant of MERCHANTS) {
     let account = null;
     if (!store.restaurantAccounts.some((row) => row.email === merchant.email)) {
@@ -103,7 +124,7 @@ function seed() {
           id: categoryId,
           name: category.name,
           icon: 'food',
-          image: imageForType(category.type),
+          image: pictureFor(account.restaurantId, category.type),
           description: '',
           isActive: true,
           restaurantId,
@@ -124,7 +145,7 @@ function seed() {
           rating: 0,
           ratingCount: 0,
           description: dish.description,
-          image: imageForType(category.type, dishIndex),
+          image: pictureFor(account.restaurantId, category.type),
           isAvailable: true,
           discountPercent: 0,
           stockQuantity: 25,
@@ -157,4 +178,4 @@ function seedIfEmpty() {
   return seed();
 }
 
-module.exports = { seed, seedIfEmpty, DEMO_PASSWORD, DISH_IMAGES, imageForType };
+module.exports = { seed, seedIfEmpty, DEMO_PASSWORD, DISH_IMAGES, imageForType, dirForType, pictureSequence };

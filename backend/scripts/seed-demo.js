@@ -496,6 +496,17 @@ async function main() {
 
       const center = pick(centers);
       const area = pick(AREAS);
+      // Pictures are handed out in order inside one restaurant: a dish only
+      // draws from its own kind, and no two dishes in the same menu ever show
+      // the same photograph until that kind's pool is used up.
+      const photoTally = new Map();
+      const nextPhoto = (type) => {
+        const photos = photosOfType(type);
+        const dir = photos[0].dir;
+        const used = photoTally.get(dir) ?? 0;
+        photoTally.set(dir, used + 1);
+        return PHOTO_URL(photos[used % photos.length]);
+      };
       const categoryCount = int(1, Math.min(3, cuisine.categories.length));
       const ownCategories = [];
       for (let c = 0; c < categoryCount; c += 1) {
@@ -512,7 +523,7 @@ async function main() {
             id: categoryId,
             name: categoryName,
             icon: 'food',
-            image: PHOTO_URL(pick(photosOfType(categoryType))),
+            image: nextPhoto(categoryType),
             description: '',
             isActive: true,
             restaurantId,
@@ -549,7 +560,7 @@ async function main() {
             rating: 0,
             ratingCount: 0,
             description,
-            image: PHOTO_URL(pick(photosOfType(dishType))),
+            image: nextPhoto(dishType),
             cuisine: cuisine.cuisine,
             isAvailable: chance(92),
             discountPercent,
@@ -605,7 +616,7 @@ async function main() {
           deliveryTimeLabel: '',
           isOpen: chance(88),
           cuisine: cuisine.cuisine,
-          image: PHOTO_URL(pick(photosOfType(CATEGORY_TYPE[cuisine.categories[0]] ?? 'grill'))),
+          image: nextPhoto(CATEGORY_TYPE[cuisine.categories[0]] ?? 'grill'),
           dishIds,
         },
       });
