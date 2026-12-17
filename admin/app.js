@@ -201,8 +201,9 @@ function loginView() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-3"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/></svg>
           Sign in</button>
       </form>
-      <div id="preview-block" style="display:none;margin-top:14px;text-align:center">
+      <div id="preview-block" style="margin-top:14px;text-align:center">
         <button class="linkbtn" id="preview-enter" type="button">Preview the panel without signing in</button>
+        <div style="font-size:11px;color:#8792A4;margin-top:5px;line-height:1.5">Read-only, public catalog data. Owner sign-in loads customers, orders and the platform totals.</div>
       </div>
       <div class="foot">Owner access only. Merchants sign in from the <b>Madar POS</b>.</div>
       <div style="display:flex;gap:18px;margin-top:44px;font-size:11.5px;color:#8792A4"><span>© 2026 Madar Food</span><span>Cairo, Egypt</span></div>
@@ -219,7 +220,6 @@ function bindLogin() {
   const form = document.getElementById('login-form');
   const errorBox = document.getElementById('login-error');
   const submit = document.getElementById('login-submit');
-  const previewBlock = document.getElementById('preview-block');
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -240,8 +240,7 @@ function bindLogin() {
     } catch (e) {
       errorBox.style.display = 'block';
       if (e.status === 404 || e.status === 0) {
-        errorBox.textContent = 'Owner sign-in is not connected yet: the admin API has no /admin/auth/login route. You can preview the panel in the meantime.';
-        previewBlock.style.display = 'block';
+        errorBox.textContent = 'The admin API could not be reached. You can preview the panel in the meantime.';
       } else if (e.status === 401) {
         errorBox.textContent = 'That email and password did not match the owner account.';
       } else {
