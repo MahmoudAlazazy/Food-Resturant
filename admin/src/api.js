@@ -1,5 +1,5 @@
 /* The one API client. Every screen goes through this; nothing else calls fetch. */
-import { session } from './session.js?v=5';
+import { session } from './session.js?v=6';
 
 const API_BASE = 'https://madar-food-api.onrender.com/api';
 
@@ -9,7 +9,7 @@ export class ApiError extends Error {
 
 export async function request(path, options = {}) {
   const headers = {};
-  if (session.token) headers.Authorization = 'Bearer ' + state.token;
+  if (session.token) headers.Authorization = 'Bearer ' + session.token;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   try {

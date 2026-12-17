@@ -1,7 +1,8 @@
-import { request } from '../api.js?v=5';
-import { session } from '../session.js?v=5';
-import * as ui from '../ui.js?v=5';
-import * as fmt from '../format.js?v=5';
+import { request } from '../api.js?v=6';
+import { session } from '../session.js?v=6';
+import * as ui from '../ui.js?v=6';
+import * as fmt from '../format.js?v=6';
+import { repaint, repaintLocal } from '../view.js?v=6';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
@@ -12,9 +13,10 @@ const pageState = { rows: [], selected: null, error: null, saving: false };
 export async function load() {
   try {
     const res = await request('/admin/pages');
+    const keep = pageState.selected && pageState.selected.slug;
     pageState.rows = res.data || [];
     pageState.error = null;
-    if (!pageState.selected && pageState.rows.length) pageState.selected = pageState.rows[0];
+    pageState.selected = (keep && pageState.rows.find((p) => p.slug === keep)) || pageState.rows[0] || null;
   } catch (e) {
     pageState.rows = [];
     pageState.error = e;
@@ -51,15 +53,22 @@ export function render() {
     </div>`;
 }
 
-export function bindPages() {
+export function bind() {
   document.querySelectorAll('[data-page]').forEach((row) => {
     row.addEventListener('click', () => {
       const slug = row.getAttribute('data-page');
       pageState.selected = pageState.rows.find((p) => p.slug === slug) || null;
-      render();
+      repaintLocal();
     });
   });
+  const titleEl = document.getElementById('page-title');
+  if (titleEl && pageState.selected) {
+    titleEl.addEventListener('input', () => { pageState.selected.title = titleEl.textContent.trim(); });
+  }
   const body = document.getElementById('page-body');
+  if (body && pageState.selected) {
+    body.addEventListener('input', () => { pageState.selected.body = body.innerHTML; });
+  }
   const words = document.getElementById('page-words');
   if (body && words) {
     const count = () => { words.textContent = (body.innerText.trim().match(/\S+/g) || []).length; };
@@ -70,7 +79,7 @@ export function bindPages() {
   if (toggle) toggle.addEventListener('click', () => {
     if (!pageState.selected) return;
     pageState.selected.published = !pageState.selected.published;
-    render();
+    repaintLocal();
   });
   const save = document.getElementById('page-save');
   if (save) save.addEventListener('click', async () => {
@@ -86,7 +95,7 @@ export function bindPages() {
       Object.assign(selected, res || {});
       selected.updatedAt = (res && res.updatedAt) || new Date().toISOString();
       toast('Page saved.');
-      render();
+      repaint();
     } catch (e) {
       toast(e.message, true);
       save.disabled = false;

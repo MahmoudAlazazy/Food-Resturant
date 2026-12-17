@@ -1,11 +1,11 @@
-import { request } from '../api.js?v=5';
-import { session } from '../session.js?v=5';
-import * as ui from '../ui.js?v=5';
-import * as fmt from '../format.js?v=5';
+import { request } from '../api.js?v=6';
+import { session } from '../session.js?v=6';
+import * as ui from '../ui.js?v=6';
+import * as fmt from '../format.js?v=6';
 
 const { heading, banner, emptyState, ICON, toast, mark } = ui;
 const { esc, nf, dash, initials, isArabic } = fmt;
-import { store, loadCatalog, loadGovernorates } from '../store.js?v=5';
+import { store, loadCatalog, loadGovernorates } from '../store.js?v=6';
 
 const merchantState = { rows: [], q: '', page: 1, pageSize: 8, fromAdmin: false, error: null };
 
@@ -88,7 +88,7 @@ export function render() {
     </div>`;
 }
 
-export function bindMerchants() {
+export function bind() {
   const search = document.getElementById('merchant-search');
   const rows = document.getElementById('merchant-rows');
   const count = document.getElementById('merchant-count');
@@ -137,7 +137,7 @@ export function bindMerchants() {
         row.status = next;
         toast(next === 'suspended' ? 'Merchant suspended.' : 'Merchant activated.');
         document.getElementById('merchant-rows').innerHTML = merchantRowsHtml();
-        bindMerchants();
+        bind();
       } catch (e) {
         toast(e.message, true);
         btn.disabled = false;

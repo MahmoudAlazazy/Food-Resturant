@@ -1,6 +1,6 @@
 /* The reads more than one screen needs, cached in one place. */
-import { request } from './api.js?v=5';
-import { esc } from './format.js?v=5';
+import { request } from './api.js?v=6';
+import { esc } from './format.js?v=6';
 
 const store = { catalog: null, catalogError: null, catalogPromise: null, governorates: null, stats: null, statsError: null };
 

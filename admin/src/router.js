@@ -1,14 +1,15 @@
 /* The route table and the render cycle: load, render, bind. */
-import { session } from './session.js?v=5';
-import { shell, bindChrome } from './shell.js?v=5';
-import { loadStats } from './store.js?v=5';
-import { esc } from './format.js?v=5';
-import * as login from './screens/login.js?v=5';
-import * as overview from './screens/overview.js?v=5';
-import * as merchants from './screens/merchants.js?v=5';
-import * as customers from './screens/customers.js?v=5';
-import * as messages from './screens/messages.js?v=5';
-import * as pages from './screens/pages.js?v=5';
+import { session } from './session.js?v=6';
+import { shell, bindChrome } from './shell.js?v=6';
+import { loadStats } from './store.js?v=6';
+import { esc } from './format.js?v=6';
+import { setPainter } from './view.js?v=6';
+import * as login from './screens/login.js?v=6';
+import * as overview from './screens/overview.js?v=6';
+import * as merchants from './screens/merchants.js?v=6';
+import * as customers from './screens/customers.js?v=6';
+import * as messages from './screens/messages.js?v=6';
+import * as pages from './screens/pages.js?v=6';
 
 const app = document.getElementById('app');
 
@@ -23,7 +24,7 @@ function loadingShell(route) {
   return shell(route, '<div class="empty"><div class="t">Loading…</div></div>', { search: false });
 }
 
-async function render() {
+async function render(options) {
   const route = currentRoute();
 
   if (!route || route === 'login') {
@@ -37,26 +38,36 @@ async function render() {
 
   const screen = routes[route];
   if (!screen) { location.hash = '#/overview'; return; }
-
-  app.innerHTML = loadingShell(route);
-  bindChrome();
-
-  await loadStats();
-
-  try {
-    await screen.load();
-  } catch (e) {
-    app.innerHTML = shell(route, `<div class="empty"><div class="t">This page could not load</div><div class="s">${esc(e.message)}</div></div>`, { search: false });
+  if (typeof screen.bind !== 'function') {
+    console.error('Screen "' + route + '" exports no bind(); its controls would be dead.');
+    app.innerHTML = shell(route, `<div class="empty"><div class="t">This screen is wired wrong</div>
+      <div class="s">screens/${esc(route)}.js exports no bind(), so nothing on it could work.</div></div>`, { search: false });
     bindChrome();
     return;
   }
 
+  app.innerHTML = loadingShell(route);
+  bindChrome();
+
+  const reload = !options || options.reload !== false;
+  if (reload) {
+    await loadStats();
+    try {
+      await screen.load();
+    } catch (e) {
+      app.innerHTML = shell(route, `<div class="empty"><div class="t">This page could not load</div><div class="s">${esc(e.message)}</div></div>`, { search: false });
+      bindChrome();
+      return;
+    }
+  }
+
   app.innerHTML = shell(route, screen.render(), { search: false });
   bindChrome();
-  if (screen.bind) screen.bind();
+  screen.bind();
 }
 
 export function start() {
+  setPainter(render);
   window.addEventListener('hashchange', render);
   render();
 }
