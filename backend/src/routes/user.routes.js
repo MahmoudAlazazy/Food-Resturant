@@ -23,6 +23,7 @@ const router = Router();
 router.get('/home', catalogController.home);
 router.get('/categories', catalogController.categories);
 router.get('/restaurants', validate(listQuery, 'query'), catalogController.restaurants);
+router.get('/restaurants/cuisines', catalogController.cuisines);
 router.get('/restaurants/:id', catalogController.restaurant);
 router.get('/dishes', validate(listQuery, 'query'), catalogController.dishes);
 router.get('/dishes/popular', validate(listQuery, 'query'), catalogController.popularDishes);

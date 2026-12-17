@@ -10,6 +10,9 @@ const catalogController = {
   home(req, res) {
     res.json({ data: catalogService.home(req.query) });
   },
+  cuisines(req, res) {
+    res.json({ data: catalogService.cuisines() });
+  },
   restaurants(req, res) {
     const { data, meta } = catalogService.restaurants(req.query);
     res.json({ data, meta });

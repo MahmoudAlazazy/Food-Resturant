@@ -260,6 +260,13 @@ const openapi = {
     '/api/user/dishes/{id}': {
       get: { tags: ['User'], summary: 'One dish', parameters: [idParam], responses: { 200: OK, 404: NOT_FOUND } },
     },
+    '/api/user/restaurants/cuisines': {
+      get: {
+        tags: ['User'],
+        summary: 'The cuisines that exist on merchant rows, with a merchant count each',
+        responses: { 200: { description: '{ data: [ { cuisine, count } ] }' } },
+      },
+    },
     '/api/user/dishes/popular': {
       get: {
         tags: ['User'],

@@ -40,9 +40,32 @@ const catalogService = {
       }));
   },
 
+  /**
+   * The cuisines that actually exist on merchant rows, with how many merchants
+   * hold each. Derived from the rows: a cuisine appears here because a merchant
+   * has it, and disappears when none does.
+   */
+  cuisines() {
+    const counts = new Map();
+    for (const restaurant of catalogRepository.restaurants()) {
+      const cuisine = String(restaurant.cuisine ?? '').trim();
+      if (!cuisine) continue;
+      counts.set(cuisine, (counts.get(cuisine) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([cuisine, count]) => ({ cuisine, count }))
+      .sort((a, b) => b.count - a.count || a.cuisine.localeCompare(b.cuisine));
+  },
+
   /** One page of restaurants plus the window, so a 700-shop list stays small. */
-  restaurants({ q, categoryId, governorateId, centerId, page = 1, pageSize = 20 }) {
+  restaurants({ q, cuisine, categoryId, governorateId, centerId, page = 1, pageSize = 20 }) {
     let list = catalogRepository.restaurants();
+    if (cuisine) {
+      const wanted = String(cuisine).trim().toLowerCase();
+      list = list.filter(
+        (restaurant) => String(restaurant.cuisine ?? '').trim().toLowerCase() === wanted,
+      );
+    }
     const area = locationsService.restaurantIds({ governorateId, centerId });
     if (area) {
       list = list.filter((restaurant) => area.has(restaurant.id));

@@ -379,3 +379,31 @@ test('a subscription without keys is refused', async () => {
   });
   assert.equal(response.status, 400);
 });
+
+
+test('the cuisine list is derived from the merchant rows and matches the filter', async () => {
+  const list = await call('GET', '/api/user/restaurants/cuisines');
+  assert.equal(list.status, 200);
+  assert.ok(list.body.data.length > 0, 'at least one cuisine');
+  const first = list.body.data[0];
+  assert.ok(first.cuisine && first.count > 0);
+  const counts = list.body.data.map((row) => row.count);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a), 'sorted by count');
+
+  const filtered = await call(
+    'GET',
+    `/api/user/restaurants?cuisine=${encodeURIComponent(first.cuisine)}&pageSize=100`,
+  );
+  assert.equal(filtered.status, 200);
+  assert.equal(filtered.body.meta.total, first.count, 'the count and the filter agree');
+  for (const row of filtered.body.data) {
+    assert.equal(row.cuisine, first.cuisine, 'only that cuisine comes back');
+  }
+});
+
+test('a cuisine that does not exist returns an empty page, not everything', async () => {
+  const response = await call('GET', '/api/user/restaurants?cuisine=NotARealCuisine');
+  assert.equal(response.status, 200);
+  assert.equal(response.body.meta.total, 0);
+  assert.deepEqual(response.body.data, []);
+});

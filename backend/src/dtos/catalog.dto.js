@@ -28,7 +28,7 @@ function listQuery(query) {
   if (pageSize.error) errors.push(pageSize.error);
   else value.pageSize = pageSize.value;
 
-  for (const key of ['categoryId', 'restaurantId', 'governorateId', 'centerId']) {
+  for (const key of ['categoryId', 'restaurantId', 'governorateId', 'centerId', 'cuisine']) {
     if (query[key] !== undefined) {
       if (typeof query[key] !== 'string' || query[key].length > 60) {
         errors.push({ field: key, message: 'must be a short string' });
