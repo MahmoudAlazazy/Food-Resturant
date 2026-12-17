@@ -1,0 +1,52 @@
+'use strict';
+
+const { Router } = require('express');
+const restaurantAuth = require('../middleware/restaurantAuth');
+const validate = require('../middleware/validate');
+
+const authController = require('../controllers/restaurantAuth.controller');
+const authDto = require('../dtos/restaurantAuth.dto');
+const profileController = require('../controllers/restaurantProfile.controller');
+const profileDto = require('../dtos/restaurantProfile.dto');
+const catalogController = require('../controllers/restaurantCatalog.controller');
+const catalogDto = require('../dtos/restaurantCatalog.dto');
+const ordersController = require('../controllers/orders.controller');
+const restaurantOrdersController = require('../controllers/restaurantOrders.controller');
+const ordersDto = require('../dtos/orders.dto');
+const restaurantOrdersDto = require('../dtos/restaurantOrders.dto');
+const uploadsController = require('../controllers/uploads.controller');
+
+/**
+ * Everything the merchant does, and only inside its own restaurant: the
+ * controllers scope every read and write to `req.restaurant`.
+ */
+const router = Router();
+
+// Signing in, and opening the account, happen before there is a session.
+router.post('/auth/register', validate(authDto.register), authController.register);
+router.post('/auth/login', validate(authDto.login), authController.login);
+
+router.use(restaurantAuth);
+
+router.get('/auth/me', authController.me);
+router.get('/profile', profileController.show);
+router.patch('/profile', validate(profileDto.update), profileController.update);
+
+router.get('/categories', validate(catalogDto.restaurantListQuery, 'query'), catalogController.categories);
+router.post('/categories', validate(catalogDto.createCategory), catalogController.createCategory);
+router.patch('/categories/:id', validate(catalogDto.updateCategory), catalogController.updateCategory);
+router.delete('/categories/:id', catalogController.deleteCategory);
+
+router.get('/products', validate(catalogDto.restaurantListQuery, 'query'), catalogController.dishes);
+router.post('/products', validate(catalogDto.createDish), catalogController.createDish);
+router.patch('/products/:id', validate(catalogDto.updateDish), catalogController.updateDish);
+router.delete('/products/:id', catalogController.deleteDish);
+
+router.get('/orders', validate(restaurantOrdersDto.restaurantOrdersQuery, 'query'), restaurantOrdersController.list);
+router.get('/orders/:id', restaurantOrdersController.byId);
+router.patch('/orders/:id/status', validate(ordersDto.orderStatus), ordersController.setStatus);
+router.get('/stats', validate(restaurantOrdersDto.restaurantStatsQuery, 'query'), restaurantOrdersController.stats);
+
+router.post('/uploads', uploadsController.create);
+
+module.exports = router;

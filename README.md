@@ -70,26 +70,30 @@ The API base URL is read from `--dart-define=API_BASE_URL` and defaults to `http
 ```bash
 flutter analyze
 flutter test                  # widget, state and validator tests
-cd backend && npm test        # DTO, service, error handler, images and admin tests
+cd backend && npm test        # DTO, service, error handler, images, merchant and order tests
 ```
 
-## Admin API
+## API surface
 
-All admin routes live under `/api/admin` and require the key from `ADMIN_API_KEY` in the `X-Admin-Key` header. Without a configured key the routes stay closed (401).
+The API is split by who is calling it. There is no admin namespace.
+
+| Surface | Who | Endpoints |
+| --- | --- | --- |
+| `/api/auth` | the shopper's session | `POST /register`, `POST /login`, `GET/PATCH /me`, `POST /forgot-password`, `POST /verify-code`, `POST /reset-password` |
+| `/api/user` | the customer app | `GET /home`, `GET /categories`, `GET /restaurants`, `GET /restaurants/{id}`, `GET /dishes`, `GET /dishes/{id}`, `GET /offers`, `GET /locations`, `GET/PUT /cart`, `GET/POST /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel`, `GET/POST /addresses`, `PATCH/DELETE /addresses/{id}`, `GET/POST /payment-methods`, `PATCH/DELETE /payment-methods/{id}` |
+| `/api/restaurant` | the POS | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET/PATCH /profile`, `GET/POST /categories`, `PATCH/DELETE /categories/{id}`, `GET/POST /products`, `PATCH/DELETE /products/{id}`, `GET /orders`, `GET /orders/{id}`, `PATCH /orders/{id}/status`, `GET /stats`, `POST /uploads` |
+| `/api/uploads` | public | `GET /uploads/{file}` - the product photos the menus point at |
+
+Everything under `/api/user` except browsing, and everything under `/api/restaurant` except signing in, needs `Authorization: Bearer <token>`. A merchant only ever sees its own restaurant.
 
 ```bash
-curl -X PATCH https://madar-food-api.onrender.com/api/admin/dishes/margherita \
+curl -X PATCH https://madar-food-api.onrender.com/api/restaurant/products/margherita \
   -H "content-type: application/json" \
-  -H "X-Admin-Key: $ADMIN_API_KEY" \
+  -H "Authorization: Bearer $MERCHANT_TOKEN" \
   -d '{"discountPercent": 20}'
 ```
 
-| Resource | Endpoints |
-| --- | --- |
-| Dishes | `GET/POST /api/admin/dishes`, `PATCH/DELETE /api/admin/dishes/{id}` |
-| Categories | `GET/POST /api/admin/categories`, `PATCH/DELETE /api/admin/categories/{id}` |
-| Restaurants | `GET/POST /api/admin/restaurants`, `PATCH/DELETE /api/admin/restaurants/{id}` |
-| Offers | `GET/POST /api/admin/offers`, `PATCH/DELETE /api/admin/offers/{id}` |
+The OpenAPI document is at `/docs.json` and the Swagger page at `/docs`.
 
 ## Project layout
 

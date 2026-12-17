@@ -54,13 +54,13 @@ test('sign in returns a signed token, not a fixed string', async () => {
 
 test('protected routes answer 401 without a token', async () => {
   const guarded = [
-    ['GET', '/api/me'],
-    ['PATCH', '/api/me'],
-    ['GET', '/api/me/cart'],
-    ['PUT', '/api/me/cart'],
-    ['GET', '/api/me/orders'],
-    ['GET', '/api/orders/order-1'],
-    ['POST', '/api/orders'],
+    ['GET', '/api/auth/me'],
+    ['PATCH', '/api/auth/me'],
+    ['GET', '/api/user/cart'],
+    ['PUT', '/api/user/cart'],
+    ['GET', '/api/user/orders'],
+    ['GET', '/api/user/orders/order-1'],
+    ['POST', '/api/user/orders'],
   ];
   for (const [method, path] of guarded) {
     const { status, body } = await call(method, path, { body: method === 'GET' ? undefined : {} });
@@ -70,26 +70,26 @@ test('protected routes answer 401 without a token', async () => {
 });
 
 test('a bad or expired token answers 401 with its own code', async () => {
-  const bad = await call('GET', '/api/me', { token: 'not-a-token' });
+  const bad = await call('GET', '/api/auth/me', { token: 'not-a-token' });
   assert.equal(bad.status, 401);
   assert.equal(bad.body.error.code, 'token_invalid');
 
   const expired = jwt.sign({ sub: 'user-1' }, 'test-secret', { expiresIn: -10 });
-  const stale = await call('GET', '/api/me', { token: expired });
+  const stale = await call('GET', '/api/auth/me', { token: expired });
   assert.equal(stale.status, 401);
   assert.equal(stale.body.error.code, 'token_expired');
 });
 
 test('the token opens the account and order routes', async () => {
   const token = await signIn();
-  const me = await call('GET', '/api/me', { token });
+  const me = await call('GET', '/api/auth/me', { token });
   assert.equal(me.status, 200);
   assert.equal(me.body.data.email, 'amine@madar.food');
 
-  const cart = await call('GET', '/api/me/cart', { token });
+  const cart = await call('GET', '/api/user/cart', { token });
   assert.equal(cart.status, 200);
 
-  const orders = await call('GET', '/api/me/orders', { token });
+  const orders = await call('GET', '/api/user/orders', { token });
   assert.equal(orders.status, 200);
 });
 
@@ -135,18 +135,18 @@ test('an account made without a phone can sign in, but cannot order until the pr
   assert.equal(created.body.data.user.phone, null);
   const token = created.body.data.token;
 
-  const refused = await call('POST', '/api/orders', {
+  const refused = await call('POST', '/api/user/orders', {
     token,
     body: { items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }] },
   });
   assert.equal(refused.status, 400);
   assert.equal(refused.body.error.code, 'phone_required');
 
-  const saved = await call('PATCH', '/api/me', { token, body: { phone: '+201000000009' } });
+  const saved = await call('PATCH', '/api/auth/me', { token, body: { phone: '+201000000009' } });
   assert.equal(saved.status, 200);
   assert.equal(saved.body.data.phone, '+201000000009');
 
-  const placed = await call('POST', '/api/orders', {
+  const placed = await call('POST', '/api/user/orders', {
     token,
     body: { items: [{ dishId: 'margherita', size: 'Small', quantity: 1 }] },
   });

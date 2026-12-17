@@ -56,7 +56,7 @@ const catalogService = {
   },
 
   dishes({ restaurantId, categoryId, q, governorateId, centerId }) {
-    // A dish the admin marked unavailable never reaches the app.
+    // A dish the merchant marked unavailable never reaches the app.
     let list = catalogRepository
       .dishes()
       .filter((dish) => dish.isAvailable !== false)

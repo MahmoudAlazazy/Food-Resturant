@@ -122,7 +122,7 @@ function optionalBoolean(body, errors, field) {
   return body[field];
 }
 
-/** Body of POST /admin/dishes. */
+/** Body of POST /restaurant/products. */
 function createDish(body) {
   const errors = [];
   const value = {};
@@ -180,7 +180,7 @@ function createDish(body) {
   return { value, errors };
 }
 
-/** Body of PATCH /admin/dishes/{id}: every field optional, id never changes. */
+/** Body of PATCH /restaurant/products/{id}: every field optional, id never changes. */
 function updateDish(body) {
   const errors = [];
   const value = {};
@@ -256,7 +256,7 @@ function categoryMedia(body, value, errors) {
   if (isActive !== undefined) value.isActive = isActive;
 }
 
-/** Body of POST /admin/categories. */
+/** Body of POST /restaurant/categories. */
 function createCategory(body) {
   const errors = [];
   const value = {};
@@ -296,7 +296,7 @@ function updateCategory(body) {
   return { value, errors };
 }
 
-/** Body of POST /admin/restaurants. */
+/** Body of the restaurant fields a merchant edits. */
 function createRestaurant(body) {
   const errors = [];
   const value = {};
@@ -425,7 +425,7 @@ function updateOffer(body) {
 }
 
 /** Query of the admin list endpoints. */
-function adminListQuery(query) {
+function restaurantListQuery(query) {
   const errors = [];
   const value = {};
   if (query.includeHidden !== undefined) {
@@ -447,7 +447,7 @@ module.exports = {
   updateRestaurant,
   createOffer,
   updateOffer,
-  adminListQuery,
+  restaurantListQuery,
   isEmail,
   isNonEmptyString,
 };

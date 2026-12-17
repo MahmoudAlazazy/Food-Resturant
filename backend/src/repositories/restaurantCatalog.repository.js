@@ -7,7 +7,7 @@ const persist = require('../db/persist');
  * Writes for the catalog. Kept beside the read repository so the data layer is
  * the only place that touches the store.
  */
-const adminCatalogRepository = {
+const restaurantCatalogRepository = {
   insertDish(dish) {
     store.dishes = [dish, ...store.dishes];
     persist.saveDish(dish, 'first');
@@ -106,4 +106,4 @@ const adminCatalogRepository = {
   },
 };
 
-module.exports = adminCatalogRepository;
+module.exports = restaurantCatalogRepository;

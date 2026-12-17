@@ -11,7 +11,7 @@ function restaurantScope(query, errors) {
   return { restaurantId: query.restaurantId };
 }
 
-function adminOrdersQuery(query) {
+function restaurantOrdersQuery(query) {
   const errors = [];
   const value = restaurantScope(query, errors);
   for (const [field, fallback, max] of [['page', 1, 1000000], ['pageSize', 20, 100]]) {
@@ -27,9 +27,9 @@ function adminOrdersQuery(query) {
   return { value, errors };
 }
 
-function adminStatsQuery(query) {
+function restaurantStatsQuery(query) {
   const errors = [];
   return { value: restaurantScope(query, errors), errors };
 }
 
-module.exports = { STATUSES, adminOrdersQuery, adminStatsQuery };
+module.exports = { STATUSES, restaurantOrdersQuery, restaurantStatsQuery };

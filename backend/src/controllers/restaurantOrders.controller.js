@@ -1,6 +1,6 @@
 'use strict';
 
-const service = require('../services/adminOrders.service');
+const service = require('../services/restaurantOrders.service');
 
 /** A restaurant account only ever sees the orders of the restaurant it owns. */
 const scoped = (req) => ({ ...req.query, restaurantId: req.restaurant?.restaurantId || req.query.restaurantId });

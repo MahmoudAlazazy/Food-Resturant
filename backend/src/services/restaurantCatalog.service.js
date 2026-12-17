@@ -2,7 +2,7 @@
 
 const config = require('../config');
 const catalogRepository = require('../repositories/catalog.repository');
-const adminRepository = require('../repositories/adminCatalog.repository');
+const catalogWritesRepository = require('../repositories/restaurantCatalog.repository');
 const ApiError = require('../errors/ApiError');
 const locationsService = require('./locations.service');
 
@@ -12,7 +12,7 @@ const imageUrl = (folder, id) => `${config.publicBaseUrl}/images/${folder}/${id}
  * Rules for writing the catalog. Every field the app reads keeps its name and
  * type; anything new gets a safe default so an older app never breaks.
  */
-const adminCatalogService = {
+const restaurantCatalogService = {
   dishes({ includeHidden, restaurantId }) {
     const dishes = catalogRepository.dishes().filter(
       (dish) => !restaurantId || dish.restaurantId === restaurantId,
@@ -58,13 +58,13 @@ const adminCatalogService = {
       sortOrder: input.sortOrder ?? this.nextSortOrder(),
     };
     this.assertPricePair(dish);
-    const saved = adminRepository.insertDish(dish);
+    const saved = catalogWritesRepository.insertDish(dish);
     // Keep the restaurant's menu list in step, since that is what the app reads.
     const restaurant = catalogRepository.restaurantById(dish.restaurantId);
     if (restaurant) {
       const dishIds = Array.isArray(restaurant.dishIds) ? restaurant.dishIds : [];
       if (!dishIds.includes(dish.id)) {
-        adminRepository.updateRestaurant(dish.restaurantId, { dishIds: [...dishIds, dish.id] });
+        catalogWritesRepository.updateRestaurant(dish.restaurantId, { dishIds: [...dishIds, dish.id] });
       }
     }
     return saved;
@@ -79,7 +79,7 @@ const adminCatalogService = {
     if (patch.restaurantId !== undefined) this.assertRestaurant(patch.restaurantId);
     if (patch.categoryId !== undefined) this.assertCategory(patch.categoryId);
     this.assertPricePair({ ...existing, ...patch });
-    return adminRepository.updateDish(id, patch);
+    return catalogWritesRepository.updateDish(id, patch);
   },
 
   deleteDish(id, owner) {
@@ -87,14 +87,14 @@ const adminCatalogService = {
     if (owner?.restaurantId && existing && existing.restaurantId !== owner.restaurantId) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }
-    if (!adminRepository.deleteDish(id)) {
+    if (!catalogWritesRepository.deleteDish(id)) {
       throw ApiError.notFound('dish_not_found', `No dish with id ${id}`);
     }
     if (existing) {
       const restaurant = catalogRepository.restaurantById(existing.restaurantId);
       const dishIds = Array.isArray(restaurant?.dishIds) ? restaurant.dishIds : [];
       if (dishIds.includes(id)) {
-        adminRepository.updateRestaurant(existing.restaurantId, {
+        catalogWritesRepository.updateRestaurant(existing.restaurantId, {
           dishIds: dishIds.filter((row) => row !== id),
         });
       }
@@ -115,7 +115,7 @@ const adminCatalogService = {
     if (catalogRepository.categories().some((category) => category.id === input.id)) {
       throw ApiError.conflict('category_exists', `A category with id ${input.id} already exists`);
     }
-    return adminRepository.insertCategory({
+    return catalogWritesRepository.insertCategory({
       id: input.id,
       name: input.name,
       icon: input.icon,
@@ -133,7 +133,7 @@ const adminCatalogService = {
       throw ApiError.notFound('category_not_found', `No category with id ${id}`);
     }
     delete patch.restaurantId;
-    return adminRepository.updateCategory(id, patch);
+    return catalogWritesRepository.updateCategory(id, patch);
   },
 
   deleteCategory(id, owner) {
@@ -148,7 +148,7 @@ const adminCatalogService = {
         `Category ${id} still has ${used.length} dishes; move or delete them first`,
       );
     }
-    if (!adminRepository.deleteCategory(id)) {
+    if (!catalogWritesRepository.deleteCategory(id)) {
       throw ApiError.notFound('category_not_found', `No category with id ${id}`);
     }
   },
@@ -172,7 +172,7 @@ const adminCatalogService = {
       throw ApiError.conflict('restaurant_exists', `A restaurant with id ${input.id} already exists`);
     }
     const place = this.assertPlace(input);
-    return adminRepository.insertRestaurant({
+    return catalogWritesRepository.insertRestaurant({
       id: input.id,
       name: input.name,
       address: input.address,
@@ -206,7 +206,7 @@ const adminCatalogService = {
     if (patch.deliveryMinutes !== undefined) {
       next.deliveryTimeLabel = `${patch.deliveryMinutes} min`;
     }
-    return adminRepository.updateRestaurant(id, next);
+    return catalogWritesRepository.updateRestaurant(id, next);
   },
 
   deleteRestaurant(id) {
@@ -217,7 +217,7 @@ const adminCatalogService = {
         `Restaurant ${id} still has ${dishes.length} dishes; move or delete them first`,
       );
     }
-    if (!adminRepository.deleteRestaurant(id)) {
+    if (!catalogWritesRepository.deleteRestaurant(id)) {
       throw ApiError.notFound('restaurant_not_found', `No restaurant with id ${id}`);
     }
   },
@@ -233,7 +233,7 @@ const adminCatalogService = {
     if (!catalogRepository.dishById(input.dishId)) {
       throw ApiError.badRequest('dish_not_found', `No dish with id ${input.dishId}`);
     }
-    return adminRepository.insertOffer({
+    return catalogWritesRepository.insertOffer({
       id: input.id,
       title: input.title,
       subtitle: input.subtitle,
@@ -250,11 +250,11 @@ const adminCatalogService = {
     if (patch.dishId !== undefined && !catalogRepository.dishById(patch.dishId)) {
       throw ApiError.badRequest('dish_not_found', `No dish with id ${patch.dishId}`);
     }
-    return adminRepository.updateOffer(id, patch);
+    return catalogWritesRepository.updateOffer(id, patch);
   },
 
   deleteOffer(id) {
-    if (!adminRepository.deleteOffer(id)) {
+    if (!catalogWritesRepository.deleteOffer(id)) {
       throw ApiError.notFound('offer_not_found', `No offer with id ${id}`);
     }
   },
@@ -286,4 +286,4 @@ const adminCatalogService = {
   },
 };
 
-module.exports = adminCatalogService;
+module.exports = restaurantCatalogService;

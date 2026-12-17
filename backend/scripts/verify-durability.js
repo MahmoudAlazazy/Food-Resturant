@@ -54,14 +54,14 @@ const ok = (label, condition, detail = '') => ({
 });
 
 async function catalogState() {
-  const list = await call('/restaurants');
+  const list = await call('/user/restaurants');
   const restaurants = list.json?.data ?? [];
   const covers = [];
   const menus = {};
   for (const restaurant of restaurants) {
     const cover = await call(restaurant.image);
     covers.push({ id: restaurant.id, status: cover.status, type: cover.type });
-    const detail = await call(`/restaurants/${restaurant.id}`);
+    const detail = await call(`/user/restaurants/${restaurant.id}`);
     const dishes = detail.json?.data?.dishes ?? detail.json?.data?.menu ?? [];
     menus[restaurant.id] = {
       dishIds: (restaurant.dishIds ?? []).length,
@@ -69,10 +69,10 @@ async function catalogState() {
     };
   }
   const [categories, dishes, offers, locations] = await Promise.all([
-    call('/categories'),
-    call('/dishes'),
-    call('/offers'),
-    call('/locations'),
+    call('/user/categories'),
+    call('/user/dishes'),
+    call('/user/offers'),
+    call('/user/locations'),
   ]);
   const tree = locations.json?.data ?? [];
   return {
@@ -102,14 +102,14 @@ async function snapshot(file) {
   checks.push(ok('register a shopper', register.status === 201 || register.status === 200, `${register.status}`));
   const token = register.json?.data?.token ?? register.json?.token;
 
-  const profile = await call('/me', {
+  const profile = await call('/auth/me', {
     method: 'PATCH',
     token,
     body: { phone: '01012345678' },
   });
   checks.push(ok('save the phone in the profile', profile.status === 200, `${profile.status}`));
 
-  const address = await call('/me/addresses', {
+  const address = await call('/user/addresses', {
     method: 'POST',
     token,
     body: { label: 'Home', line: '12 El Bahr Street', city: 'Mansoura' },
@@ -117,7 +117,7 @@ async function snapshot(file) {
   const addressId = address.json?.data?.id;
   checks.push(ok('add an address', address.status === 201 && Boolean(addressId), `${address.status}`));
 
-  const card = await call('/me/payment-methods', {
+  const card = await call('/user/payment-methods', {
     method: 'POST',
     token,
     body: { brand: 'Visa', last4: '4242' },
@@ -125,14 +125,14 @@ async function snapshot(file) {
   const cardId = card.json?.data?.id;
   checks.push(ok('add a card', card.status === 201 && Boolean(cardId), `${card.status}`));
 
-  const cart = await call('/me/cart', {
+  const cart = await call('/user/cart', {
     method: 'PUT',
     token,
     body: { lines: [{ dishId: 'margherita', size: 'Small', quantity: 2 }] },
   });
   checks.push(ok('fill the cart', cart.status === 200, `${cart.status}`));
 
-  const order = await call('/orders', {
+  const order = await call('/user/orders', {
     method: 'POST',
     token,
     body: {
@@ -154,7 +154,7 @@ async function snapshot(file) {
 
   const form = new FormData();
   form.append('file', new Blob([PNG], { type: 'image/png' }), 'durability.png');
-  const uploaded = await fetch(`${api}/uploads`, {
+  const uploaded = await fetch(`${api}/restaurant/uploads`, {
     method: 'POST',
     headers: { authorization: `Bearer ${merchantToken}` },
     body: form,
@@ -194,10 +194,10 @@ async function compare(file) {
   const token = login.json?.data?.token ?? login.json?.token;
   checks.push(ok('the shopper can still sign in', login.status === 200 && Boolean(token), `${login.status}`));
 
-  const profile = await call('/me', { token });
+  const profile = await call('/auth/me', { token });
   checks.push(ok('the profile kept its phone', profile.json?.data?.phone === '01012345678', JSON.stringify(profile.json?.data?.phone)));
 
-  const addresses = await call('/me/addresses', { token });
+  const addresses = await call('/user/addresses', { token });
   checks.push(
     ok(
       'the saved address is still there',
@@ -206,7 +206,7 @@ async function compare(file) {
     ),
   );
 
-  const cards = await call('/me/payment-methods', { token });
+  const cards = await call('/user/payment-methods', { token });
   checks.push(
     ok(
       'the saved card is still there',
@@ -215,7 +215,7 @@ async function compare(file) {
     ),
   );
 
-  const orders = await call('/me/orders', { token });
+  const orders = await call('/user/orders', { token });
   const order = (orders.json?.data ?? []).find((row) => row.id === before.orderId);
   checks.push(ok('the order is still there', Boolean(order), order ? order.status : 'missing'));
   checks.push(ok('the order kept its lines and total', Boolean(order) && order.items?.length === 1 && Number(order.totalEgp) > 0, order ? `${order.totalEgp}` : 'missing'));

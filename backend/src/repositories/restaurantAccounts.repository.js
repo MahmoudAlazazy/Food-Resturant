@@ -12,6 +12,13 @@ const restaurantAccountsRepository = {
   byId(id) {
     return store.restaurantAccounts.find((account) => account.id === id) ?? null;
   },
+  update(id, patch) {
+    const account = this.byId(id);
+    if (!account) return null;
+    Object.assign(account, patch);
+    persist.saveRestaurantAccount(account);
+    return account;
+  },
   count() {
     return store.restaurantAccounts.length;
   },

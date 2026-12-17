@@ -20,14 +20,14 @@ Environment variables:
 | `NODE_ENV` | `production` |
 | `CORS_ORIGIN` | `*` في المرحلة دي، أو دومين الـstatic site |
 | `API_PREFIX` | `/api` |
-| `ADMIN_API_KEY` | مفتاح طويل عشوائي لمسارات `/api/admin` (بدونه المسارات مقفولة) |
+| `DATABASE_URL` | رابط Postgres اللي الـAPI بيقرا ويكتب منه (من غير كده بيرجع للمخزن في الذاكرة) |
 | `JWT_SECRET` | مفتاح توقيع جلسة المستخدم، لازم قيمة عشوائية طويلة في production |
 | `JWT_EXPIRES_IN` | مدة الجلسة، الافتراضي `7d` |
 | `DEMO_PASSWORD` | باسورد الحساب المزروع (`amine@madar.food`)، الافتراضي `MadarFood2026!` |
 
 ملاحظات:
 - الخطة المجانية بتنام بعد فترة سكون وتاخد حوالي ٥٠ ثانية تصحى. التطبيق لازم يستحمل ده: timeout أطول (٣٠ ثانية) وحالة تحميل واضحة بدل شاشة فاضية.
-- مفيش داتابيز في المرحلة دي؛ الداتا بتتحمّل من `src/seed/data.js` عند الإقلاع، والـseed idempotent.
+- الداتا في Postgres: الـAPI بيعمل migrate ويكمّل الـseed عند الإقلاع لو الداتابيز فاضية، والـseed idempotent، فإعادة التشغيل مش بتضيّع حاجة.
 - Dockerfile موجود لو احتجت Docker environment: `docker build -t madar-api ./backend && docker run -p 8080:8080 madar-api`.
 
 ## ٢) التطبيق (Static Site)

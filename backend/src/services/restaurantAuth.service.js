@@ -2,6 +2,7 @@
 
 const restaurantAccountsRepository = require('../repositories/restaurantAccounts.repository');
 const catalogRepository = require('../repositories/catalog.repository');
+const restaurantCatalogService = require('./restaurantCatalog.service');
 const { store } = require('../repositories/store');
 const persist = require('../db/persist');
 const passwordService = require('./password.service');
@@ -60,6 +61,42 @@ const restaurantAuthService = {
       throw ApiError.unauthorized('token_invalid', 'The session token is not valid');
     }
     return this.publicAccount(account);
+  },
+
+  /** The merchant's own record: the account plus the restaurant it runs. */
+  profile(id) {
+    const account = restaurantAccountsRepository.byId(id);
+    if (!account) {
+      throw ApiError.unauthorized('token_invalid', 'The session token is not valid');
+    }
+    return {
+      account: this.publicAccount(account),
+      restaurant: account.restaurantId
+        ? catalogRepository.restaurantById(account.restaurantId)
+        : null,
+    };
+  },
+
+  /** A merchant edits only its own restaurant: the name on the account and the
+   *  fields the shopper app shows for the shop. */
+  updateProfile(id, patch) {
+    const account = restaurantAccountsRepository.byId(id);
+    if (!account) {
+      throw ApiError.unauthorized('token_invalid', 'The session token is not valid');
+    }
+    const { restaurantName, ...restaurantPatch } = patch;
+    if (restaurantName !== undefined) {
+      restaurantAccountsRepository.update(id, { restaurantName });
+      // The shop the shopper sees carries the same name.
+      restaurantPatch.name = restaurantName;
+    }
+    const restaurant = account.restaurantId
+      ? catalogRepository.restaurantById(account.restaurantId)
+      : null;
+    if (restaurant && Object.keys(restaurantPatch).length > 0) {
+      restaurantCatalogService.updateRestaurant(restaurant.id, restaurantPatch);
+    }
+    return this.profile(id);
   },
 };
 

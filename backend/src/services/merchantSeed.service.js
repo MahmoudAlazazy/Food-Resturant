@@ -5,7 +5,7 @@ const { store } = require('../repositories/store');
 const { MERCHANTS } = require('../seed/merchants');
 const restaurantAuthService = require('./restaurantAuth.service');
 const catalogRepository = require('../repositories/catalog.repository');
-const adminRepository = require('../repositories/adminCatalog.repository');
+const catalogWritesRepository = require('../repositories/restaurantCatalog.repository');
 
 const DEMO_PASSWORD = 'strongpass123';
 
@@ -36,7 +36,7 @@ function seed() {
       }).account;
       created.merchants += 1;
       // The cover is part of the restaurant record the customer app reads.
-      adminRepository.updateRestaurant(account.restaurantId, {
+      catalogWritesRepository.updateRestaurant(account.restaurantId, {
         image: coverImage(merchant.cover),
       });
     } else {
@@ -47,7 +47,7 @@ function seed() {
     for (const category of merchant.categories) {
       const categoryId = `${merchant.key}-${slug(category.name)}`;
       if (!catalogRepository.categories().some((row) => row.id === categoryId)) {
-        adminRepository.insertCategory({
+        catalogWritesRepository.insertCategory({
           id: categoryId,
           name: category.name,
           icon: 'food',
@@ -62,7 +62,7 @@ function seed() {
       for (const dish of category.dishes) {
         const dishId = `${categoryId}-${slug(dish.name)}`;
         if (catalogRepository.dishById(dishId)) continue;
-        adminRepository.insertDish({
+        catalogWritesRepository.insertDish({
           id: dishId,
           restaurantId,
           name: dish.name,
@@ -92,7 +92,7 @@ function seed() {
     // carry them, exactly like the demo restaurants that ship with the seed.
     const restaurant = catalogRepository.restaurantById(restaurantId);
     const existing = Array.isArray(restaurant?.dishIds) ? restaurant.dishIds : [];
-    adminRepository.updateRestaurant(restaurantId, {
+    catalogWritesRepository.updateRestaurant(restaurantId, {
       dishIds: [...new Set([...existing, ...dishIds])],
     });
   }

@@ -1,26 +1,24 @@
 'use strict';
 
 const { Router } = require('express');
-const catalogRoutes = require('./catalog.routes');
-const ordersRoutes = require('./orders.routes');
-const accountRoutes = require('./account.routes');
 const authRoutes = require('./auth.routes');
-const locationsRoutes = require('./locations.routes');
-const adminCatalogRoutes = require('./adminCatalog.routes');
-const restaurantAuthRoutes = require('./restaurantAuth.routes');
+const userRoutes = require('./user.routes');
+const restaurantRoutes = require('./restaurant.routes');
 const uploadsRoutes = require('./uploads.routes');
-const seedRoutes = require('./seed.routes');
 
+/**
+ * Three surfaces, one per user type, plus the public photo URL:
+ *
+ *   /api/auth        signing in and the signed-in shopper's profile
+ *   /api/user        what the customer does
+ *   /api/restaurant  what the merchant does, scoped to its own restaurant
+ *   /api/uploads     serving a product photo (public, the URL is stored in menus)
+ */
 const router = Router();
 
-router.use(catalogRoutes);
-router.use(ordersRoutes);
-router.use(accountRoutes);
-router.use(authRoutes);
-router.use(locationsRoutes);
-router.use(adminCatalogRoutes);
-router.use(restaurantAuthRoutes);
+router.use('/auth', authRoutes);
+router.use('/user', userRoutes);
+router.use('/restaurant', restaurantRoutes);
 router.use(uploadsRoutes);
-router.use(seedRoutes);
 
 module.exports = router;

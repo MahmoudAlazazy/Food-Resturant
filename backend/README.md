@@ -91,16 +91,11 @@ No server and no network needed; the store resets between tests.
 ## Seeding merchant menus
 
 The four merchant restaurants, their accounts, categories and menus are part of
-the database: the boot seed writes them in when the `restaurant_accounts` table
-is empty, and `POST /api/admin/seed` runs the same seeder on a running API. To
-force a re-seed:
+the database. The boot seed writes them in when the `restaurant_accounts` table
+is empty, so a restart, an idle spin-down or a redeploy always comes back with
+the shop populated. There is no HTTP seed endpoint: seeding is internal.
 
-```bash
-MADAR_ADMIN_KEY=<admin key> python3 backend/scripts/seed-merchants.py
-```
-
-That script calls `POST /api/admin/seed`, which runs the same seeder, so the
-two can never drift. It registers Trattoria Napoli, Shawarma & Grill House,
-Crispy Chicken Co. and Sweet & Sip (password `strongpass123`) with their own
-categories, menus and images from `public/images/dishes`. Re-running is safe:
-existing accounts are reused and duplicate categories or dishes are skipped.
+`npm run seed` rewrites the generated catalog (8 restaurants, 18 dishes, the
+demo shopper, the locations) into the database; the four merchants are then
+created on the next boot if they are missing. The demo merchant password is
+`strongpass123`.

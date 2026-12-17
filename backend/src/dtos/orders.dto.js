@@ -44,7 +44,7 @@ function placeOrder(body) {
   return { value, errors };
 }
 
-/** Body of PATCH /admin/orders/:id/status. */
+/** Body of PATCH /restaurant/orders/:id/status. */
 function orderStatus(body) {
   const allowed = ['preparing', 'on_the_way', 'delivered'];
   const errors = [];

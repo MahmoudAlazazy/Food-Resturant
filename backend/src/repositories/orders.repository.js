@@ -19,7 +19,7 @@ const ordersRepository = {
   byId(userId, id) {
     return this.account(userId).orders.find((order) => order.id === id) ?? null;
   },
-  /** All orders for the separate, protected administrative read model. */
+  /** Every order of every account, for the merchant-facing read model. */
   allForAdmin() {
     return Object.entries(store.accounts).flatMap(([userId, account]) =>
       account.orders.map((order) => ({ userId, order })),

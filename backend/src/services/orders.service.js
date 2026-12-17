@@ -24,7 +24,7 @@ const ordersService = {
     return withTotals.filter((order) => (bucket === 'active' ? active(order) : !active(order)));
   },
 
-  /** Moves an order to another status; the admin API calls this. */
+  /** Moves an order to another status; the merchant API calls this. */
   setStatus(id, status, restaurantId) {
     const found = ordersRepository.findAny(id);
     if (!found || (restaurantId && found.order.restaurantId !== restaurantId)) {

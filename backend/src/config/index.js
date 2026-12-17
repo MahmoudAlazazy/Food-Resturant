@@ -23,9 +23,6 @@ const config = Object.freeze({
   // serve localhost, a preview and production without a code change.
   publicBaseUrl: required('PUBLIC_BASE_URL', 'http://localhost:8080').replace(/\/+$/, ''),
   isProduction: required('NODE_ENV', 'development') === 'production',
-  // The key the admin routes require in X-Admin-Key. Empty means the admin
-  // routes stay closed: a request without a configured key is refused.
-  adminApiKey: process.env.ADMIN_API_KEY ?? '',
   // Signs the session token. A development fallback keeps the local server
   // usable; production must set it, and the server warns when it does not.
   jwtSecret: process.env.JWT_SECRET ?? 'madar-food-development-secret',
