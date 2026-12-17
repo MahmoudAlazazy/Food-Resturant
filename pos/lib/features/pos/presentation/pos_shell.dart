@@ -42,7 +42,7 @@ class PosShell extends StatelessWidget {
                 builder: (drawerContext) => _Sidebar(path, (next) {
                   Scaffold.of(drawerContext).closeDrawer();
                   navigate(next);
-                }),
+                }, signedIn: model.isAdmin),
               ),
             ),
           )
@@ -66,7 +66,14 @@ class PosShell extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (wide)
-                    SizedBox(width: 224, child: _Sidebar(path, navigate)),
+                    SizedBox(
+                      width: 224,
+                      child: _Sidebar(
+                        path,
+                        navigate,
+                        signedIn: model.isAdmin,
+                      ),
+                    ),
                   if (wide)
                     const VerticalDivider(width: 1, thickness: 1, color: line),
                   Expanded(
@@ -128,41 +135,27 @@ class _TopBar extends StatelessWidget {
             icon: const Icon(Icons.menu_rounded),
           ),
         Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 445),
-              child: ProductSearch(
-                model,
-                compact: true,
-                categories: path == '/categories',
-                onSearch: () {
-                  if (path != managePath && path != '/categories') {
-                    navigate(managePath);
-                  }
-                },
-              ),
-            ),
-          ),
+          child: model.isAdmin
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 445),
+                    child: ProductSearch(
+                      model,
+                      compact: true,
+                      categories: path == '/categories',
+                      onSearch: () {
+                        if (path != managePath && path != '/categories') {
+                          navigate(managePath);
+                        }
+                      },
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
         const SizedBox(width: 14),
-        IconButton(
-          tooltip: 'Notifications',
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Notifications'),
-              content: const Text('Notifications are not connected yet.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
-          ),
-          icon: const Icon(Icons.notifications_none_rounded, size: 25),
-        ),
+        if (model.isAdmin) _OrderBell(model, navigate: navigate),
         const SizedBox(width: 4),
         ListenableBuilder(
           listenable: model,
@@ -207,7 +200,7 @@ class _TopBar extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 150),
                       child: Text(
-                        model.account?.restaurantName ?? 'Guest',
+                        model.account?.restaurantName ?? 'Sign in',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
@@ -310,9 +303,12 @@ class _ProductSearchState extends State<ProductSearch> {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar(this.path, this.navigate);
+  const _Sidebar(this.path, this.navigate, {this.signedIn = true});
   final String path;
   final ValueChanged<String> navigate;
+
+  /// A signed-out POS has no pages to offer, so the menu is not drawn at all.
+  final bool signedIn;
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: const Color(0xFFFCFDFE),
@@ -366,30 +362,32 @@ class _Sidebar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 19),
-              const SizedBox(height: 3),
-              _link(
-                managePath,
-                'Products',
-                Icons.inventory_2_outlined,
-                parent: true,
-              ),
-              const SizedBox(height: 3),
-              _link(
-                addPath,
-                'Add Product',
-                Icons.add_circle_outline,
-                child: true,
-              ),
-              const SizedBox(height: 3),
-              _link(
-                managePath,
-                'Manage Products',
-                Icons.list_alt_outlined,
-                child: true,
-              ),
-              const SizedBox(height: 3),
-              for (final entry in pages.entries.skip(1))
-                _link(entry.key, entry.value.$1, entry.value.$2),
+              if (signedIn) ...[
+                const SizedBox(height: 3),
+                _link(
+                  managePath,
+                  'Products',
+                  Icons.inventory_2_outlined,
+                  parent: true,
+                ),
+                const SizedBox(height: 3),
+                _link(
+                  addPath,
+                  'Add Product',
+                  Icons.add_circle_outline,
+                  child: true,
+                ),
+                const SizedBox(height: 3),
+                _link(
+                  managePath,
+                  'Manage Products',
+                  Icons.list_alt_outlined,
+                  child: true,
+                ),
+                const SizedBox(height: 3),
+                for (final entry in pages.entries.skip(1))
+                  _link(entry.key, entry.value.$1, entry.value.$2),
+              ],
               const SizedBox(height: 8),
               Container(
                 decoration: surface(radius: 16, color: const Color(0xFFF0F5F7)),
@@ -520,4 +518,101 @@ class _Sidebar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The bell in the header: the merchant's own orders that still need work,
+/// taken from the same counts the Orders tabs show.
+class _OrderBell extends StatelessWidget {
+  const _OrderBell(this.model, {required this.navigate});
+  final CatalogModel model;
+  final ValueChanged<String> navigate;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: model,
+    builder: (context, _) {
+      final waiting = model.counts.preparing + model.counts.onTheWay;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          IconButton(
+            tooltip: waiting == 0
+                ? 'No orders waiting'
+                : '$waiting orders waiting',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (dialog) => AlertDialog(
+                title: const Text('Orders'),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      waiting == 0
+                          ? 'No orders are waiting right now.'
+                          : '$waiting orders are waiting to be finished.',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final row in [
+                      ('Preparing', model.counts.preparing),
+                      ('On the way', model.counts.onTheWay),
+                      ('Delivered', model.counts.delivered),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(row.$1)),
+                            Text(
+                              '${row.$2}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: const Text('Close'),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(dialog);
+                      navigate('/orders');
+                    },
+                    child: const Text('View orders'),
+                  ),
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.notifications_none_rounded, size: 25),
+          ),
+          if (waiting > 0)
+            Positioned(
+              right: 7,
+              top: 7,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0453B),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '$waiting',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }

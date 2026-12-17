@@ -68,21 +68,16 @@ class Product {
   final List<String> tags;
 }
 
-class CatalogOption {
-  const CatalogOption(this.id, this.name);
-  final String id, name;
-}
-
-class MenuCategory extends CatalogOption {
+class MenuCategory {
   const MenuCategory(
-    super.id,
-    super.name, {
+    this.id,
+    this.name, {
     required this.icon,
     this.image = '',
     this.description = '',
     this.active = true,
   });
-  final String icon, image, description;
+  final String id, name, icon, image, description;
   final bool active;
 }
 
@@ -196,13 +191,11 @@ class RestaurantProfileDraft {
 class Catalog {
   const Catalog(
     this.products,
-    this.categories,
-    this.restaurants, {
+    this.categories, {
     this.categoryMetadata = false,
   });
   final List<Product> products;
   final List<MenuCategory> categories;
-  final List<CatalogOption> restaurants;
   final bool categoryMetadata;
 }
 
